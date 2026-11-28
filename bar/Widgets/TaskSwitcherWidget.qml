@@ -321,7 +321,12 @@ Item {
         readonly property int badgeExtraWidth: (showDesc && windowCount > 1) ? (countBadgePill.implicitWidth + 6) : 0
 
         readonly property int contentWidth: {
-          if (taskContainer.effectiveMode === "icon") return Math.max(hostContainer.scaled(28), taskContainer.iconSize + hostContainer.scaled(12));
+          if (taskContainer.effectiveMode === "icon") {
+            // Keep pill width parity equal to the icon size so the icon and the
+            // (parity-matched) indicator dot share the exact same pixel center.
+            const w = Math.max(hostContainer.scaled(28), taskContainer.iconSize + hostContainer.scaled(12));
+            return (w % 2 !== taskContainer.iconSize % 2) ? w + 1 : w;
+          }
           const textW = Math.min(titleMeasure.implicitWidth, taskContainer.adaptiveLabelWidth);
           if (taskContainer.effectiveMode === "icon_desc") {
             return Math.max(hostContainer.scaled(44), taskContainer.iconSize + 6 + textW + badgeExtraWidth + 16);
@@ -334,7 +339,7 @@ Item {
 
         width: hostContainer.isVert ? hostContainer.vertPillWidth : contentWidth
         implicitWidth: width
-        height: hostContainer.isVert ? Math.max(hostContainer.scaled(26), taskContainer.iconSize + 10) : (hostContainer.hidePill ? hostContainer.height : taskContainer.horizPillHeight)
+        height: hostContainer.isVert ? Math.max(hostContainer.scaled(26), taskContainer.iconSize + 10) : (hostContainer.activeStyle === "windows" ? Math.max(20, hostContainer.height - 6) : (hostContainer.hidePill ? hostContainer.height : taskContainer.horizPillHeight))
         implicitHeight: height
 
         scale: taskMouse.pressed ? 0.94 : enterScale
@@ -348,14 +353,14 @@ Item {
           enterScale = 1.0;
           enterOpacity = 1.0;
         }
-        radius: hostContainer.pillRadius
+        radius: hostContainer.activeStyle === "windows" ? Math.min(hostContainer.pillRadius, 4) : hostContainer.pillRadius
         Behavior on radius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
         color: isFocused
           ? (hostContainer.activeStyle === "underline"
               ? (hostContainer.hidePill ? "transparent" : hostRoot.theme.bgSurface)
-              : (hostContainer.activeStyle === "both"
+              : ((hostContainer.activeStyle === "both" || hostContainer.activeStyle === "windows")
                   ? (hostContainer.hasCustomColor("taskSwitcher")
                       ? hostContainer.wBg("taskSwitcher", true)
                       : hostRoot.theme.bgSelected)
@@ -384,13 +389,14 @@ Item {
           hostContainer: taskContainer.hostContainer
           active: taskPill.isFocused
           hovered: taskMouse.containsMouse
+          showInactiveDot: true
           accentColor: hostContainer.wAccent("taskSwitcher", hostRoot.theme.accentPrimary)
         }
 
         RowLayout {
           anchors.centerIn: parent
-          spacing: 6
-          width: parent.width - (taskPill.showDesc ? 14 : 6)
+          spacing: taskPill.showDesc ? 2 : 0
+          width: taskPill.showDesc ? (parent.width - 14) : parent.width
 
           Item {
             visible: taskPill.showIcon

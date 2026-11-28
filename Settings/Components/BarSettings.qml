@@ -191,21 +191,30 @@ Item {
                     name: String(s.name),
                     model: String(s.model || s.description || "").trim(),
                     width: s.width || 0,
-                    height: s.height || 0
+                    height: s.height || 0,
+                    x: s.x || 0,
+                    y: s.y || 0
                 });
             }
         }
-        if (validQS.length > 0) return validQS;
+        if (validQS.length > 0) {
+            validQS.sort((a, b) => ((a.x === 0 && a.y === 0) ? 0 : 1) - ((b.x === 0 && b.y === 0) ? 0 : 1));
+            return validQS;
+        }
 
         if (typeof MonitorService !== "undefined" && MonitorService.monitors && MonitorService.monitors.length > 0) {
             const activeMS = MonitorService.monitors.filter(m => !m.disabled);
             if (activeMS.length > 0) {
-                return activeMS.map((m, idx) => ({
+                const mapped = activeMS.map((m, idx) => ({
                     name: String(m.name || ("Display " + (idx + 1))),
                     model: String(m.description || m.model || "").trim(),
                     width: m.width || 0,
-                    height: m.height || 0
+                    height: m.height || 0,
+                    x: m.x || 0,
+                    y: m.y || 0
                 }));
+                mapped.sort((a, b) => ((a.x === 0 && a.y === 0) ? 0 : 1) - ((b.x === 0 && b.y === 0) ? 0 : 1));
+                return mapped;
             }
         }
 

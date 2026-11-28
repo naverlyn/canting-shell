@@ -78,6 +78,10 @@ ColumnLayout {
 
     readonly property int inactiveWidgetCardCount: widgetEntries.length - activeWidgetCardCount
 
+    GlobalFrameCard {
+        root: generalTabContent.root
+    }
+
     GeneralBarCard {
         root: generalTabContent.root
     }
@@ -87,10 +91,6 @@ ColumnLayout {
         DynamicIslandOptionsCard {
             root: generalTabContent.root
         }
-    }
-
-    GlobalFrameCard {
-        root: generalTabContent.root
     }
 
     RowLayout {

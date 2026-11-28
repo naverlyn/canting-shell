@@ -34,7 +34,7 @@ Scope {
 
   function _barMatchesScreen(b, screenIdx) {
     if (!b || b.enabled === false) return null;
-    const isPrim = (screenIdx === 0);
+    const isPrim = BarConfig.isPrimaryScreenIndex(screenIdx);
     const scr = (Quickshell.screens && Quickshell.screens.length > screenIdx) ? Quickshell.screens[screenIdx] : null;
     const scrName = (scr && scr.name) ? String(scr.name) : ("screen_" + screenIdx);
     const bTarget = b.displayTarget || (b.allMonitors ? "all" : "primary");
@@ -46,6 +46,18 @@ Scope {
     const effectiveDashed = (!isPrim && bTarget === "all" && b.secondaryDashed !== undefined) ? Boolean(b.secondaryDashed) : Boolean(b.dashed);
     const effectiveDI = ((!isPrim && bTarget === "all" && b.secondaryDynamicIsland !== undefined) ? Boolean(b.secondaryDynamicIsland) : Boolean(b.dynamicIsland)) && effectivePos === "top";
     return { pos: effectivePos, floating: effectiveFloating || effectiveDashed || effectiveDI, height: b.barHeight || 32 };
+  }
+
+  function hasBarOnScreen(screenIdx) {
+    const list = BarConfig.bars || [];
+    let anyEnabled = false;
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!b || b.enabled === false) continue;
+      anyEnabled = true;
+      if (_barMatchesScreen(b, screenIdx) !== null) return true;
+    }
+    return !anyEnabled;
   }
 
   function isFloatingBarActive(pos, currentBarId, screenIdx) {
@@ -279,8 +291,8 @@ Scope {
             }
             return 0;
           }
-          readonly property bool isPrimaryScreen: screenIndex === 0
-          readonly property bool isSecondaryScreen: screenIndex > 0
+          readonly property bool isPrimaryScreen: BarConfig.isPrimaryScreenIndex(screenIndex)
+          readonly property bool isSecondaryScreen: !isPrimaryScreen
           readonly property string screenName: (modelData && modelData.name) ? String(modelData.name) : ("Display " + (screenIndex + 1))
 
           readonly property bool hasDockedTop: root.isDockedBarActive("top", barInstanceScope.currentBarId, screenIndex)
@@ -412,7 +424,10 @@ Scope {
             const c = root.resolveThemeSpec(windowBarColorSpec, root.theme.bgBase);
             return c ? c : root.theme.bgBase;
           }
-          readonly property color effectiveBarColor: Qt.rgba(barWindow.windowResolvedBarColor.r, barWindow.windowResolvedBarColor.g, barWindow.windowResolvedBarColor.b, barInstanceScope.barAlpha)
+          readonly property bool isDockedBar: !barWindow.windowIsFloating && !barWindow.windowIsDashed && !barWindow.windowIsDynamicIsland
+          readonly property real frameOpacity: (BarConfig.screenFrameOpacity !== undefined && BarConfig.screenFrameOpacity !== null) ? Number(BarConfig.screenFrameOpacity) : 1.0
+          readonly property real effectiveBarAlpha: isDockedBar ? Math.min(barInstanceScope.barAlpha, frameOpacity) : barInstanceScope.barAlpha
+          readonly property color effectiveBarColor: Qt.rgba(barWindow.windowResolvedBarColor.r, barWindow.windowResolvedBarColor.g, barWindow.windowResolvedBarColor.b, effectiveBarAlpha)
 
           visible: root.barVisible && Boolean(barInstanceScope.barCfg.enabled) && isScreenTargeted
 

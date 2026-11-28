@@ -565,6 +565,19 @@ Singleton {
   function isWidgetInAnyBar(widgetId) { return PanelOps.isWidgetInAnyBar(root, widgetId); }
 
   // Dynamic Island helper queries
+  // Treat the display at (0, 0) as primary; fall back to screen index 0.
+  function primaryScreenIndex() {
+    const screens = Quickshell.screens || [];
+    for (let i = 0; i < screens.length; i++) {
+      if (screens[i] && screens[i].x === 0 && screens[i].y === 0) return i;
+    }
+    return 0;
+  }
+
+  function isPrimaryScreenIndex(screenIndex) {
+    return screenIndex === primaryScreenIndex();
+  }
+
   function _getDynamicIslandBarForScreen(screenName, screenIndex) {
     void root.panelsRevision;
     const list = root.bars || [];
@@ -575,7 +588,7 @@ Singleton {
         if (screens[s] && screens[s].name === screenName) { sIdx = s; break; }
       }
     }
-    const isPrim = (sIdx === 0);
+    const isPrim = root.isPrimaryScreenIndex(sIdx);
     const sName = screenName || ((screens[sIdx] && screens[sIdx].name) ? String(screens[sIdx].name) : ("screen_" + sIdx));
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
@@ -746,6 +759,20 @@ Singleton {
   function setScreenFrameOpacity(val) {
     root.screenFrameOpacity = Math.max(0.0, Math.min(1.0, Number(val)));
     root.saveConfig();
+  }
+
+  function setGlobalDisplayTarget(val) {
+    const tgt = String(val || "primary");
+    const bList = (root.bars || []).map(b => {
+      const copy = Object.assign({}, b);
+      copy.displayTarget = tgt;
+      copy.allMonitors = (tgt === "all");
+      return copy;
+    });
+    root.bars = bList;
+    if (bList[0]) Defaults.syncPrimaryBarToRoot(root, bList[0]);
+    root.panelsRevision++;
+    saveConfig();
   }
 
   Process {

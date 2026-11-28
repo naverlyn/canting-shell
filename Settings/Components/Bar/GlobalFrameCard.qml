@@ -42,7 +42,7 @@ ColumnLayout {
         Layout.rightMargin: 4
         spacing: 8
         Text {
-            text: "Screen Frame & Corners (Global)"
+            text: "Global Settings"
             font.family: Style.font
             font.pixelSize: Style.px(13)
             font.bold: Style.boldHeadings
@@ -74,6 +74,14 @@ ColumnLayout {
                 margins: 8
             }
             spacing: 0
+            GeneralBarDisplayAssignmentRow {
+                root: frameSection.root
+            }
+
+            RowDivider {
+                visible: frameSection.root.hasMultipleMonitors
+            }
+
             SettingToggleRow {
                 title: "Inner Corners"
                 desc: frameSection.cornerOrShadowDisabled ? frameSection.noEdgeReason : ""

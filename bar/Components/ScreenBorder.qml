@@ -24,8 +24,9 @@ Item {
   readonly property bool hasFloatingRight: barRoot.isFloatingBarActive("right", undefined, screenIndex)
   readonly property bool hasAnyDockedBar: hasDockedTop || hasDockedBottom || hasDockedLeft || hasDockedRight
   readonly property bool hasAnyFloatingBar: hasFloatingTop || hasFloatingBottom || hasFloatingLeft || hasFloatingRight
-  readonly property bool screenBorderActive: Boolean(BarConfig.screenBorder)
-  readonly property bool hasShadow: Boolean(BarConfig.screenBorderShadow) && (hasAnyDockedBar || screenBorderActive)
+  readonly property bool screenTargeted: barRoot.hasBarOnScreen(screenIndex)
+  readonly property bool screenBorderActive: screenTargeted && Boolean(BarConfig.screenBorder)
+  readonly property bool hasShadow: screenTargeted && Boolean(BarConfig.screenBorderShadow) && (hasAnyDockedBar || screenBorderActive)
 
   readonly property int dockedLeftW: barRoot.getDockedBarThickness("left", undefined, screenIndex)
   readonly property int dockedRightW: barRoot.getDockedBarThickness("right", undefined, screenIndex)
@@ -44,10 +45,11 @@ Item {
   readonly property bool anyEdgeActive: topActive || bottomActive || leftActive || rightActive
 
   readonly property bool borderCornersEnabled: screenBorderActive && Boolean(BarConfig.screenBorderCorners)
-  readonly property bool showTopLeftCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedLeft || (topActive && leftActive && borderCornersEnabled))
-  readonly property bool showTopRightCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedRight || (topActive && rightActive && borderCornersEnabled))
-  readonly property bool showBottomLeftCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedLeft || (bottomActive && leftActive && borderCornersEnabled))
-  readonly property bool showBottomRightCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedRight || (bottomActive && rightActive && borderCornersEnabled))
+  readonly property bool innerCornersEnabled: screenTargeted && Boolean(BarConfig.innerCorners)
+  readonly property bool showTopLeftCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedLeft || (topActive && leftActive && borderCornersEnabled))
+  readonly property bool showTopRightCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedRight || (topActive && rightActive && borderCornersEnabled))
+  readonly property bool showBottomLeftCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedLeft || (bottomActive && leftActive && borderCornersEnabled))
+  readonly property bool showBottomRightCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedRight || (bottomActive && rightActive && borderCornersEnabled))
   readonly property bool anyCornerVisible: showTopLeftCorner || showTopRightCorner || showBottomLeftCorner || showBottomRightCorner
 
   readonly property color resolvedBorderColor: resolveBarColorForPos("top")
@@ -55,26 +57,21 @@ Item {
   function resolveBarColorForPos(pos) {
     void BarConfig.panelsRevision;
     const spec = BarConfig.screenBorderColor;
-    const alpha = (BarConfig.screenFrameOpacity !== undefined && BarConfig.screenFrameOpacity !== null)
+    const frameAlpha = (BarConfig.screenFrameOpacity !== undefined && BarConfig.screenFrameOpacity !== null)
       ? Number(BarConfig.screenFrameOpacity)
       : 1.0;
-    if (spec && String(spec).trim() !== "") {
-      const c = barRoot.resolveThemeSpec(spec, barRoot.theme.bgBase);
-      return Qt.rgba(c.r, c.g, c.b, alpha);
-    }
-    if (borderRoot.screenBorderActive) {
-      const base = barRoot.theme.bgBase;
-      return Qt.rgba(base.r, base.g, base.b, alpha);
-    }
     const list = BarConfig.bars || [];
+    const scr = (Quickshell.screens && Quickshell.screens.length > borderRoot.screenIndex) ? Quickshell.screens[borderRoot.screenIndex] : null;
+    const scrName = (scr && scr.name) ? String(scr.name) : ("screen_" + borderRoot.screenIndex);
     let match = null;
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
       if (!b || b.enabled === false) continue;
       const bTarget = b.displayTarget || (b.allMonitors ? "all" : "primary");
-      const isPrim = (borderRoot.screenIndex === 0);
+      const isPrim = BarConfig.isPrimaryScreenIndex(borderRoot.screenIndex);
       if (bTarget === "primary" && !isPrim) continue;
       if (bTarget === "secondary" && isPrim) continue;
+      if (bTarget !== "all" && bTarget !== "primary" && bTarget !== "secondary" && bTarget !== scrName) continue;
       const effectivePos = (!isPrim && bTarget === "all" && b.secondaryPosition) ? b.secondaryPosition : (b.position || "top");
       const effectiveFloating = (!isPrim && bTarget === "all" && b.secondaryFloating !== undefined) ? Boolean(b.secondaryFloating) : Boolean(b.floating);
       const effectiveDashed = (!isPrim && bTarget === "all" && b.secondaryDashed !== undefined) ? Boolean(b.secondaryDashed) : Boolean(b.dashed);
@@ -84,8 +81,20 @@ Item {
         break;
       }
     }
+    const barAlpha = match
+      ? ((match.barOpacity !== undefined && match.barOpacity !== null) ? Number(match.barOpacity) : BarConfig.barOpacity)
+      : 1.0;
+    const alpha = Math.min(frameAlpha, barAlpha);
+    if (spec && String(spec).trim() !== "") {
+      const c = barRoot.resolveThemeSpec(spec, barRoot.theme.bgBase);
+      return Qt.rgba(c.r, c.g, c.b, alpha);
+    }
+    if (borderRoot.screenBorderActive) {
+      const base = barRoot.theme.bgBase;
+      return Qt.rgba(base.r, base.g, base.b, alpha);
+    }
     const bObj = match;
-    const isPrim = (borderRoot.screenIndex === 0);
+    const isPrim = BarConfig.isPrimaryScreenIndex(borderRoot.screenIndex);
     const bTarget = bObj ? (bObj.displayTarget || (bObj.allMonitors ? "all" : "primary")) : "primary";
     const colSpec = bObj
       ? ((!isPrim && bTarget === "all" && bObj.secondaryBarColor !== undefined)

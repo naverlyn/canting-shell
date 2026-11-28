@@ -117,16 +117,16 @@ Item {
 
         width: hostContainer.isVert ? hostContainer.vertPillWidth : (modelData.focused ? hostContainer.scaled(32) : hostContainer.scaled(24))
         implicitWidth: width
-        height: hostContainer.isVert ? (modelData.focused ? hostContainer.scaled(30) : hostContainer.scaled(22)) : (hostContainer.hidePill ? hostContainer.height : hostContainer.horizPillHeight)
+        height: hostContainer.isVert ? (modelData.focused ? hostContainer.scaled(30) : hostContainer.scaled(22)) : (hostContainer.activeStyle === "windows" ? Math.max(20, hostContainer.height - 6) : (hostContainer.hidePill ? hostContainer.height : hostContainer.horizPillHeight))
         implicitHeight: height
         scale: wsMouse.pressed ? 0.90 : 1.0
         Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-        radius: hostContainer.pillRadius
+        radius: hostContainer.activeStyle === "windows" ? Math.min(hostContainer.pillRadius, 4) : hostContainer.pillRadius
         Behavior on radius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         color: modelData.focused
           ? (hostContainer.activeStyle === "underline"
               ? (hostContainer.hidePill ? "transparent" : hostRoot.theme.bgSurface)
-              : (hostContainer.activeStyle === "both"
+              : ((hostContainer.activeStyle === "both" || hostContainer.activeStyle === "windows")
                   ? (hostContainer.hasCustomColor("workspaces")
                       ? hostContainer.wBg("workspaces", true)
                       : hostRoot.theme.bgSelected)
@@ -162,10 +162,30 @@ Item {
           hostContainer: wsContainer.hostContainer
           active: wsPill.modelData.focused
           hovered: wsMouse.containsMouse
+          showInactiveDot: true
           accentColor: hostContainer.wAccent("workspaces", hostRoot.theme.accentPrimary)
         }
 
+        Rectangle {
+          visible: (BarConfig.workspaceStyle || "index") === "dot"
+          anchors.centerIn: parent
+          width: wsPill.modelData.focused ? hostContainer.scaled(7) : hostContainer.scaled(6)
+          height: width
+          radius: width / 2
+          color: wsPill.modelData.focused
+            ? (hostContainer.activeStyle === "pill"
+                ? hostRoot.theme.bgBase
+                : hostContainer.wAccent("workspaces", hostRoot.theme.accentPrimary))
+            : (wsMouse.containsMouse
+                ? hostRoot.theme.textPrimary
+                : (hostContainer.hasCustomColor("workspaces")
+                    ? hostContainer.wAccent("workspaces", hostRoot.theme.textPrimary)
+                    : hostRoot.theme.textSecondary))
+          Behavior on color { ColorAnimation { duration: 120 } }
+        }
+
         Text {
+          visible: (BarConfig.workspaceStyle || "index") !== "dot"
           anchors.centerIn: parent
           text: {
             const s = BarConfig.workspaceStyle || "index";
@@ -174,9 +194,6 @@ Item {
               const roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
               const n = parseInt(id) || 0;
               return (n > 0 && n < roman.length) ? roman[n] : String(id);
-            }
-            if (s === "dot") {
-              return "•";
             }
             return String(id);
           }
