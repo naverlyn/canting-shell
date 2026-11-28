@@ -72,7 +72,7 @@ Item {
       const b = list[i];
       if (!b || b.enabled === false) continue;
       const bTarget = b.displayTarget || (b.allMonitors ? "all" : "primary");
-      const isPrim = (borderRoot.screenIndex === 0);
+      const isPrim = BarConfig.isPrimaryScreenIndex(borderRoot.screenIndex);
       if (bTarget === "primary" && !isPrim) continue;
       if (bTarget === "secondary" && isPrim) continue;
       const effectivePos = (!isPrim && bTarget === "all" && b.secondaryPosition) ? b.secondaryPosition : (b.position || "top");
@@ -85,7 +85,7 @@ Item {
       }
     }
     const bObj = match;
-    const isPrim = (borderRoot.screenIndex === 0);
+    const isPrim = BarConfig.isPrimaryScreenIndex(borderRoot.screenIndex);
     const bTarget = bObj ? (bObj.displayTarget || (bObj.allMonitors ? "all" : "primary")) : "primary";
     const colSpec = bObj
       ? ((!isPrim && bTarget === "all" && bObj.secondaryBarColor !== undefined)

@@ -34,7 +34,7 @@ Scope {
 
   function _barMatchesScreen(b, screenIdx) {
     if (!b || b.enabled === false) return null;
-    const isPrim = (screenIdx === 0);
+    const isPrim = BarConfig.isPrimaryScreenIndex(screenIdx);
     const scr = (Quickshell.screens && Quickshell.screens.length > screenIdx) ? Quickshell.screens[screenIdx] : null;
     const scrName = (scr && scr.name) ? String(scr.name) : ("screen_" + screenIdx);
     const bTarget = b.displayTarget || (b.allMonitors ? "all" : "primary");
@@ -279,8 +279,8 @@ Scope {
             }
             return 0;
           }
-          readonly property bool isPrimaryScreen: screenIndex === 0
-          readonly property bool isSecondaryScreen: screenIndex > 0
+          readonly property bool isPrimaryScreen: BarConfig.isPrimaryScreenIndex(screenIndex)
+          readonly property bool isSecondaryScreen: !isPrimaryScreen
           readonly property string screenName: (modelData && modelData.name) ? String(modelData.name) : ("Display " + (screenIndex + 1))
 
           readonly property bool hasDockedTop: root.isDockedBarActive("top", barInstanceScope.currentBarId, screenIndex)
