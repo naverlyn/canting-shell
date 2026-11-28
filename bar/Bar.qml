@@ -48,6 +48,18 @@ Scope {
     return { pos: effectivePos, floating: effectiveFloating || effectiveDashed || effectiveDI, height: b.barHeight || 32 };
   }
 
+  function hasBarOnScreen(screenIdx) {
+    const list = BarConfig.bars || [];
+    let anyEnabled = false;
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!b || b.enabled === false) continue;
+      anyEnabled = true;
+      if (_barMatchesScreen(b, screenIdx) !== null) return true;
+    }
+    return !anyEnabled;
+  }
+
   function isFloatingBarActive(pos, currentBarId, screenIdx) {
     const list = BarConfig.bars || [];
     for (let i = 0; i < list.length; i++) {

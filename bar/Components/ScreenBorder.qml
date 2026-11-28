@@ -24,8 +24,9 @@ Item {
   readonly property bool hasFloatingRight: barRoot.isFloatingBarActive("right", undefined, screenIndex)
   readonly property bool hasAnyDockedBar: hasDockedTop || hasDockedBottom || hasDockedLeft || hasDockedRight
   readonly property bool hasAnyFloatingBar: hasFloatingTop || hasFloatingBottom || hasFloatingLeft || hasFloatingRight
-  readonly property bool screenBorderActive: Boolean(BarConfig.screenBorder)
-  readonly property bool hasShadow: Boolean(BarConfig.screenBorderShadow) && (hasAnyDockedBar || screenBorderActive)
+  readonly property bool screenTargeted: barRoot.hasBarOnScreen(screenIndex)
+  readonly property bool screenBorderActive: screenTargeted && Boolean(BarConfig.screenBorder)
+  readonly property bool hasShadow: screenTargeted && Boolean(BarConfig.screenBorderShadow) && (hasAnyDockedBar || screenBorderActive)
 
   readonly property int dockedLeftW: barRoot.getDockedBarThickness("left", undefined, screenIndex)
   readonly property int dockedRightW: barRoot.getDockedBarThickness("right", undefined, screenIndex)
@@ -44,10 +45,11 @@ Item {
   readonly property bool anyEdgeActive: topActive || bottomActive || leftActive || rightActive
 
   readonly property bool borderCornersEnabled: screenBorderActive && Boolean(BarConfig.screenBorderCorners)
-  readonly property bool showTopLeftCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedLeft || (topActive && leftActive && borderCornersEnabled))
-  readonly property bool showTopRightCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedRight || (topActive && rightActive && borderCornersEnabled))
-  readonly property bool showBottomLeftCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedLeft || (bottomActive && leftActive && borderCornersEnabled))
-  readonly property bool showBottomRightCorner: Boolean(BarConfig.innerCorners) && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedRight || (bottomActive && rightActive && borderCornersEnabled))
+  readonly property bool innerCornersEnabled: screenTargeted && Boolean(BarConfig.innerCorners)
+  readonly property bool showTopLeftCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedLeft || (topActive && leftActive && borderCornersEnabled))
+  readonly property bool showTopRightCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedTop || hasDockedRight || (topActive && rightActive && borderCornersEnabled))
+  readonly property bool showBottomLeftCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedLeft || (bottomActive && leftActive && borderCornersEnabled))
+  readonly property bool showBottomRightCorner: innerCornersEnabled && (hasAnyDockedBar || screenBorderActive) && (hasDockedBottom || hasDockedRight || (bottomActive && rightActive && borderCornersEnabled))
   readonly property bool anyCornerVisible: showTopLeftCorner || showTopRightCorner || showBottomLeftCorner || showBottomRightCorner
 
   readonly property color resolvedBorderColor: resolveBarColorForPos("top")
