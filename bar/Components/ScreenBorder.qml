@@ -57,18 +57,12 @@ Item {
   function resolveBarColorForPos(pos) {
     void BarConfig.panelsRevision;
     const spec = BarConfig.screenBorderColor;
-    const alpha = (BarConfig.screenFrameOpacity !== undefined && BarConfig.screenFrameOpacity !== null)
+    const frameAlpha = (BarConfig.screenFrameOpacity !== undefined && BarConfig.screenFrameOpacity !== null)
       ? Number(BarConfig.screenFrameOpacity)
       : 1.0;
-    if (spec && String(spec).trim() !== "") {
-      const c = barRoot.resolveThemeSpec(spec, barRoot.theme.bgBase);
-      return Qt.rgba(c.r, c.g, c.b, alpha);
-    }
-    if (borderRoot.screenBorderActive) {
-      const base = barRoot.theme.bgBase;
-      return Qt.rgba(base.r, base.g, base.b, alpha);
-    }
     const list = BarConfig.bars || [];
+    const scr = (Quickshell.screens && Quickshell.screens.length > borderRoot.screenIndex) ? Quickshell.screens[borderRoot.screenIndex] : null;
+    const scrName = (scr && scr.name) ? String(scr.name) : ("screen_" + borderRoot.screenIndex);
     let match = null;
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
@@ -77,6 +71,7 @@ Item {
       const isPrim = BarConfig.isPrimaryScreenIndex(borderRoot.screenIndex);
       if (bTarget === "primary" && !isPrim) continue;
       if (bTarget === "secondary" && isPrim) continue;
+      if (bTarget !== "all" && bTarget !== "primary" && bTarget !== "secondary" && bTarget !== scrName) continue;
       const effectivePos = (!isPrim && bTarget === "all" && b.secondaryPosition) ? b.secondaryPosition : (b.position || "top");
       const effectiveFloating = (!isPrim && bTarget === "all" && b.secondaryFloating !== undefined) ? Boolean(b.secondaryFloating) : Boolean(b.floating);
       const effectiveDashed = (!isPrim && bTarget === "all" && b.secondaryDashed !== undefined) ? Boolean(b.secondaryDashed) : Boolean(b.dashed);
@@ -85,6 +80,18 @@ Item {
         match = b;
         break;
       }
+    }
+    const barAlpha = match
+      ? ((match.barOpacity !== undefined && match.barOpacity !== null) ? Number(match.barOpacity) : BarConfig.barOpacity)
+      : 1.0;
+    const alpha = Math.min(frameAlpha, barAlpha);
+    if (spec && String(spec).trim() !== "") {
+      const c = barRoot.resolveThemeSpec(spec, barRoot.theme.bgBase);
+      return Qt.rgba(c.r, c.g, c.b, alpha);
+    }
+    if (borderRoot.screenBorderActive) {
+      const base = barRoot.theme.bgBase;
+      return Qt.rgba(base.r, base.g, base.b, alpha);
     }
     const bObj = match;
     const isPrim = BarConfig.isPrimaryScreenIndex(borderRoot.screenIndex);
