@@ -43,17 +43,24 @@ Item {
             implicitWidth: 380
             menuWidth: 380
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            options: root.hasMultipleMonitors
-                ? [
-                    { desktop: "all",       name: "All Displays", desc: "" },
-                    { desktop: "primary",   name: "Primary",      desc: "" },
-                    { desktop: "secondary", name: "Secondary",    desc: "" }
-                  ]
-                : [
-                    { desktop: "all",     name: "All Displays", desc: "" },
-                    { desktop: "primary", name: "Primary",      desc: "" }
-                  ]
-            currentValue: root.generalTab.curDisplayTarget
+            options: {
+                const opts = [{ desktop: "all", name: "All Displays", desc: "" }];
+                const screens = root.activeScreensList || [];
+                for (let i = 0; i < screens.length; i++) {
+                    const s = screens[i];
+                    if (!s || !s.name) continue;
+                    const label = i === 0 ? (s.name + " (Primary)") : s.name;
+                    opts.push({ desktop: s.name, name: label, desc: "" });
+                }
+                return opts;
+            }
+            currentValue: {
+                const cur = root.generalTab.curDisplayTarget;
+                if (cur === "primary" || cur === "secondary") {
+                    return root.getMonitorNameForTarget(cur) || cur;
+                }
+                return cur;
+            }
             onSelected: (val) => BarConfig.setGlobalDisplayTarget(val)
         }
     }
