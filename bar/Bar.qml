@@ -424,7 +424,10 @@ Scope {
             const c = root.resolveThemeSpec(windowBarColorSpec, root.theme.bgBase);
             return c ? c : root.theme.bgBase;
           }
-          readonly property color effectiveBarColor: Qt.rgba(barWindow.windowResolvedBarColor.r, barWindow.windowResolvedBarColor.g, barWindow.windowResolvedBarColor.b, barInstanceScope.barAlpha)
+          readonly property bool isDockedBar: !barWindow.windowIsFloating && !barWindow.windowIsDashed && !barWindow.windowIsDynamicIsland
+          readonly property real frameOpacity: (BarConfig.screenFrameOpacity !== undefined && BarConfig.screenFrameOpacity !== null) ? Number(BarConfig.screenFrameOpacity) : 1.0
+          readonly property real effectiveBarAlpha: isDockedBar ? Math.min(barInstanceScope.barAlpha, frameOpacity) : barInstanceScope.barAlpha
+          readonly property color effectiveBarColor: Qt.rgba(barWindow.windowResolvedBarColor.r, barWindow.windowResolvedBarColor.g, barWindow.windowResolvedBarColor.b, effectiveBarAlpha)
 
           visible: root.barVisible && Boolean(barInstanceScope.barCfg.enabled) && isScreenTargeted
 

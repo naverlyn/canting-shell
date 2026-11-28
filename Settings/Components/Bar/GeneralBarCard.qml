@@ -74,20 +74,6 @@ ColumnLayout {
 
             RowDivider {}
 
-            GeneralBarPrimaryPositionRow {
-                root: generalSection.root
-            }
-
-            RowDivider {
-                visible: root.generalTab.curDisplayTarget === "all" && root.hasMultipleMonitors
-            }
-
-            GeneralBarSecondaryPositionRow {
-                root: generalSection.root
-            }
-
-            RowDivider {}
-
             GeneralBarHeightRow {
                 root: generalSection.root
             }
