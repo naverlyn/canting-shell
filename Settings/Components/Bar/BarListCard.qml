@@ -444,7 +444,19 @@ ColumnLayout {
                     label: "Remove Bar"
                     danger: true
                     btnHeight: 32
-                    onClicked: BarConfig.removeBarAt(BarConfig.selectedBarIndex)
+                    onClicked: {
+                        BarConfig.removeBarAt(BarConfig.selectedBarIndex);
+                        const tabs = root.desktopBarTabs || [];
+                        if (tabs.length > 0) {
+                            const stillVisible = tabs.some(t => t.barIndex === BarConfig.selectedBarIndex && t.display === BarConfig.activeEditingDisplay);
+                            if (!stillVisible) {
+                                BarConfig.selectedBarIndex = tabs[0].barIndex;
+                                BarConfig.activeEditingDisplay = tabs[0].display;
+                            }
+                        } else if (root.selectedMonitorFilter !== "all") {
+                            root.selectMonitorFilter("all");
+                        }
+                    }
                 }
 
                 ActionButton {
