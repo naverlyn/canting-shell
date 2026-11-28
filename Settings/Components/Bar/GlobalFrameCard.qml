@@ -74,6 +74,14 @@ ColumnLayout {
                 margins: 8
             }
             spacing: 0
+            GeneralBarDisplayAssignmentRow {
+                root: frameSection.root
+            }
+
+            RowDivider {
+                visible: frameSection.root.hasMultipleMonitors
+            }
+
             SettingToggleRow {
                 title: "Inner Corners"
                 desc: frameSection.cornerOrShadowDisabled ? frameSection.noEdgeReason : ""
@@ -169,22 +177,6 @@ ColumnLayout {
                     { label: "100%", val: 100 }
                 ]
                 onValueModified: (val) => BarConfig.setScreenFrameOpacity(Math.round(val) / 100)
-            }
-
-            RowDivider {
-                visible: frameSection.root.hasMultipleMonitors
-            }
-
-            GeneralBarDisplayAssignmentRow {
-                root: frameSection.root
-            }
-
-            RowDivider {
-                visible: frameSection.root.hasMultipleMonitors && frameSection.root.generalTab.curDisplayTarget === "all"
-            }
-
-            GeneralBarDualDisplayBanner {
-                root: frameSection.root
             }
         }
     }
