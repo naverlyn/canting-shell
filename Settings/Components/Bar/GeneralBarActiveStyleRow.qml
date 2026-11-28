@@ -43,9 +43,10 @@ Item {
             menuWidth: 380
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             options: [
-                { desktop: "pill",      name: "Pill", desc: "" },
-                { desktop: "underline", name: "Line", desc: "" },
-                { desktop: "both",      name: "Both", desc: "" }
+                { desktop: "pill",      name: "Pill",    desc: "" },
+                { desktop: "underline", name: "Line",    desc: "" },
+                { desktop: "both",      name: "Both",    desc: "" },
+                { desktop: "windows",   name: "Windows", desc: "" }
             ]
             currentValue: root.generalTab.curActiveStyle
             onSelected: (val) => BarConfig.updateBarProp("activeStyle", val)
