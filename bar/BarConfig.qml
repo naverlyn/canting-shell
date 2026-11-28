@@ -761,6 +761,20 @@ Singleton {
     root.saveConfig();
   }
 
+  function setGlobalDisplayTarget(val) {
+    const tgt = String(val || "primary");
+    const bList = (root.bars || []).map(b => {
+      const copy = Object.assign({}, b);
+      copy.displayTarget = tgt;
+      copy.allMonitors = (tgt === "all");
+      return copy;
+    });
+    root.bars = bList;
+    if (bList[0]) Defaults.syncPrimaryBarToRoot(root, bList[0]);
+    root.panelsRevision++;
+    saveConfig();
+  }
+
   Process {
     id: saveProcess
     command: []

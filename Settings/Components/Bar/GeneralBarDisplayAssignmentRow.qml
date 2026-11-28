@@ -54,7 +54,7 @@ Item {
                     { desktop: "primary", name: "Primary",      desc: "" }
                   ]
             currentValue: root.generalTab.curDisplayTarget
-            onSelected: (val) => BarConfig.updateBarProp("displayTarget", val)
+            onSelected: (val) => BarConfig.setGlobalDisplayTarget(val)
         }
     }
 }
