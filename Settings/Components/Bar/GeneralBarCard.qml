@@ -86,22 +86,6 @@ ColumnLayout {
                 root: generalSection.root
             }
 
-            RowDivider {
-                visible: root.hasMultipleMonitors
-            }
-
-            GeneralBarDisplayAssignmentRow {
-                root: generalSection.root
-            }
-
-            RowDivider {
-                visible: root.hasMultipleMonitors && root.generalTab.curDisplayTarget === "all"
-            }
-
-            GeneralBarDualDisplayBanner {
-                root: generalSection.root
-            }
-
             RowDivider {}
 
             GeneralBarHeightRow {

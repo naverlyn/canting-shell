@@ -42,7 +42,7 @@ ColumnLayout {
         Layout.rightMargin: 4
         spacing: 8
         Text {
-            text: "Screen Frame & Corners (Global)"
+            text: "Global Settings"
             font.family: Style.font
             font.pixelSize: Style.px(13)
             font.bold: Style.boldHeadings
@@ -169,6 +169,22 @@ ColumnLayout {
                     { label: "100%", val: 100 }
                 ]
                 onValueModified: (val) => BarConfig.setScreenFrameOpacity(Math.round(val) / 100)
+            }
+
+            RowDivider {
+                visible: frameSection.root.hasMultipleMonitors
+            }
+
+            GeneralBarDisplayAssignmentRow {
+                root: frameSection.root
+            }
+
+            RowDivider {
+                visible: frameSection.root.hasMultipleMonitors && frameSection.root.generalTab.curDisplayTarget === "all"
+            }
+
+            GeneralBarDualDisplayBanner {
+                root: frameSection.root
             }
         }
     }
