@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../utils"
 
 Singleton {
     id: root
@@ -111,22 +112,7 @@ Singleton {
     }
 
     function saveConfig() {
-        if (!root._loaded) return;
-        const data = {
-            position: root.position,
-            orientation: root.orientation,
-            marginX: root.marginX,
-            marginY: root.marginY,
-            timeoutMs: root.timeoutMs
-        };
-        const jsonStr = JSON.stringify(data, null, 2);
-        saveProcess.command = [
-            "python3", "-c",
-            "import os, sys; p = sys.argv[1]; tmp = p + '.tmp'; open(tmp, 'w').write(sys.argv[2] + '\\n'); os.replace(tmp, p)",
-            root.configPath,
-            jsonStr
-        ];
-        saveProcess.running = true;
+        configStore.scheduleSave();
     }
 
     function applyConfig(cfg) {
@@ -150,40 +136,17 @@ Singleton {
         }
     }
 
-    FileView {
-        id: configFile
+    JsonConfigStore {
+        id: configStore
         path: root.configPath
-        watchChanges: true
-        onFileChanged: reload()
-        onTextChanged: {
-            const raw = configFile.text();
-            if (!raw) {
-                root._loaded = true;
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                root.applyConfig(parsed);
-            } catch(e) {
-            } finally {
-                root._loaded = true;
-            }
-        }
-    }
-
-    Process {
-        id: saveProcess
-        command: []
-        running: false
-    }
-
-    Component.onCompleted: {
-        try {
-            const text = configFile.text();
-            if (text && text.trim().length > 0) {
-                root.applyConfig(JSON.parse(text));
-            }
-        } catch(e) {}
-        root._loaded = true;
+        serializeFn: () => ({
+            position: root.position,
+            orientation: root.orientation,
+            marginX: root.marginX,
+            marginY: root.marginY,
+            timeoutMs: root.timeoutMs
+        })
+        onConfigLoaded: (parsed) => root.applyConfig(parsed)
+        onLoadedChanged: root._loaded = loaded
     }
 }

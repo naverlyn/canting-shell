@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import "../Components"
+import "../../utils"
 import ".."
 
 Rectangle {
@@ -11,8 +12,8 @@ Rectangle {
   id: brPill
 
   property bool isPinned: false
-  property int currentPct: 75
-  property bool hasBacklight: false
+  readonly property int currentPct: BrightnessService.percent
+  readonly property bool hasBacklight: BrightnessService.hasBacklight
   property bool nightLightOn: false
   readonly property string nightLightScript: Qt.resolvedUrl("../../ControlCenter/scripts/nightlight.sh").toString().replace(/^file:\/\//, "")
 
@@ -44,34 +45,14 @@ Rectangle {
     id: readBrProc
     command: [
       "sh", "-c",
-      "if [ -n \"$(ls -A /sys/class/backlight 2>/dev/null)\" ]; then " +
-      "brightnessctl -c backlight -m 2>/dev/null | head -n1; " +
-      "else echo 'none,none,0,100%,100'; fi; " +
       "bash \"" + brPill.nightLightScript + "\" status 2>/dev/null || echo 'off'"
     ]
     running: true
     stdout: StdioCollector {
       onStreamFinished: {
-        const lines = text.trim().split("\n");
-        if (lines.length >= 1) {
-          const parts = lines[0].split(",");
-          if (parts.length >= 4) {
-            brPill.hasBacklight = (parts[1] === "backlight");
-            const pctStr = parts[3].indexOf("%") !== -1 ? parts[3] : (parts[4] || "100%");
-            const val = parseInt(pctStr.replace("%", "").trim());
-            if (!isNaN(val)) brPill.currentPct = Math.max(1, Math.min(100, val));
-          }
-        }
-        if (lines.length >= 2) {
-          brPill.nightLightOn = (lines[1].trim() === "on");
-        }
+        brPill.nightLightOn = (text.trim() === "on");
       }
     }
-  }
-
-  Process {
-    id: setBrProc
-    running: false
   }
 
   Process {
@@ -81,14 +62,7 @@ Rectangle {
   }
 
   function setBrightness(pct) {
-    const clamped = Math.max(1, Math.min(100, Math.round(pct)));
-    brPill.currentPct = clamped;
-    if (brPill.hasBacklight) {
-      setBrProc.command = ["brightnessctl", "-c", "backlight", "set", clamped + "%"];
-    } else {
-      setBrProc.command = ["brightnessctl", "set", clamped + "%"];
-    }
-    setBrProc.running = true;
+    BrightnessService.setPercent(pct);
   }
 
   function toggleNightLight() {

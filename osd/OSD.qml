@@ -6,6 +6,7 @@ import QtQuick
 import "../bar"
 import "Components"
 import "../ThemeSwitcher"
+import "../utils"
 
 Scope {
   id: root
@@ -21,9 +22,7 @@ Scope {
   property bool volumeMuted: false
   property real micValue: 0
   property bool micMuted: false
-  property real brightnessValue: 0
-  property real maxBrightness: 1
-  property bool _brightnessReady: false
+  readonly property real brightnessValue: BrightnessService.value
   property bool _pipewireReady: false
 
   Timer {
@@ -129,43 +128,12 @@ Scope {
     onTriggered: root.showMic = false
   }
 
-  // Brightness monitoring (direct sysfs FileView read, zero subprocess per step)
-  function _readBrightnessText() {
-    const raw = brightnessFile.text();
-    if (!raw) return;
-    const val = parseInt(raw.trim());
-    if (!isNaN(val) && root.maxBrightness > 0) {
-      root.brightnessValue = val / root.maxBrightness;
-      if (root._brightnessReady) {
-        root.showBrightness = true;
-        brightnessHideTimer.restart();
-      }
-      root._brightnessReady = true;
-    }
-  }
-
-  FileView {
-    id: brightnessFile
-    path: ""
-    watchChanges: true
-    onFileChanged: reload()
-    onTextChanged: root._readBrightnessText()
-  }
-
-  Process {
-    id: backlightDiscovery
-    command: ["sh", "-c", "p=$(ls -d /sys/class/backlight/*/brightness 2>/dev/null | head -1); [ -n \"$p\" ] && echo \"$p\" && cat \"${p%brightness}max_brightness\""]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const lines = text.trim().split("\n");
-        if (lines.length >= 2) {
-          const max = parseInt(lines[1]);
-          if (!isNaN(max) && max > 0) root.maxBrightness = max;
-          brightnessFile.path = lines[0];
-          brightnessFile.reload();
-        }
-      }
+  // Brightness monitoring (via shared BrightnessService singleton)
+  Connections {
+    target: BrightnessService
+    function onBrightnessUpdated(val, pct) {
+      root.showBrightness = true;
+      brightnessHideTimer.restart();
     }
   }
 

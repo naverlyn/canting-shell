@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import "../utils"
 import "SocialApps.js" as SocialApps
 import "NotificationPresets.js" as Presets
 import "NotificationConfigUtils.js" as ConfigUtils
@@ -111,8 +112,7 @@ Singleton {
 
     readonly property int count: notifications.length
     property int _seqCounter: 0
-    property bool _loaded: false
-    property string _lastSavedJson: ""
+    readonly property alias _loaded: configStore.loaded
 
     readonly property var validPositions: [
         "top-left", "top-center", "top-right",
@@ -502,85 +502,23 @@ Singleton {
         ConfigUtils.resetDefaults(root);
     }
 
-    property bool _savePending: false
-
-    Timer {
-        id: saveDebounceTimer
-        interval: 150
-        repeat: false
-        onTriggered: root._flushSaveConfig()
-    }
-
     function saveConfig() {
-        if (!root._loaded) return;
-        saveDebounceTimer.restart();
-    }
-
-    function _flushSaveConfig() {
-        if (!root._loaded) return;
-        if (saveProcess.running) {
-            root._savePending = true;
-            return;
-        }
-        root._savePending = false;
-        const jsonStr = JSON.stringify(ConfigUtils.buildConfigData(root), null, 2);
-        root._lastSavedJson = jsonStr;
-        saveProcess.command = [
-            "python3", "-c",
-            "import os, sys; p = sys.argv[1]; tmp = p + '.tmp'; open(tmp, 'w').write(sys.argv[2] + '\\n'); os.replace(tmp, p)",
-            root.configPath,
-            jsonStr
-        ];
-        saveProcess.running = true;
+        configStore.scheduleSave();
     }
 
     function applyConfig(cfg) {
         ConfigUtils.applyConfig(root, cfg);
     }
 
-    FileView {
-        id: configFile
+    JsonConfigStore {
+        id: configStore
         path: root.configPath
-        watchChanges: true
-        onFileChanged: configFile.reload()
-        onTextChanged: {
-            const raw = configFile.text();
-            if (!raw) {
-                root._loaded = true;
-                return;
-            }
-            if (root._lastSavedJson !== "" && raw.trim() === root._lastSavedJson.trim()) {
-                root._loaded = true;
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                root.applyConfig(parsed);
-            } catch (e) {
-                console.error("Failed to parse notifications_config.json:", e);
-            } finally {
-                root._loaded = true;
-            }
-        }
-    }
-
-    Process {
-        id: saveProcess
-        command: []
-        running: false
-        onExited: {
-            if (root._savePending) {
-                root._savePending = false;
-                root._flushSaveConfig();
-            }
-        }
+        serializeFn: () => ConfigUtils.buildConfigData(root)
+        onConfigLoaded: (parsed) => root.applyConfig(parsed)
     }
 
     Component.onCompleted: {
         Quickshell.execDetached(["sh", "-c", "rm -rf /tmp/qs_notif_cache 2>/dev/null || true"]);
-        if (!configFile.text()) {
-            root._loaded = true;
-        }
     }
 
     Component {

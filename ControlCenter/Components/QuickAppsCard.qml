@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import ".."
+import "../../utils"
 import "../../utils/AppFrecencyUtils.js" as AppFrecencyUtils
 import "../../ThemeSwitcher"
 
@@ -18,8 +19,7 @@ Rectangle {
     property bool isPickerOpen: false
     property string appSearchQuery: ""
     property int targetSlotIndex: -1 // -1 = append/toggle, >= 0 = replace specific slot
-    property var appUsage: ({})
-    readonly property string usageCachePath: "$HOME/.cache/qs_app_usage.json"
+    readonly property var appUsage: AppUsageService.appUsage
 
     width: parent ? parent.width : 300
     height: appsCol.implicitHeight + 24
@@ -37,48 +37,16 @@ Rectangle {
         running: false
     }
 
-    Process {
-        id: loadUsageProc
-        command: ["sh", "-c", "cat \"$HOME/.cache/qs_app_usage.json\" 2>/dev/null || echo '{}'"]
-        running: true
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const parsed = JSON.parse(text.trim() || "{}");
-                    if (parsed && typeof parsed === "object") root.appUsage = parsed;
-                } catch (e) {
-                    root.appUsage = ({});
-                }
-            }
-        }
-    }
-
-    Process {
-        id: saveUsageProc
-        running: false
-    }
-
     function getAppKey(entry) {
-        return AppFrecencyUtils.getAppKey(entry);
+        return AppUsageService.getAppKey(entry);
     }
 
     function getFrecencyScore(entry, usageMap) {
-        return AppFrecencyUtils.getFrecencyScore(entry, usageMap);
+        return AppUsageService.getFrecencyScore(entry, usageMap);
     }
 
     function recordAppLaunch(entry) {
-        const key = getAppKey(entry);
-        if (!key) return;
-        const next = Object.assign({}, root.appUsage);
-        const prev = next[key] || { count: 0, lastUsed: 0 };
-        next[key] = { count: (prev.count || 0) + 1, lastUsed: Date.now() };
-        root.appUsage = next;
-        saveUsageProc.command = [
-            "python3", "-c",
-            "import os, sys; p = os.path.expanduser('~/.cache/qs_app_usage.json'); open(p, 'w').write(sys.argv[1])",
-            JSON.stringify(next)
-        ];
-        saveUsageProc.running = true;
+        AppUsageService.recordAppLaunch(entry);
     }
 
     function findDesktopEntry(appItem) {
@@ -408,7 +376,7 @@ Rectangle {
                     onClicked: {
                         root.isPickerOpen = !root.isPickerOpen;
                         if (root.isPickerOpen) {
-                            loadUsageProc.running = true;
+                            AppUsageService.load();
                             if (root.targetSlotIndex < 0) root.targetSlotIndex = 0;
                         } else {
                             root.targetSlotIndex = -1;
@@ -518,7 +486,7 @@ Rectangle {
                                     if (appTile.inEditMode) {
                                         root.targetSlotIndex = appTile.slotIdx;
                                         root.isPickerOpen = true;
-                                        loadUsageProc.running = true;
+                                        AppUsageService.load();
                                     } else {
                                         root.launchApp(appTile.modelData);
                                     }

@@ -14,6 +14,7 @@ import "../ControlCenter"
 import "./Components"
 import "./DynamicIsland"
 import "./Widgets"
+import "../utils"
 import "../utils/ColorUtils.js" as ColorUtils
 import "../ThemeSwitcher"
 
@@ -139,51 +140,9 @@ Scope {
     objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].filter(Boolean)
   }
 
-  // Brightness state
-  property real brightnessValue: 0
-  property real brightnessMax: 1
-
-  FileView {
-    id: brightnessFile
-    path: ""
-    watchChanges: true
-    onFileChanged: brightnessReadProc.running = true
-  }
-
-  Process {
-    id: brightnessReadProc
-    command: ["brightnessctl", "-c", "backlight", "get"]
-    running: false
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const val = parseInt(text.trim());
-        if (!isNaN(val) && root.brightnessMax > 0)
-          root.brightnessValue = val / root.brightnessMax;
-      }
-    }
-  }
-
-  Process {
-    id: brightnessSetProc
-    running: false
-  }
-
-  Process {
-    id: backlightDiscovery
-    command: ["sh", "-c", "p=$(ls -d /sys/class/backlight/*/brightness 2>/dev/null | head -1); [ -n \"$p\" ] && echo \"$p\" && cat \"${p%brightness}max_brightness\""]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const lines = text.trim().split("\n");
-        if (lines.length >= 2) {
-          const max = parseInt(lines[1]);
-          if (!isNaN(max) && max > 0) root.brightnessMax = max;
-          brightnessFile.path = lines[0];
-          brightnessReadProc.running = true;
-        }
-      }
-    }
-  }
+  // Brightness state (shared singleton)
+  readonly property real brightnessValue: BrightnessService.value
+  readonly property real brightnessMax: BrightnessService.maxBrightness
 
   Variants {
     model: BarConfig.barIds
