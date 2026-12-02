@@ -11,7 +11,7 @@ ColumnLayout {
     required property var root
     property alias keyboardKeyRepeatGroupInstRef: keyboardKeyRepeatGroupInst
     id: mainCol
-    width: parent.width
+    Layout.fillWidth: true
     spacing: 20
 
     Text {

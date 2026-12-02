@@ -73,30 +73,12 @@ Item {
             }
         }
 
-        Rectangle {
-            width: 44
-            height: 24
-            radius: 12
-            scale: toggleRowMouse.pressed ? 0.94 : 1.0
-            color: toggleRow.checked ? toggleRow.activeColor : Style.theme.bgSelected
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-            Behavior on scale { NumberAnimation { duration: 100 } }
-            Behavior on color { ColorAnimation { duration: 160 } }
-
-            Rectangle {
-                width: 18
-                height: 18
-                radius: 9
-                anchors.verticalCenter: parent.verticalCenter
-                x: toggleRow.checked ? parent.width - width - 3 : 3
-                color: toggleRow.checked
-                    ? (toggleRow.invertThumb ? Style.theme.bgBase : "#ffffff")
-                    : Style.theme.textPrimary
-
-                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: 160 } }
-            }
+        SwitchToggle {
+            checked: toggleRow.checked
+            interactive: false
+            activeColor: toggleRow.activeColor
+            invertThumb: toggleRow.invertThumb
+            pressedState: toggleRowMouse.pressed
         }
     }
 }

@@ -13,7 +13,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import "../../utils/ColorUtils.js" as ColorUtils
 import "./Common"
 
 Item {
@@ -44,7 +43,7 @@ Item {
     readonly property bool isOpen: dropdownPopup.opened
 
     function colorWithAlpha(c, alpha) {
-        return ColorUtils.withAlpha(c, alpha);
+        return Style.withAlpha(c, alpha);
     }
 
     readonly property var currentOption: {

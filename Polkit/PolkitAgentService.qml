@@ -68,7 +68,8 @@ Scope {
     Loader {
         id: overlayLoader
         active: root.overlayActive
-        sourceComponent: PolkitOverlay {
+        sourceComponent: Component {
+            PolkitOverlay {
             theme: root.theme || Theme
             font: root.font
 
@@ -130,6 +131,7 @@ Scope {
                 if (agent.flow) {
                     agent.flow.cancelAuthenticationRequest();
                 }
+            }
             }
         }
     }

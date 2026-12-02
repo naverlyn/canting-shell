@@ -448,9 +448,8 @@ def cmd_delete(mods, key, disp, arg):
 
     if os.path.isfile(os.path.join(HYPR_DIR, "hyprland.lua")):
         run_hyprctl(["eval", f'pcall(function() hl.unbind("{lua_key}") end)'])
-    else:
-        for _ in range(3):
-            run_hyprctl(["keyword", "unbind", bind_str])
+    for _ in range(3):
+        run_hyprctl(["keyword", "unbind", bind_str])
 
     target = find_config_target()
     if target:
@@ -462,19 +461,45 @@ def cmd_delete(mods, key, disp, arg):
             with open(target, "r", encoding="utf-8") as f:
                 content = f.read()
             content = strip_tag_blocks(content, [tag, legacy_tag], [arg])
-            if is_lua:
-                content = re.sub(
-                    rf'\n*-- <qs_[^>\n]*>\s*pcall\(function\(\) hl\.unbind\("{re.escape(lua_key)}"\) end\)\s*-- </qs_[^>\n]*>\n*',
-                    "\n", content,
-                )
 
             def norm_key(k):
                 return re.sub(r'[\s+"\'.]', "", k).lower()
 
+            want = norm_key(lua_key)
+            if is_lua:
+                # Strip any <qs_...> block that binds or unbinds this exact key combo (regardless of tag/arg)
+                def _drop_matching_lua_block(m):
+                    blk = m.group(0)
+                    for km in re.finditer(r'hl\.(?:bind|unbind)\(\s*["\']([^"\']+)["\']', blk):
+                        if norm_key(km.group(1)) == want:
+                            return "\n"
+                    return blk
+
+                content = re.sub(
+                    r"\n*-- <qs_[^>\n]*>.*?-- </qs_[^>\n]*>\n*",
+                    _drop_matching_lua_block,
+                    content,
+                    flags=re.DOTALL,
+                )
+            else:
+                want_conf = re.sub(r"\s+", "", bind_str).lower()
+                def _drop_matching_conf_block(m):
+                    blk = m.group(0)
+                    for km in re.finditer(r"(?:^|\n)\s*(?:bind[a-z]*|unbind)\s*=\s*([^,\n]+,\s*[^,\n]+)", blk):
+                        if re.sub(r"\s+", "", km.group(1)).lower() == want_conf:
+                            return "\n"
+                    return blk
+
+                content = re.sub(
+                    r"\n*# <qs_[^>\n]*>.*?# </qs_[^>\n]*>\n*",
+                    _drop_matching_conf_block,
+                    content,
+                    flags=re.DOTALL,
+                )
+
             defined_elsewhere = True
             if is_lua:
                 defined_elsewhere = False
-                want = norm_key(lua_key)
                 hdir = os.path.dirname(target)
                 for fp in (os.path.join(hdir, "Configs/Keybinds.lua"), os.path.join(hdir, "hyprland.lua")):
                     try:

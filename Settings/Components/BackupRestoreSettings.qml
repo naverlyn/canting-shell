@@ -258,27 +258,11 @@ Item {
     }
 
     /* Main Scrollable Layout */
-    Flickable {
+    SettingsScrollPage {
         id: flickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 40
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            id: vertScroll
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: flickable.width - (vertScroll.visible ? 12 : 0)
-            spacing: 16
+        showScrollBar: false
+        contentSpacing: 16
+        bottomPadding: 40
 
             // Unified Header Row
             RowLayout {
@@ -377,7 +361,6 @@ Item {
             BackupCustomFormCard { root: root }
             BackupSnapshotsSection { root: root }
             BackupFactoryDefaultsSection { root: root }
-        }
     }
 
 }

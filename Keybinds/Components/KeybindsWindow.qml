@@ -14,10 +14,20 @@ PanelWindow {
 
     signal overlayClosed()
     signal refreshRequested()
+    signal executeRequested(var bindItem)
+    signal copyRequested(var bindItem)
 
     property string searchQuery: ""
     property string activeCategory: "All"
+    property string footerStatus: ""
     readonly property var categories: ["All", "Apps", "Windows", "Workspaces", "Media", "System"]
+
+    Timer {
+        id: footerStatusTimer
+        interval: 1800
+        repeat: false
+        onTriggered: root.footerStatus = ""
+    }
 
     function switchCategory(cat) {
         if (root.activeCategory === cat) return;
@@ -397,6 +407,16 @@ PanelWindow {
                             theme: root.theme
                             font: root.font
                             bindItem: modelData
+                            onExecuteRequested: (item) => {
+                                root.executeRequested(item);
+                                root.requestClose();
+                            }
+                            onCopyRequested: (item) => {
+                                root.copyRequested(item);
+                                const cmd = (item.dispatcher === "exec" && item.arg) ? item.arg : (item.dispatcherLabel || item.title);
+                                root.footerStatus = "Copied: " + cmd;
+                                footerStatusTimer.restart();
+                            }
                         }
                     }
                 }
@@ -446,6 +466,18 @@ PanelWindow {
 
                     Row {
                         spacing: 4
+                        Text { text: "Click"; color: root.theme.textMuted; font.pixelSize: 10; font.bold: true; font.family: root.font; anchors.verticalCenter: parent.verticalCenter }
+                        Text { text: "run"; color: root.theme.textMuted; font.pixelSize: 10; font.family: root.font; anchors.verticalCenter: parent.verticalCenter }
+                    }
+
+                    Row {
+                        spacing: 4
+                        Text { text: "Right-click"; color: root.theme.textMuted; font.pixelSize: 10; font.bold: true; font.family: root.font; anchors.verticalCenter: parent.verticalCenter }
+                        Text { text: "copy"; color: root.theme.textMuted; font.pixelSize: 10; font.family: root.font; anchors.verticalCenter: parent.verticalCenter }
+                    }
+
+                    Row {
+                        spacing: 4
                         Text { text: "esc"; color: root.theme.textMuted; font.pixelSize: 10; font.bold: true; font.family: root.font; anchors.verticalCenter: parent.verticalCenter }
                         Text { text: "close"; color: root.theme.textMuted; font.pixelSize: 10; font.family: root.font; anchors.verticalCenter: parent.verticalCenter }
                     }
@@ -453,10 +485,12 @@ PanelWindow {
                     Item { Layout.fillWidth: true }
 
                     Text {
-                        text: "qs ipc call keybinds toggle"
-                        color: root.theme.textMuted
+                        text: root.footerStatus !== "" ? root.footerStatus : "qs ipc call keybinds toggle"
+                        color: root.footerStatus !== "" ? root.theme.accentGreen : root.theme.textMuted
                         font.pixelSize: 10
                         font.family: root.font
+                        elide: Text.ElideRight
+                        Layout.maximumWidth: 280
                     }
                 }
             }

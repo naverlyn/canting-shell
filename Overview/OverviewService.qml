@@ -241,7 +241,8 @@ Scope {
 
     Loader {
         active: root.panelVisible
-        sourceComponent: OverviewOverlay {
+        sourceComponent: Component {
+            OverviewOverlay {
             theme: root.theme || Theme
             font: root.font
             mode: root.mode
@@ -258,6 +259,7 @@ Scope {
             onWindowMoved: (t, wsId) => root.moveToplevelToWorkspace(t, wsId)
             onWorkspaceSwitched: (wsId) => root.switchWorkspace(wsId)
             onCloseRequested: root.closeOverview()
+            }
         }
     }
 }

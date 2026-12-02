@@ -54,15 +54,15 @@ Rectangle {
                     Behavior on color { ColorAnimation { duration: 160 } }
                 }
 
-                Row {
+                RowLayout {
                     id: subTabRow
                     anchors.centerIn: parent
                     spacing: 8
 
                     Text {
                         visible: Boolean(subTabItem.modelData.icon)
-                        width: 16
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.preferredWidth: 16
+                        Layout.alignment: Qt.AlignVCenter
                         horizontalAlignment: Text.AlignHCenter
                         text: subTabItem.modelData.icon || ""
                         font.family: Style.font
@@ -74,7 +74,7 @@ Rectangle {
                     }
 
                     Text {
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.alignment: Qt.AlignVCenter
                         text: subTabItem.modelData.label || ""
                         font.family: Style.font
                         font.pixelSize: Style.px(12)

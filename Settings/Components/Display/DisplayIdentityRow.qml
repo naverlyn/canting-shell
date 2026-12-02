@@ -79,33 +79,11 @@ Item {
         }
 
         /* Enable/Disable Switch (shown when >1 monitor or when monitor is disabled) */
-        Rectangle {
+        SwitchToggle {
             visible: root.editState.length > 1 || (root.selectedMonitor && root.selectedMonitor.disabled)
-            width: 44
-            height: 24
-            radius: 12
-            readonly property bool isMonEnabled: root.selectedMonitor ? !root.selectedMonitor.disabled : true
-            color: isMonEnabled ? root.theme.accentPrimary : root.theme.bgSelected
-            Layout.alignment: Qt.AlignVCenter
-
-            Behavior on color { ColorAnimation { duration: 160 } }
-
-            Rectangle {
-                width: 18
-                height: 18
-                radius: 9
-                anchors.verticalCenter: parent.verticalCenter
-                x: parent.isMonEnabled ? parent.width - width - 3 : 3
-                color: parent.isMonEnabled ? "#ffffff" : root.theme.textPrimary
-
-                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggleSelectedMonitorEnabled()
-            }
+            checked: root.selectedMonitor ? !root.selectedMonitor.disabled : true
+            autoToggle: false
+            onToggled: root.toggleSelectedMonitorEnabled()
         }
     }
 }

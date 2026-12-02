@@ -413,7 +413,7 @@ Item {
     }
 
     function withAlpha(col, alpha) {
-        return ColorUtils.withAlpha(col, alpha);
+        return Style.withAlpha(col, alpha);
     }
 
     readonly property int _colorRevision: {

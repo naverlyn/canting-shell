@@ -17,6 +17,11 @@ Singleton {
     property bool configFormatReady: false
     property bool themesReady: false
 
+    // Shared motion duration tokens
+    readonly property int animFast: 120
+    readonly property int animNormal: 160
+    readonly property int animSlow: 220
+
     function tryLoadTheme() {
         if (root.configFormatReady && root.themesReady)
             loadProc.running = true;

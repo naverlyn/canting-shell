@@ -298,7 +298,7 @@ ColumnLayout {
         Layout.fillHeight: true
         Layout.minimumHeight: 110
         radius: 10
-        color: "#11131a"
+        color: root.theme.bgBase
         border.color: root.isInstalling
             ? root.theme.accentPrimary
             : (root.lastExitCode === 0 ? root.theme.accentGreen : root.theme.bgBorder)
@@ -366,9 +366,9 @@ ColumnLayout {
                     selectByMouse: true
                     wrapMode: TextEdit.WrapAnywhere
                     text: root.installLog
-                    font.family: "monospace"
+                    font.family: (root.theme && root.theme.monoFont) ? root.theme.monoFont : "JetBrainsMono Nerd Font"
                     font.pixelSize: 10
-                    color: "#d8dee9"
+                    color: root.theme.textPrimary
                 }
             }
         }

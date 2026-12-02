@@ -103,6 +103,8 @@ function normalizeBinds(rawList) {
             keyLabel: keyLabel,
             comboText: comboText,
             title: title,
+            dispatcher: dispClean,
+            arg: argClean,
             dispatcherLabel: dispatcherLabel,
             category: category,
             searchBlob: (title + " " + comboText + " " + rawKey + " " + dispClean + " " + argClean + " " + category).toLowerCase()

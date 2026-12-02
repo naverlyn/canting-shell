@@ -189,30 +189,22 @@ Item {
     }
 
     /* Main scrollable view */
-    Flickable {
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 24
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+    SettingsScrollPage {
+        showScrollBar: false
+        contentSpacing: 20
 
-        ColumnLayout {
-            id: mainCol
-            width: parent.width
-            spacing: 20
-
-            Text {
-                text: "Default Applications"
-                font.family: root.font
-                font.pixelSize: Style.px(20)
-                font.bold: true
-                color: root.theme.textPrimary
-                Layout.fillWidth: true
-            }
-
-            DefaultAppsWebGroup { root: root }
-
-            DefaultAppsMediaGroup { root: root }
+        Text {
+            text: "Default Applications"
+            font.family: root.font
+            font.pixelSize: Style.px(20)
+            font.bold: true
+            color: root.theme.textPrimary
+            Layout.fillWidth: true
         }
+
+        DefaultAppsWebGroup { root: root }
+
+        DefaultAppsMediaGroup { root: root }
     }
 
 }

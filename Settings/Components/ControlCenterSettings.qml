@@ -8,7 +8,6 @@
 
 import QtQuick
 import QtQuick.Layouts
-import "../../utils/ColorUtils.js" as ColorUtils
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
@@ -54,7 +53,7 @@ Item {
     }
 
     function withAlpha(col, alpha) {
-        return ColorUtils.withAlpha(col, alpha);
+        return Style.withAlpha(col, alpha);
     }
 
     function isDragCompatibleWithPanel(panelIdx) {

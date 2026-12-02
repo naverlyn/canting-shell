@@ -171,16 +171,6 @@ ColumnLayout {
                             anchors.centerIn: parent
                             spacing: 8
 
-                            /* Active status dot */
-                            Rectangle {
-                                width: 7
-                                height: 7
-                                radius: 3.5
-                                color: monTabPill.modelData.disabled
-                                    ? root.theme.textMuted
-                                    : (root.theme.accentGreen ?? root.theme.accentPrimary)
-                            }
-
                             Text {
                                 text: monTabPill.modelData.name
                                 font.family: root.font

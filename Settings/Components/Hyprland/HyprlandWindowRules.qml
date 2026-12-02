@@ -375,30 +375,15 @@ ColumnLayout {
                             spacing: 10
 
                             /* Enable/Disable Checkbox Pill */
-                            Rectangle {
+                            SwitchToggle {
                                 width: 38
                                 height: 22
-                                radius: 11
-                                color: modelData.enabled ? root.theme.accentPrimary : root.theme.bgSelected
+                                implicitWidth: 38
+                                implicitHeight: 22
                                 Layout.alignment: Qt.AlignVCenter
-
-                                Behavior on color { ColorAnimation { duration: 150 } }
-
-                                Rectangle {
-                                    width: 16
-                                    height: 16
-                                    radius: 8
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    x: modelData.enabled ? parent.width - width - 3 : 3
-                                    color: modelData.enabled ? "#ffffff" : root.theme.textPrimary
-                                    Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.toggleWindowRule(modelData.name, !modelData.enabled)
-                                }
+                                checked: modelData.enabled
+                                autoToggle: false
+                                onToggled: (nextState) => root.toggleWindowRule(modelData.name, nextState)
                             }
 
                             /* Rule Name & Match Summary */

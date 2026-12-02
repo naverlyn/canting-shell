@@ -127,27 +127,11 @@ Item {
     }
 
     /* ---- Main Scrollable Content ---- */
-    Flickable {
+    SettingsScrollPage {
         id: flickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 40
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            id: vertScroll
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: flickable.width - (vertScroll.visible ? 12 : 0)
-            spacing: 20
+        showScrollBar: false
+        contentSpacing: 20
+        bottomPadding: 40
 
             // Header Section
             ColumnLayout {
@@ -209,7 +193,6 @@ Item {
             ClipboardHistoryTab { root: root }
             ClipboardDaemonTab { root: root }
             }
-        }
     }
 
     // FLOATING TOAST

@@ -184,18 +184,21 @@ ColumnLayout {
                                         spacing: 6
 
                                         Text {
+                                            Layout.fillWidth: true
+                                            Layout.alignment: Qt.AlignVCenter
                                             text: resOptItem.modelData.label
                                             font.family: root.font
                                             font.pixelSize: Style.px(12)
                                             font.bold: resOptItem.isSelected
                                             color: resOptItem.isSelected ? root.theme.accentPrimary : root.theme.textPrimary
+                                            elide: Text.ElideRight
                                         }
 
                                         Rectangle {
                                             visible: resOptItem.modelData.aspect !== ""
                                             Layout.preferredHeight: 17
-                                            Layout.preferredWidth: aspectLabel.implicitWidth + 8
-                                            Layout.alignment: Qt.AlignVCenter
+                                            Layout.preferredWidth: aspectLabel.implicitWidth + 10
+                                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
                                             radius: 4
                                             color: Qt.rgba(1, 1, 1, 0.06)
 

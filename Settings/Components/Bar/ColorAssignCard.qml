@@ -140,10 +140,9 @@ ColumnLayout {
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: root.theme.bgBorder
+            RowDivider {
+                sideMargin: 0
+                alpha: 1.0
             }
 
             ColumnLayout {

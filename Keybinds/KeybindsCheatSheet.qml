@@ -21,6 +21,42 @@ Scope {
         queryBindsProc.running = true;
     }
 
+    function _resolveBindCommand(bindItem) {
+        if (!bindItem) return { disp: "", arg: "" };
+        let disp = String(bindItem.dispatcher || "").trim();
+        let arg = String(bindItem.arg || "").trim();
+        if (!disp && bindItem.dispatcherLabel) {
+            const parts = String(bindItem.dispatcherLabel).split("·");
+            disp = (parts[0] || "").trim();
+            arg = parts.slice(1).join("·").trim();
+        }
+        return { disp: disp, arg: arg };
+    }
+
+    function executeBind(bindItem) {
+        const parsed = root._resolveBindCommand(bindItem);
+        if (!parsed.disp) return;
+        if (parsed.disp === "exec" && parsed.arg !== "") {
+            Quickshell.execDetached(["sh", "-c", parsed.arg]);
+        } else {
+            Quickshell.execDetached(
+                parsed.arg !== ""
+                    ? ["hyprctl", "dispatch", parsed.disp, parsed.arg]
+                    : ["hyprctl", "dispatch", parsed.disp]
+            );
+        }
+    }
+
+    function copyBindCommand(bindItem) {
+        const parsed = root._resolveBindCommand(bindItem);
+        if (!parsed.disp) return;
+        const textToCopy = (parsed.disp === "exec" && parsed.arg !== "")
+            ? parsed.arg
+            : (parsed.arg !== "" ? ("hyprctl dispatch " + parsed.disp + " " + parsed.arg) : ("hyprctl dispatch " + parsed.disp));
+        if (!textToCopy.trim()) return;
+        Quickshell.execDetached(["wl-copy", textToCopy]);
+    }
+
     IpcHandler {
         target: "keybinds"
 
@@ -70,6 +106,8 @@ Scope {
 
                 onOverlayClosed: root.panelVisible = false
                 onRefreshRequested: root.reloadBinds()
+                onExecuteRequested: (item) => root.executeBind(item)
+                onCopyRequested: (item) => root.copyBindCommand(item)
             }
         }
     }

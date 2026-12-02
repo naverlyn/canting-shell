@@ -281,27 +281,11 @@ Item {
     }
 
     /* Main Scrollable Content */
-    Flickable {
+    SettingsScrollPage {
         id: pageFlick
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + (root.currentSubTab === 1 ? 6 : 36)
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            id: mainScroll
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: pageFlick.width - (mainScroll.visible ? 12 : 0)
-            spacing: 16
+        showScrollBar: false
+        contentSpacing: 16
+        bottomPadding: root.currentSubTab === 1 ? 6 : 36
 
             // 1. Page Header Row
             RowLayout {
@@ -434,7 +418,6 @@ Item {
                     root: root
                 }
             }
-        }
     }
 
 }

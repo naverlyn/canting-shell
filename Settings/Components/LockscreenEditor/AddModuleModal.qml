@@ -15,7 +15,13 @@ Item {
 
     visible: false
     anchors.fill: parent
-    z: 999
+    z: 9000
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: modalRoot.visible
+        onActivated: modalRoot.visible = false
+    }
 
     property real openProgress: 0.0
     onVisibleChanged: {
@@ -120,10 +126,9 @@ Item {
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: modalRoot.theme.bgBorder
+            RowDivider {
+                sideMargin: 0
+                alpha: 1.0
             }
 
             // Grid of Available Modules

@@ -21,6 +21,12 @@ Rectangle {
         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
 
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.addBarModalVisible
+        onActivated: root.addBarModalVisible = false
+    }
+
     // Dismiss when clicking backdrop
     MouseArea {
         anchors.fill: parent

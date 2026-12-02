@@ -39,6 +39,8 @@ Item {
     property bool addCmdModalOpen: false
     property bool envModalOpen: false
     property string addAppQuery: ""
+    property string editingCmdId: ""
+    property bool editingCmdIsSystem: false
     property string newCmdName: ""
     property string newCmdExec: ""
     property string editingEnvOldKey: ""
@@ -137,17 +139,43 @@ Item {
         );
     }
 
-    function addCustomCommand(name, execCmd) {
-        if (!name.trim() || !execCmd.trim()) return;
-        root.addCmdModalOpen = false;
-        const cleanName = name.trim();
-        const cleanExec = execCmd.trim();
+    function openAddCmdModal() {
+        root.editingCmdId = "";
+        root.editingCmdIsSystem = false;
         root.newCmdName = "";
         root.newCmdExec = "";
-        runAction(
-            ["add_hypr_cmd", cleanName, cleanExec],
-            "Added startup command '" + cleanName + "'"
-        );
+        root.addCmdModalOpen = true;
+    }
+
+    function openEditCmdModal(item) {
+        if (!item) return;
+        root.editingCmdId = item.id || "";
+        root.editingCmdIsSystem = Boolean(item.is_system);
+        root.newCmdName = item.name || "";
+        root.newCmdExec = item.cmd || "";
+        root.addCmdModalOpen = true;
+    }
+
+    function saveCommand(name, execCmd, editingId) {
+        const cleanName = (name || "").trim();
+        const cleanExec = (execCmd || "").trim();
+        if (!cleanExec || (!editingId && !cleanName)) return;
+        root.addCmdModalOpen = false;
+        root.editingCmdId = "";
+        root.editingCmdIsSystem = false;
+        root.newCmdName = "";
+        root.newCmdExec = "";
+        if (editingId) {
+            runAction(
+                ["edit_hypr_cmd", editingId, cleanName, cleanExec],
+                "Updated startup command '" + (cleanName || cleanExec) + "'"
+            );
+        } else {
+            runAction(
+                ["add_hypr_cmd", cleanName, cleanExec],
+                "Added startup command '" + cleanName + "'"
+            );
+        }
     }
 
     function deleteCustomCommand(cmdId, name) {
@@ -235,47 +263,20 @@ Item {
     }
 
     // Main UI Layout
-    Flickable {
+    SettingsScrollPage {
         id: mainScroll
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 40
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            id: vertScroll
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: mainScroll.width - (vertScroll.visible ? 12 : 0)
-            spacing: 20
+        showScrollBar: false
+        contentSpacing: 16
+        bottomPadding: 8
 
             // Header Section
-            ColumnLayout {
-                spacing: 4
+            Text {
+                text: "Hyprland Autostart & Environment"
+                font.family: Style.font
+                font.pixelSize: Style.px(20)
+                font.bold: Style.boldHeadings
+                color: Style.theme.textPrimary
                 Layout.fillWidth: true
-
-                Text {
-                    text: "Hyprland Autostart & Environment"
-                    font.family: root.font
-                    font.pixelSize: Style.px(20)
-                    font.bold: true
-                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
-                }
-
-                Text {
-                    text: "Managed via ~/.config/hypr/Configs/AutoStart.lua and custom_autostart.lua"
-                    font.family: root.font
-                    font.pixelSize: Style.px(12)
-                    color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#707070"
-                }
             }
 
             /* Sub-Tab Switch Transition Animation */
@@ -322,7 +323,6 @@ Item {
                 AutostartCommandsTab { root: root }
                 AutostartEnvTab { root: root }
             }
-        }
     }
 
     AutostartAddAppModal { root: root }

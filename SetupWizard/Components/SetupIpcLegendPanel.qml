@@ -154,7 +154,7 @@ Rectangle {
 
                     Text {
                         text: modelData.cmd
-                        font.family: "monospace"
+                        font.family: (legendRoot.theme && legendRoot.theme.monoFont) ? legendRoot.theme.monoFont : "JetBrainsMono Nerd Font"
                         font.pixelSize: 10
                         color: legendRoot.theme.accentPrimary
                         elide: Text.ElideRight

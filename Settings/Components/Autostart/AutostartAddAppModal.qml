@@ -10,10 +10,17 @@ Rectangle {
     required property var root
     id: addAppModal
     anchors.fill: parent
+    z: 9000
     color: Qt.rgba(0, 0, 0, 0.65)
     visible: root.addAppModalOpen
     opacity: visible ? 1.0 : 0.0
     Behavior on opacity { NumberAnimation { duration: 160 } }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.addAppModalOpen
+        onActivated: root.addAppModalOpen = false
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -40,49 +47,23 @@ Rectangle {
             spacing: 12
 
             // Modal Header
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
+                spacing: 2
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-
-                    Text {
-                        text: "Add Application to Autostart"
-                        font.family: root.font
-                        font.pixelSize: Style.px(16)
-                        font.bold: true
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
-                    }
-
-                    Text {
-                        text: "Adds hl.exec_cmd() to ~/.config/hypr/custom_autostart.lua"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: "Add Application to Autostart"
+                    font.family: root.font
+                    font.pixelSize: Style.px(16)
+                    font.bold: true
+                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
                 }
 
-                Rectangle {
-                    width: 28
-                    height: 28
-                    radius: 14
-                    color: closeAddHover.hovered ? root.theme.bgHover : "transparent"
-
-                    HoverHandler { id: closeAddHover }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.addAppModalOpen = false
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: "Adds hl.exec_cmd() to ~/.config/hypr/custom_autostart.lua"
+                    font.family: root.font
+                    font.pixelSize: Style.px(11)
+                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
                 }
             }
 
@@ -257,6 +238,21 @@ Rectangle {
                             }
                         }
                     }
+                }
+            }
+
+            // Dialog Footer
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+
+                Item { Layout.fillWidth: true }
+
+                ActionButton {
+                    label: "Cancel"
+                    btnHeight: 32
+                    onClicked: root.addAppModalOpen = false
                 }
             }
         }

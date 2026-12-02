@@ -670,6 +670,7 @@ Singleton {
   }
 
   function saveConfig() {
+    if (!root._loaded) return;
     saveDebounceTimer.restart();
   }
 

@@ -243,28 +243,9 @@ Rectangle {
                             }
                         }
 
-                        Rectangle {
-                            width: 44
-                            height: 24
-                            radius: 12
-                            color: WallpaperService.autoSyncPalette ? root.theme.accentPrimary : root.theme.bgSelected
-                            border.color: root.theme.bgBorder
-                            border.width: 1
-                            Layout.alignment: Qt.AlignVCenter
-
-                            Behavior on color { ColorAnimation { duration: 160 } }
-
-                            Rectangle {
-                                width: 18
-                                height: 18
-                                radius: 9
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: WallpaperService.autoSyncPalette ? parent.width - width - 3 : 3
-                                color: WallpaperService.autoSyncPalette ? root.theme.textPrimary : root.theme.textMuted
-
-                                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                Behavior on color { ColorAnimation { duration: 160 } }
-                            }
+                        SwitchToggle {
+                            checked: WallpaperService.autoSyncPalette
+                            interactive: false
                         }
                     }
                 }
@@ -272,10 +253,9 @@ Rectangle {
         }
 
         // Horizontal Separator
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: root.theme.bgBorder
+        RowDivider {
+            sideMargin: 0
+            alpha: 1.0
         }
 
         // Bottom Row: Target Display Selector (when multi-monitor) & Wallpaper Type Selector
