@@ -10,7 +10,7 @@ ColumnLayout {
     required property var root
     Layout.fillWidth: true
     spacing: 14
-    visible: root.currentSubTab === 1
+    visible: root.currentSubTab === 0
 
     // Top Toolbar
     RowLayout {
@@ -57,7 +57,7 @@ ColumnLayout {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !parent.text && !parent.activeFocus
-                        text: "Filter startup commands or daemons..."
+                        text: "Filter startup commands, apps, or daemons..."
                         font.family: root.font
                         font.pixelSize: Style.px(12)
                         color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
@@ -86,6 +86,17 @@ ColumnLayout {
                         onClicked: cmdSearchInput.text = ""
                     }
                 }
+            }
+        }
+
+        // Add Installed App Button
+        ActionButton {
+            label: "Add App"
+            iconText: "󰵆"
+            btnHeight: 36
+            onClicked: {
+                root.addAppQuery = "";
+                root.addAppModalOpen = true;
             }
         }
 
@@ -149,8 +160,9 @@ ColumnLayout {
                     anchors.rightMargin: 12
                     spacing: 12
 
-                    // Command Icon Box
+                    // Command / App Icon Box
                     Rectangle {
+                        id: cmdIconBox
                         width: 36
                         height: 36
                         radius: 7
@@ -159,8 +171,25 @@ ColumnLayout {
                         border.width: 1
                         Layout.alignment: Qt.AlignVCenter
 
+                        readonly property string resIcon: {
+                            const raw = (cmdItemRow.modelData && cmdItemRow.modelData.icon) ? cmdItemRow.modelData.icon : "";
+                            if (raw) {
+                                const p = Quickshell.iconPath(raw, true);
+                                if (p) return p;
+                            }
+                            return "";
+                        }
+
+                        IconImage {
+                            anchors.centerIn: parent
+                            implicitSize: 22
+                            source: cmdIconBox.resIcon
+                            visible: cmdIconBox.resIcon !== ""
+                        }
+
                         Text {
                             anchors.centerIn: parent
+                            visible: cmdIconBox.resIcon === ""
                             text: cmdItemRow.modelData.is_system ? "" : "󰆍"
                             font.family: root.font
                             font.pixelSize: Style.px(16)
@@ -207,6 +236,25 @@ ColumnLayout {
                                     color: cmdItemRow.modelData.is_system
                                         ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
                                         : ((root.theme && root.theme.accentGreen) ? root.theme.accentGreen : "#9ece6a")
+                                }
+                            }
+
+                            // Running indicator
+                            Rectangle {
+                                visible: !!cmdItemRow.modelData.running
+                                implicitWidth: runTxt.implicitWidth + 10
+                                implicitHeight: 18
+                                radius: 4
+                                color: Qt.rgba(0.2, 0.8, 0.4, 0.15)
+
+                                Text {
+                                    id: runTxt
+                                    anchors.centerIn: parent
+                                    text: "● Running"
+                                    font.family: root.font
+                                    font.pixelSize: Style.px(10)
+                                    font.bold: true
+                                    color: (root.theme && root.theme.accentGreen) ? root.theme.accentGreen : "#9ece6a"
                                 }
                             }
                         }

@@ -751,13 +751,8 @@ Item {
         root: settingsRoot
     }
 
-    Loader {
-        anchors.fill: parent
-        active: root.addBarModalVisible
-        visible: active
-        sourceComponent: AddBarConfirmModal {
-            root: settingsRoot
-        }
+    AddBarConfirmModal {
+        root: settingsRoot
     }
 
 }

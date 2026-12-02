@@ -37,10 +37,20 @@ Rectangle {
         color: root.theme.bgSurface
         border.color: root.theme.bgBorder
         border.width: 1
-        scale: root.addBarModalVisible ? 1.0 : 0.94
+        scale: root.addBarModalVisible ? 1.0 : 0.90
+        transform: Translate {
+            y: root.addBarModalVisible ? 0 : 14
+            Behavior on y {
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            }
+        }
 
         Behavior on scale {
-            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            NumberAnimation {
+                duration: 220
+                easing.type: root.addBarModalVisible ? Easing.OutBack : Easing.InCubic
+                easing.overshoot: 1.1
+            }
         }
 
         // Consume clicks inside the card
@@ -78,36 +88,6 @@ Rectangle {
                         color: root.theme.textMuted
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
-                    }
-                }
-
-                // Close Button
-                Rectangle {
-                    width: 28
-                    height: 28
-                    radius: 14
-                    scale: closeBtnMouse.pressed ? 0.88 : (closeBtnHover.hovered ? 1.08 : 1.0)
-                    color: closeBtnHover.hovered ? root.theme.bgSelected : "transparent"
-
-                    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    Behavior on color { ColorAnimation { duration: 120 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: closeBtnHover.hovered ? root.theme.textPrimary : root.theme.textMuted
-                        Behavior on color { ColorAnimation { duration: 120 } }
-                    }
-
-                    HoverHandler { id: closeBtnHover }
-
-                    MouseArea {
-                        id: closeBtnMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.addBarModalVisible = false
                     }
                 }
             }
@@ -154,6 +134,7 @@ Rectangle {
                                 color: "transparent"
                                 border.color: isSelected ? root.theme.accentPrimary : root.theme.textMuted
                                 border.width: isSelected ? 2 : 1
+                                Behavior on border.color { ColorAnimation { duration: 150 } }
 
                                 Rectangle {
                                     anchors.centerIn: parent
@@ -161,7 +142,10 @@ Rectangle {
                                     height: 8
                                     radius: 4
                                     color: root.theme.accentPrimary
-                                    visible: isSelected
+                                    scale: isSelected ? 1.0 : 0.0
+                                    opacity: isSelected ? 1.0 : 0.0
+                                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                                    Behavior on opacity { NumberAnimation { duration: 120 } }
                                 }
                             }
 
@@ -175,6 +159,7 @@ Rectangle {
                                     font.pixelSize: Style.px(13)
                                     font.bold: isSelected
                                     color: isSelected ? root.theme.textPrimary : root.theme.textSecondary
+                                    Behavior on color { ColorAnimation { duration: 140 } }
                                 }
 
                                 Text {
@@ -313,9 +298,9 @@ Rectangle {
                     radius: 8
                     scale: addConfirmMouse.pressed ? 0.95 : (addConfirmHover.hovered ? 1.03 : 1.0)
                     color: addConfirmHover.hovered
-                        ? (root.theme.accentPrimary || "#7aa2f7")
-                        : (root.theme.bgSelected || root.withAlpha(root.theme.accentPrimary, 0.2))
-                    border.color: root.theme.accentPrimary
+                        ? (root.theme.bgSelected || root.withAlpha(root.theme.accentPrimary, 0.2))
+                        : root.theme.bgBase
+                    border.color: addConfirmHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
                     border.width: 1
 
                     Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -329,7 +314,7 @@ Rectangle {
                         font.family: root.font
                         font.pixelSize: Style.px(12)
                         font.bold: true
-                        color: addConfirmHover.hovered ? root.theme.bgBase : root.theme.textPrimary
+                        color: addConfirmHover.hovered ? root.theme.textPrimary : root.theme.textSecondary
                         Behavior on color { ColorAnimation { duration: 120 } }
                     }
 

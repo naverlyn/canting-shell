@@ -10,77 +10,91 @@ ColumnLayout {
     required property var root
     Layout.fillWidth: true
     spacing: 14
-    visible: root.currentSubTab === 2
+    visible: root.currentSubTab === 1
 
-    // Search Bar
-    Rectangle {
+    // Top Toolbar
+    RowLayout {
         Layout.fillWidth: true
-        height: 36
-        radius: 7
-        color: root.theme.bgBase
-        border.color: envSearchInput.activeFocus
-            ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
-            : root.theme.bgBorder
-        border.width: 1
+        spacing: 10
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 8
+        // Search Bar
+        Rectangle {
+            Layout.fillWidth: true
+            height: 36
+            radius: 7
+            color: root.theme.bgBase
+            border.color: envSearchInput.activeFocus
+                ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                : root.theme.bgBorder
+            border.width: 1
 
-            Text {
-                text: "󰍉"
-                font.family: root.font
-                font.pixelSize: Style.px(13)
-                color: envSearchInput.activeFocus
-                    ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
-                    : ((root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060")
-            }
-
-            TextInput {
-                id: envSearchInput
-                Layout.fillWidth: true
-                font.family: root.font
-                font.pixelSize: Style.px(12)
-                color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
-                clip: true
-                selectByMouse: true
-                text: root.envSearchQuery
-                onTextChanged: root.envSearchQuery = text
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                spacing: 8
 
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !parent.text && !parent.activeFocus
-                    text: "Filter environment variables..."
+                    text: "󰍉"
+                    font.family: root.font
+                    font.pixelSize: Style.px(13)
+                    color: envSearchInput.activeFocus
+                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        : ((root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060")
+                }
+
+                TextInput {
+                    id: envSearchInput
+                    Layout.fillWidth: true
                     font.family: root.font
                     font.pixelSize: Style.px(12)
-                    color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                    clip: true
+                    selectByMouse: true
+                    text: root.envSearchQuery
+                    onTextChanged: root.envSearchQuery = text
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !parent.text && !parent.activeFocus
+                        text: "Filter environment variables..."
+                        font.family: root.font
+                        font.pixelSize: Style.px(12)
+                        color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                    }
+                }
+
+                Rectangle {
+                    width: 18
+                    height: 18
+                    radius: 9
+                    color: clearEnvSearchHover.hovered ? root.theme.bgHover : "transparent"
+                    visible: envSearchInput.text.length > 0
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "✕"
+                        font.family: root.font
+                        font.pixelSize: Style.px(11)
+                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    }
+
+                    HoverHandler { id: clearEnvSearchHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: envSearchInput.text = ""
+                    }
                 }
             }
+        }
 
-            Rectangle {
-                width: 18
-                height: 18
-                radius: 9
-                color: clearEnvSearchHover.hovered ? root.theme.bgHover : "transparent"
-                visible: envSearchInput.text.length > 0
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "✕"
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                }
-
-                HoverHandler { id: clearEnvSearchHover }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: envSearchInput.text = ""
-                }
-            }
+        // Add Variable Button
+        ActionButton {
+            label: "Add Variable"
+            iconText: "󰐕"
+            btnHeight: 36
+            onClicked: root.openAddEnvModal()
         }
     }
 
@@ -116,22 +130,23 @@ ColumnLayout {
                 required property var modelData
 
                 width: envListView.width - 8
-                height: 42
+                height: 44
                 radius: 6
                 color: envHover.hovered ? root.theme.bgSurface : "transparent"
                 border.color: root.theme.bgBorder
                 border.width: 1
 
+                Behavior on color { ColorAnimation { duration: 120 } }
                 HoverHandler { id: envHover }
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    spacing: 12
+                    anchors.rightMargin: 10
+                    spacing: 10
 
                     Text {
-                        Layout.preferredWidth: 260
+                        Layout.preferredWidth: 240
                         text: envRow.modelData.key
                         font.family: "JetBrains Mono, monospace"
                         font.pixelSize: Style.px(12)
@@ -154,6 +169,60 @@ ColumnLayout {
                         font.pixelSize: Style.px(12)
                         color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
                         elide: Text.ElideRight
+                    }
+
+                    // Edit Button
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 6
+                        color: editEnvHover.hovered ? root.theme.bgHover : "transparent"
+                        border.color: editEnvHover.hovered ? root.theme.bgBorder : "transparent"
+                        border.width: 1
+
+                        HoverHandler { id: editEnvHover }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.openEditEnvModal(envRow.modelData.key, envRow.modelData.value)
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰏫"
+                            font.family: root.font
+                            font.pixelSize: Style.px(13)
+                            color: editEnvHover.hovered
+                                ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                                : ((root.theme && root.theme.textMuted) ? root.theme.textMuted : "#707070")
+                        }
+                    }
+
+                    // Delete Button
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 6
+                        color: delEnvHover.hovered ? Qt.rgba(1, 0.3, 0.3, 0.2) : "transparent"
+                        border.color: delEnvHover.hovered ? ((root.theme && root.theme.accentRed) ? root.theme.accentRed : "#f7768e") : "transparent"
+                        border.width: 1
+
+                        HoverHandler { id: delEnvHover }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.deleteEnvVar(envRow.modelData.key)
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰆴"
+                            font.family: root.font
+                            font.pixelSize: Style.px(13)
+                            color: delEnvHover.hovered
+                                ? ((root.theme && root.theme.accentRed) ? root.theme.accentRed : "#f7768e")
+                                : ((root.theme && root.theme.textMuted) ? root.theme.textMuted : "#707070")
+                        }
                     }
                 }
             }

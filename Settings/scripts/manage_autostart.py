@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-manage_autostart.py — Backend script for managing Autostart Applications & Daemons.
+manage_autostart.py — Backend script for managing Hyprland Autostart & Environment Variables.
 Supports:
-  - Freedesktop XDG autostart entries (~/.config/autostart and /etc/xdg/autostart)
-  - Hyprland startup commands (~/.config/hypr/Configs/AutoStart.lua & custom_autostart.lua)
-  - Environment variables defined in AutoStart.lua
+  - Hyprland startup commands (~/.config/hypr/Configs/AutoStart.lua & ~/.config/hypr/custom_autostart.lua)
+  - Environment variables in local envs = { ... } inside AutoStart.lua
   - Process running status checks & live test runs
 """
 
@@ -12,88 +11,24 @@ import sys
 import os
 import re
 import json
-import glob
-import shutil
 import subprocess
 
 HYPR_DIR = os.path.expanduser(os.environ.get("HYPR_DIR", "~/.config/hypr"))
-AUTOSTART_DIR = os.path.expanduser("~/.config/autostart")
-SYS_AUTOSTART_DIR = "/etc/xdg/autostart"
+AUTOSTART_LUA = os.path.join(HYPR_DIR, "Configs", "AutoStart.lua")
+CUSTOM_AUTOSTART_LUA = os.path.join(HYPR_DIR, "custom_autostart.lua")
+HYPRLAND_LUA = os.path.join(HYPR_DIR, "hyprland.lua")
 DISABLED_PREFIX = "-- [qs-disabled] "
 
 
-def ensure_autostart_dirs():
-    try:
-        os.makedirs(AUTOSTART_DIR, exist_ok=True)
-    except Exception:
-        pass
+def ensure_hypr_dir():
     try:
         os.makedirs(HYPR_DIR, exist_ok=True)
     except Exception:
         pass
 
 
-def parse_desktop_file(path, scope):
-    entry = {
-        "id": os.path.basename(path),
-        "file": path,
-        "scope": scope,
-        "enabled": True,
-        "name": "",
-        "exec": "",
-        "icon": "",
-        "comment": "",
-        "terminal": False
-    }
-    try:
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                line = line.strip()
-                if line.startswith("Name=") and not entry["name"]:
-                    entry["name"] = line[5:].strip()
-                elif line.startswith("Exec=") and not entry["exec"]:
-                    entry["exec"] = line[5:].strip()
-                elif line.startswith("Icon=") and not entry["icon"]:
-                    entry["icon"] = line[5:].strip()
-                elif line.startswith("Comment=") and not entry["comment"]:
-                    entry["comment"] = line[8:].strip()
-                elif line.startswith("Terminal="):
-                    entry["terminal"] = line[9:].strip().lower() == "true"
-                elif line.startswith("Hidden="):
-                    if line[7:].strip().lower() == "true":
-                        entry["enabled"] = False
-                elif line.startswith("X-GNOME-Autostart-enabled="):
-                    if line[26:].strip().lower() == "false":
-                        entry["enabled"] = False
-    except Exception:
-        pass
-
-    if not entry["name"]:
-        entry["name"] = os.path.splitext(entry["id"])[0]
-
-    return entry
-
-
-def get_xdg_apps():
-    ensure_autostart_dirs()
-    apps = {}
-
-    # 1. System autostart apps
-    if os.path.isdir(SYS_AUTOSTART_DIR):
-        for p in sorted(glob.glob(os.path.join(SYS_AUTOSTART_DIR, "*.desktop"))):
-            e = parse_desktop_file(p, "system")
-            apps[e["id"]] = e
-
-    # 2. User autostart apps (overrides system)
-    if os.path.isdir(AUTOSTART_DIR):
-        for p in sorted(glob.glob(os.path.join(AUTOSTART_DIR, "*.desktop"))):
-            e = parse_desktop_file(p, "user")
-            apps[e["id"]] = e
-
-    return sorted(list(apps.values()), key=lambda x: x["name"].lower())
-
-
 _RUNNING_PROCS_CACHE = None
+
 
 def _get_running_procs():
     global _RUNNING_PROCS_CACHE
@@ -138,67 +73,75 @@ def is_process_running(cmd_str):
     return False
 
 
+def _strip_desktop_field_codes(cmd):
+    """Remove Freedesktop .desktop Exec field codes like %u, %U, %f, %F, %i, %c, %k."""
+    cleaned = re.sub(r"\s+%[fFuUdDnNickvm]", "", cmd or "").strip()
+    return cleaned
+
+
+def _escape_lua_str(s):
+    return s.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _unescape_lua_str(s):
+    return s.replace('\\"', '"').replace("\\\\", "\\")
+
+
 def get_hyprland_commands():
     cmds = []
-    hypr_autostart_file = os.path.join(HYPR_DIR, "Configs", "AutoStart.lua")
-    custom_autostart_file = os.path.join(HYPR_DIR, "custom_autostart.lua")
 
-    # Map of local variables in AutoStart.lua
     var_map = {
         "home": os.path.expanduser("~"),
-        "awwwDaemon": "awww-daemon --format xrgb",
-        "quickshell": "quickshell",
-        "polkit": os.path.expanduser("~/.config/hypr/Configs/Polkit.sh"),
-        "portalHyprland": os.path.expanduser("~/.config/hypr/Configs/PortalHyprland.sh"),
-        "importEnv": "systemctl --user import-environment WAYLAND_DISPLAY ...",
-        "dbusEnv": "dbus-update-activation-environment --systemd WAYLAND_DISPLAY ..."
     }
 
     # 1. Read AutoStart.lua
-    if os.path.isfile(hypr_autostart_file):
+    if os.path.isfile(AUTOSTART_LUA):
         try:
-            with open(hypr_autostart_file, "r", encoding="utf-8") as f:
+            with open(AUTOSTART_LUA, "r", encoding="utf-8") as f:
                 content = f.read()
 
-            # Parse any local var definitions
+            # Parse local var definitions in order so later vars can reference earlier ones
             for line in content.splitlines():
                 m_var = re.match(r"^local\s+([A-Za-z0-9_]+)\s*=\s*(.+)$", line.strip())
                 if m_var:
-                    k, v = m_var.group(1), m_var.group(2).strip().strip('"').strip("'")
-                    if " .. " in v:
-                        v = v.replace('home .. "', os.path.expanduser("~")).replace('home .. \'', os.path.expanduser("~"))
-                        v = v.replace(' .. envList', ' WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME')
-                        v = v.replace('"', '').replace("'", "").strip()
-                    var_map[k] = v
+                    k, v = m_var.group(1), m_var.group(2).strip()
+                    if k == "envs":
+                        continue
+                    # Evaluate simple Lua string concatenations like `home .. "/..."` or `"..." .. envList`
+                    parts = [p.strip() for p in v.split("..")]
+                    resolved_parts = []
+                    for p in parts:
+                        if (p.startswith('"') and p.endswith('"')) or (p.startswith("'") and p.endswith("'")):
+                            resolved_parts.append(p[1:-1])
+                        elif p in var_map:
+                            resolved_parts.append(var_map[p])
+                        elif p == 'os.getenv("HOME")' or p == "os.getenv('HOME')":
+                            resolved_parts.append(os.path.expanduser("~"))
+                        else:
+                            resolved_parts.append(p)
+                    var_map[k] = "".join(resolved_parts).strip()
 
-            # Find hl.exec_cmd calls
+            friendly_names = {
+                "awwwDaemon": "Awww Wallpaper Daemon",
+                "quickshell": "Quickshell Desktop Shell",
+                "polkit": "Polkit Authentication Agent",
+                "portalHyprland": "XDG Desktop Portal Hyprland",
+                "importEnv": "Systemd Environment Import",
+                "dbusEnv": "DBus Activation Environment",
+                "hypridle": "Hypridle Idle Daemon",
+            }
+
             idx = 0
             for line in content.splitlines():
                 raw = line.strip()
                 is_disabled = raw.startswith(DISABLED_PREFIX.strip())
-                test_line = raw
-                if is_disabled:
-                    test_line = raw.replace(DISABLED_PREFIX.strip(), "").strip()
+                test_line = raw.replace(DISABLED_PREFIX.strip(), "", 1).strip() if is_disabled else raw
 
                 m_cmd = re.search(r"hl\.exec_cmd\(([^)]+)\)", test_line)
                 if m_cmd:
                     raw_arg = m_cmd.group(1).strip().strip('"').strip("'")
                     resolved_cmd = var_map.get(raw_arg, raw_arg)
-                    name = raw_arg
-                    if name in ["awwwDaemon"]:
-                        name = "Awww Wallpaper Daemon"
-                    elif name in ["quickshell"]:
-                        name = "Quickshell Desktop Shell"
-                    elif name in ["polkit"]:
-                        name = "Polkit Authentication Agent"
-                    elif name in ["portalHyprland"]:
-                        name = "XDG Desktop Portal Hyprland"
-                    elif name in ["importEnv"]:
-                        name = "Systemd Environment Import"
-                    elif name in ["dbusEnv"]:
-                        name = "DBus Activation Environment"
-                    else:
-                        name = os.path.basename(resolved_cmd)
+                    name = friendly_names.get(raw_arg, os.path.basename(resolved_cmd.split()[0]) if resolved_cmd else raw_arg)
 
                     cmds.append({
                         "id": f"sys_{idx}_{raw_arg}",
@@ -207,29 +150,33 @@ def get_hyprland_commands():
                         "cmd": resolved_cmd,
                         "enabled": not is_disabled,
                         "is_system": True,
+                        "icon": "",
                         "running": is_process_running(resolved_cmd),
-                        "file": "AutoStart.lua"
+                        "file": "Configs/AutoStart.lua",
                     })
                     idx += 1
         except Exception as e:
             sys.stderr.write(f"Error reading AutoStart.lua: {e}\n")
 
     # 2. Read custom_autostart.lua if it exists
-    if os.path.isfile(custom_autostart_file):
+    if os.path.isfile(CUSTOM_AUTOSTART_LUA):
         try:
-            with open(custom_autostart_file, "r", encoding="utf-8") as f:
+            with open(CUSTOM_AUTOSTART_LUA, "r", encoding="utf-8") as f:
                 c_content = f.read()
 
-            custom_blocks = re.findall(r"--\s*<qs_cmd_([^>]+)>\n(.*?)\n--\s*</qs_cmd_\1>", c_content, re.DOTALL)
+            custom_blocks = re.findall(r"--\s*<qs_cmd_([^>]+)>\n(.*?)\n\s*--\s*</qs_cmd_\1>", c_content, re.DOTALL)
             for block_id, block_code in custom_blocks:
                 is_disabled = DISABLED_PREFIX.strip() in block_code
-                m_c = re.search(r"hl\.exec_cmd\(\"([^\"]+)\"\)", block_code)
+                m_c = re.search(r'hl\.exec_cmd\("((?:[^"\\]|\\.)*)"\)', block_code)
                 if not m_c:
-                    m_c = re.search(r"hl\.exec_cmd\('([^']+)'\)", block_code)
-                cmd_val = m_c.group(1) if m_c else ""
+                    m_c = re.search(r"hl\.exec_cmd\('([^']*)'\)", block_code)
+                cmd_val = _unescape_lua_str(m_c.group(1)) if m_c else ""
 
                 m_n = re.search(r"--\s*name:\s*(.+)", block_code)
                 name_val = m_n.group(1).strip() if m_n else block_id
+
+                m_i = re.search(r"--\s*icon:\s*(.+)", block_code)
+                icon_val = m_i.group(1).strip() if m_i else ""
 
                 cmds.append({
                     "id": f"custom_{block_id}",
@@ -238,8 +185,9 @@ def get_hyprland_commands():
                     "cmd": cmd_val,
                     "enabled": not is_disabled,
                     "is_system": False,
+                    "icon": icon_val,
                     "running": is_process_running(cmd_val),
-                    "file": "custom_autostart.lua"
+                    "file": "custom_autostart.lua",
                 })
         except Exception as e:
             sys.stderr.write(f"Error reading custom_autostart.lua: {e}\n")
@@ -247,154 +195,159 @@ def get_hyprland_commands():
     return cmds
 
 
+def _find_envs_block(content):
+    """Return (match_obj, body_str) for `local envs = { ... }` in AutoStart.lua."""
+    m = re.search(r"(local\s+envs\s*=\s*\{)(.*?)(\n\})", content, re.DOTALL)
+    return m
+
+
 def get_env_vars():
-    hypr_autostart_file = os.path.join(HYPR_DIR, "Configs", "AutoStart.lua")
     envs = []
-    if os.path.isfile(hypr_autostart_file):
+    if os.path.isfile(AUTOSTART_LUA):
         try:
-            with open(hypr_autostart_file, "r", encoding="utf-8") as f:
+            with open(AUTOSTART_LUA, "r", encoding="utf-8") as f:
                 content = f.read()
 
-            env_match = re.search(r"local\s+envs\s*=\s*\{([^}]+)\}", content, re.DOTALL)
+            env_match = _find_envs_block(content)
             if env_match:
-                for line in env_match.group(1).splitlines():
+                for line in env_match.group(2).splitlines():
                     line = line.strip().rstrip(",")
                     if line.startswith("--") or not line:
                         continue
-                    m = re.match(r"^([A-Za-z0-9_]+)\s*=\s*\"([^\"]+)\"", line)
+                    m = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"', line)
                     if m:
-                        envs.append({"key": m.group(1), "value": m.group(2)})
+                        envs.append({"key": m.group(1), "value": _unescape_lua_str(m.group(2))})
         except Exception:
             pass
     return envs
 
 
-def toggle_xdg_app(app_id, enable):
-    ensure_autostart_dirs()
-    user_file = os.path.join(AUTOSTART_DIR, app_id)
-    sys_file = os.path.join(SYS_AUTOSTART_DIR, app_id)
-
-    target_file = user_file
-    if not os.path.isfile(user_file) and os.path.isfile(sys_file):
-        shutil.copy2(sys_file, user_file)
-
-    if not os.path.isfile(user_file):
-        return {"success": False, "error": f"Desktop file {app_id} not found."}
+def set_env_var(key, value, old_key=""):
+    key = key.strip()
+    old_key = old_key.strip()
+    if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", key):
+        return {"success": False, "error": f"Invalid variable name '{key}'. Use letters, digits, and underscores."}
+    if not os.path.isfile(AUTOSTART_LUA):
+        return {"success": False, "error": "AutoStart.lua not found"}
 
     try:
-        with open(user_file, "r", encoding="utf-8", errors="ignore") as f:
-            lines = f.readlines()
+        with open(AUTOSTART_LUA, "r", encoding="utf-8") as f:
+            content = f.read()
 
-        has_hidden = False
-        has_gnome = False
+        env_match = _find_envs_block(content)
+        if not env_match:
+            return {"success": False, "error": "Could not find 'local envs = { ... }' block in AutoStart.lua"}
+
+        header, body, footer = env_match.group(1), env_match.group(2), env_match.group(3)
+        target_key = old_key if old_key else key
+        escaped_val = _escape_lua_str(value)
+        new_entry_line = f'    {key} = "{escaped_val}",'
+
+        lines = body.splitlines()
+        replaced = False
         new_lines = []
-
         for line in lines:
-            if line.startswith("Hidden="):
-                new_lines.append(f"Hidden={'false' if enable else 'true'}\n")
-                has_hidden = True
-            elif line.startswith("X-GNOME-Autostart-enabled="):
-                new_lines.append(f"X-GNOME-Autostart-enabled={'true' if enable else 'false'}\n")
-                has_gnome = True
+            stripped = line.strip()
+            m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=", stripped)
+            if m and m.group(1) == target_key:
+                new_lines.append(new_entry_line)
+                replaced = True
+            elif m and m.group(1) == key and old_key and old_key != key:
+                return {"success": False, "error": f"Environment variable '{key}' already exists."}
             else:
                 new_lines.append(line)
 
-        if not has_hidden:
-            new_lines.append(f"Hidden={'false' if enable else 'true'}\n")
-        if not has_gnome:
-            new_lines.append(f"X-GNOME-Autostart-enabled={'true' if enable else 'false'}\n")
+        if not replaced:
+            new_lines.append(new_entry_line)
 
-        with open(user_file, "w", encoding="utf-8") as f:
-            f.writelines(new_lines)
+        new_content = content[:env_match.start()] + header + "\n".join(new_lines) + footer + content[env_match.end():]
+        with open(AUTOSTART_LUA, "w", encoding="utf-8") as f:
+            f.write(new_content)
 
-        return {"success": True, "app_id": app_id, "enabled": enable}
+        return {"success": True, "key": key, "value": value, "message": f"Saved {key}"}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
 
-def add_xdg_app(name, exec_cmd, icon="", comment=""):
-    ensure_autostart_dirs()
-    safe_id = re.sub(r"[^a-zA-Z0-9_\-]", "", name.lower().replace(" ", "_")) + ".desktop"
-    target_file = os.path.join(AUTOSTART_DIR, safe_id)
+def delete_env_var(key):
+    key = key.strip()
+    if not os.path.isfile(AUTOSTART_LUA):
+        return {"success": False, "error": "AutoStart.lua not found"}
 
-    content = f"""[Desktop Entry]
-Type=Application
-Name={name}
-Exec={exec_cmd}
-Icon={icon or 'application-x-executable'}
-Comment={comment or 'Autostarted via Quickshell Settings'}
-Terminal=false
-Hidden=false
-X-GNOME-Autostart-enabled=true
-"""
     try:
-        with open(target_file, "w", encoding="utf-8") as f:
-            f.write(content)
-        return {"success": True, "app_id": safe_id, "file": target_file}
+        with open(AUTOSTART_LUA, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        env_match = _find_envs_block(content)
+        if not env_match:
+            return {"success": False, "error": "Could not find 'local envs = { ... }' block in AutoStart.lua"}
+
+        header, body, footer = env_match.group(1), env_match.group(2), env_match.group(3)
+        lines = body.splitlines()
+        new_lines = []
+        removed = False
+        for line in lines:
+            m = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=", line)
+            if m and m.group(1) == key:
+                removed = True
+                continue
+            new_lines.append(line)
+
+        if not removed:
+            return {"success": False, "error": f"Variable '{key}' not found"}
+
+        new_content = content[:env_match.start()] + header + "\n".join(new_lines) + footer + content[env_match.end():]
+        with open(AUTOSTART_LUA, "w", encoding="utf-8") as f:
+            f.write(new_content)
+
+        return {"success": True, "deleted": key, "message": f"Removed {key}"}
     except Exception as e:
         return {"success": False, "error": str(e)}
-
-
-def delete_xdg_app(app_id):
-    user_file = os.path.join(AUTOSTART_DIR, app_id)
-    sys_file = os.path.join(SYS_AUTOSTART_DIR, app_id)
-
-    if os.path.isfile(sys_file):
-        # System app cannot be deleted from disk; mask it with Hidden=true
-        return toggle_xdg_app(app_id, False)
-
-    if os.path.isfile(user_file):
-        try:
-            os.remove(user_file)
-            return {"success": True, "deleted": app_id}
-        except Exception as e:
-            return {"success": False, "error": str(e)}
-
-    return {"success": False, "error": "File not found"}
 
 
 def toggle_hypr_cmd(cmd_id, enable):
     if cmd_id.startswith("sys_"):
-        # AutoStart.lua
-        target_file = os.path.join(HYPR_DIR, "Configs", "AutoStart.lua")
+        if not os.path.isfile(AUTOSTART_LUA):
+            return {"success": False, "error": "AutoStart.lua not found"}
         raw_key = "_".join(cmd_id.split("_")[2:])
         try:
-            with open(target_file, "r", encoding="utf-8") as f:
+            with open(AUTOSTART_LUA, "r", encoding="utf-8") as f:
                 lines = f.readlines()
 
             new_lines = []
             matched = False
+            pattern = re.compile(rf'^(\s*)(?:{re.escape(DISABLED_PREFIX.strip())}\s*)?(hl\.exec_cmd\(\s*["\']?{re.escape(raw_key)}["\']?\s*\).*)$')
             for line in lines:
-                m = re.search(rf"hl\.exec_cmd\(\s*{re.escape(raw_key)}\s*\)", line)
-                if m:
+                m = pattern.match(line.rstrip("\r\n"))
+                if m and not matched:
                     matched = True
-                    clean_line = line.replace(DISABLED_PREFIX, "").lstrip()
+                    indent, call_part = m.group(1), m.group(2)
                     if enable:
-                        new_lines.append(f"\thl.exec_cmd({raw_key})\n")
+                        new_lines.append(f"{indent}{call_part}\n")
                     else:
-                        new_lines.append(f"\t{DISABLED_PREFIX}hl.exec_cmd({raw_key})\n")
+                        new_lines.append(f"{indent}{DISABLED_PREFIX}{call_part}\n")
                 else:
                     new_lines.append(line)
 
-            if matched:
-                with open(target_file, "w", encoding="utf-8") as f:
-                    f.writelines(new_lines)
-                return {"success": True, "cmd_id": cmd_id, "enabled": enable}
+            if not matched:
+                return {"success": False, "error": f"Command '{raw_key}' not found in AutoStart.lua"}
+
+            with open(AUTOSTART_LUA, "w", encoding="utf-8") as f:
+                f.writelines(new_lines)
+            return {"success": True, "cmd_id": cmd_id, "enabled": enable, "message": f"{'Enabled' if enable else 'Disabled'} {raw_key}"}
         except Exception as e:
             return {"success": False, "error": str(e)}
 
     elif cmd_id.startswith("custom_"):
-        # custom_autostart.lua
-        target_file = os.path.join(HYPR_DIR, "custom_autostart.lua")
-        block_id = cmd_id.replace("custom_", "")
-        if not os.path.isfile(target_file):
+        block_id = cmd_id.replace("custom_", "", 1)
+        if not os.path.isfile(CUSTOM_AUTOSTART_LUA):
             return {"success": False, "error": "custom_autostart.lua not found"}
 
         try:
-            with open(target_file, "r", encoding="utf-8") as f:
+            with open(CUSTOM_AUTOSTART_LUA, "r", encoding="utf-8") as f:
                 content = f.read()
 
-            pattern = rf"(--\s*<qs_cmd_{re.escape(block_id)}>\n)(.*?)(\n--\s*</qs_cmd_{re.escape(block_id)}>)"
+            pattern = rf"(--\s*<qs_cmd_{re.escape(block_id)}>\n)(.*?)(\n\s*--\s*</qs_cmd_{re.escape(block_id)}>)"
             m = re.search(pattern, content, re.DOTALL)
             if not m:
                 return {"success": False, "error": "Command block not found"}
@@ -414,68 +367,74 @@ def toggle_hypr_cmd(cmd_id, enable):
             new_block = header + "\n".join(body_lines) + footer
             new_content = content[:m.start()] + new_block + content[m.end():]
 
-            with open(target_file, "w", encoding="utf-8") as f:
+            with open(CUSTOM_AUTOSTART_LUA, "w", encoding="utf-8") as f:
                 f.write(new_content)
 
-            return {"success": True, "cmd_id": cmd_id, "enabled": enable}
+            return {"success": True, "cmd_id": cmd_id, "enabled": enable, "message": f"{'Enabled' if enable else 'Disabled'} {block_id}"}
         except Exception as e:
             return {"success": False, "error": str(e)}
 
     return {"success": False, "error": "Unknown command ID"}
 
 
-def add_hypr_cmd(name, cmd):
-    ensure_autostart_dirs()
-    target_file = os.path.join(HYPR_DIR, "custom_autostart.lua")
-    hypr_lua = os.path.join(HYPR_DIR, "hyprland.lua")
+def add_hypr_cmd(name, cmd, icon=""):
+    ensure_hypr_dir()
+    clean_cmd = _strip_desktop_field_codes(cmd)
+    if not name.strip() or not clean_cmd:
+        return {"success": False, "error": "Name and command cannot be empty"}
 
     # Ensure custom_autostart is loaded in hyprland.lua
-    if os.path.isfile(hypr_lua):
+    if os.path.isfile(HYPRLAND_LUA):
         try:
-            with open(hypr_lua, "r", encoding="utf-8") as f:
+            with open(HYPRLAND_LUA, "r", encoding="utf-8") as f:
                 h_txt = f.read()
             if "custom_autostart" not in h_txt:
-                with open(hypr_lua, "a", encoding="utf-8") as f:
+                with open(HYPRLAND_LUA, "a", encoding="utf-8") as f:
                     f.write('\npcall(require, "custom_autostart")\n')
         except Exception:
             pass
 
-    safe_id = re.sub(r"[^a-zA-Z0-9_]", "", name.lower().replace(" ", "_"))
+    base_id = re.sub(r"[^a-zA-Z0-9_]", "", name.lower().replace(" ", "_")) or "cmd"
+    safe_id = base_id
 
-    block = f"""
+    try:
+        c_txt = ""
+        if os.path.isfile(CUSTOM_AUTOSTART_LUA):
+            with open(CUSTOM_AUTOSTART_LUA, "r", encoding="utf-8") as f:
+                c_txt = f.read()
+
+            suffix = 2
+            while f"<qs_cmd_{safe_id}>" in c_txt:
+                safe_id = f"{base_id}_{suffix}"
+                suffix += 1
+
+        icon_line = f"\n    -- icon: {icon.strip()}" if icon.strip() else ""
+        block = f"""
     -- <qs_cmd_{safe_id}>
-    -- name: {name}
-    hl.exec_cmd("{cmd}")
+    -- name: {name.strip()}{icon_line}
+    hl.exec_cmd("{_escape_lua_str(clean_cmd)}")
     -- </qs_cmd_{safe_id}>
 """
 
-    try:
-        if not os.path.isfile(target_file):
+        if not os.path.isfile(CUSTOM_AUTOSTART_LUA):
             initial = f"""-- Custom Autostart Commands managed by Quickshell Settings
 hl.on("hyprland.start", function ()
 {block}end)
 """
-            with open(target_file, "w", encoding="utf-8") as f:
+            with open(CUSTOM_AUTOSTART_LUA, "w", encoding="utf-8") as f:
                 f.write(initial)
-            return {"success": True, "cmd_id": f"custom_{safe_id}"}
+            return {"success": True, "cmd_id": f"custom_{safe_id}", "message": f"Added '{name.strip()}'"}
         else:
-            with open(target_file, "r", encoding="utf-8") as f:
-                c_txt = f.read()
-
-            if f"<qs_cmd_{safe_id}>" in c_txt:
-                return {"success": False, "error": f"Command with ID '{safe_id}' already exists."}
-
-            # Insert before closing 'end)'
             pos = c_txt.rfind("end)")
             if pos != -1:
                 new_txt = c_txt[:pos] + block + c_txt[pos:]
             else:
-                new_txt = c_txt + f"\nhl.on('hyprland.start', function ()\n{block}end)\n"
+                new_txt = c_txt + f'\nhl.on("hyprland.start", function ()\n{block}end)\n'
 
-            with open(target_file, "w", encoding="utf-8") as f:
+            with open(CUSTOM_AUTOSTART_LUA, "w", encoding="utf-8") as f:
                 f.write(new_txt)
 
-            return {"success": True, "cmd_id": f"custom_{safe_id}"}
+            return {"success": True, "cmd_id": f"custom_{safe_id}", "message": f"Added '{name.strip()}'"}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
@@ -484,22 +443,21 @@ def delete_hypr_cmd(cmd_id):
     if not cmd_id.startswith("custom_"):
         return {"success": False, "error": "System commands in AutoStart.lua cannot be deleted, only toggled."}
 
-    block_id = cmd_id.replace("custom_", "")
-    target_file = os.path.join(HYPR_DIR, "custom_autostart.lua")
-    if not os.path.isfile(target_file):
+    block_id = cmd_id.replace("custom_", "", 1)
+    if not os.path.isfile(CUSTOM_AUTOSTART_LUA):
         return {"success": False, "error": "custom_autostart.lua not found"}
 
     try:
-        with open(target_file, "r", encoding="utf-8") as f:
+        with open(CUSTOM_AUTOSTART_LUA, "r", encoding="utf-8") as f:
             content = f.read()
 
         pattern = rf"\n?\s*--\s*<qs_cmd_{re.escape(block_id)}>.*?--\s*</qs_cmd_{re.escape(block_id)}>\n?"
         new_content = re.sub(pattern, "\n", content, flags=re.DOTALL)
 
-        with open(target_file, "w", encoding="utf-8") as f:
+        with open(CUSTOM_AUTOSTART_LUA, "w", encoding="utf-8") as f:
             f.write(new_content)
 
-        return {"success": True, "deleted": cmd_id}
+        return {"success": True, "deleted": cmd_id, "message": f"Deleted '{block_id}'"}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
@@ -515,7 +473,7 @@ def test_run_cmd(cmd):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             close_fds=True,
-            start_new_session=True
+            start_new_session=True,
         )
         return {"success": True, "message": f"Started '{cmd}'"}
     except Exception as e:
@@ -524,7 +482,7 @@ def test_run_cmd(cmd):
 
 def main():
     if len(sys.argv) < 2:
-        print(json.dumps({"error": "No action specified"}))
+        print(json.dumps({"success": False, "error": "No action specified"}))
         sys.exit(1)
 
     action = sys.argv[1]
@@ -532,67 +490,57 @@ def main():
     if action == "list":
         result = {
             "success": True,
-            "apps": get_xdg_apps(),
             "hypr_commands": get_hyprland_commands(),
-            "envs": get_env_vars()
+            "envs": get_env_vars(),
         }
         print(json.dumps(result, indent=2))
 
-    elif action == "toggle_app":
-        if len(sys.argv) < 4:
-            print(json.dumps({"error": "Usage: toggle_app <app_id> <true|false>"}))
-            sys.exit(1)
-        res = toggle_xdg_app(sys.argv[2], sys.argv[3].lower() == "true")
-        print(json.dumps(res))
-
-    elif action == "add_app":
-        if len(sys.argv) < 4:
-            print(json.dumps({"error": "Usage: add_app <name> <exec> [icon] [comment]"}))
-            sys.exit(1)
-        name = sys.argv[2]
-        cmd = sys.argv[3]
-        icon = sys.argv[4] if len(sys.argv) > 4 else ""
-        comment = sys.argv[5] if len(sys.argv) > 5 else ""
-        res = add_xdg_app(name, cmd, icon, comment)
-        print(json.dumps(res))
-
-    elif action == "delete_app":
-        if len(sys.argv) < 3:
-            print(json.dumps({"error": "Usage: delete_app <app_id>"}))
-            sys.exit(1)
-        res = delete_xdg_app(sys.argv[2])
-        print(json.dumps(res))
-
     elif action == "toggle_hypr_cmd":
         if len(sys.argv) < 4:
-            print(json.dumps({"error": "Usage: toggle_hypr_cmd <cmd_id> <true|false>"}))
+            print(json.dumps({"success": False, "error": "Usage: toggle_hypr_cmd <cmd_id> <true|false>"}))
             sys.exit(1)
         res = toggle_hypr_cmd(sys.argv[2], sys.argv[3].lower() == "true")
         print(json.dumps(res))
 
     elif action == "add_hypr_cmd":
         if len(sys.argv) < 4:
-            print(json.dumps({"error": "Usage: add_hypr_cmd <name> <cmd>"}))
+            print(json.dumps({"success": False, "error": "Usage: add_hypr_cmd <name> <cmd> [icon]"}))
             sys.exit(1)
-        res = add_hypr_cmd(sys.argv[2], sys.argv[3])
+        icon = sys.argv[4] if len(sys.argv) > 4 else ""
+        res = add_hypr_cmd(sys.argv[2], sys.argv[3], icon)
         print(json.dumps(res))
 
     elif action == "delete_hypr_cmd":
         if len(sys.argv) < 3:
-            print(json.dumps({"error": "Usage: delete_hypr_cmd <cmd_id>"}))
+            print(json.dumps({"success": False, "error": "Usage: delete_hypr_cmd <cmd_id>"}))
             sys.exit(1)
         res = delete_hypr_cmd(sys.argv[2])
         print(json.dumps(res))
 
+    elif action == "set_env":
+        if len(sys.argv) < 4:
+            print(json.dumps({"success": False, "error": "Usage: set_env <key> <value> [old_key]"}))
+            sys.exit(1)
+        old_key = sys.argv[4] if len(sys.argv) > 4 else ""
+        res = set_env_var(sys.argv[2], sys.argv[3], old_key)
+        print(json.dumps(res))
+
+    elif action == "delete_env":
+        if len(sys.argv) < 3:
+            print(json.dumps({"success": False, "error": "Usage: delete_env <key>"}))
+            sys.exit(1)
+        res = delete_env_var(sys.argv[2])
+        print(json.dumps(res))
+
     elif action == "test_run":
         if len(sys.argv) < 3:
-            print(json.dumps({"error": "Usage: test_run <cmd>"}))
+            print(json.dumps({"success": False, "error": "Usage: test_run <cmd>"}))
             sys.exit(1)
         res = test_run_cmd(" ".join(sys.argv[2:]))
         print(json.dumps(res))
 
     else:
-        print(json.dumps({"error": f"Unknown action '{action}'"}))
+        print(json.dumps({"success": False, "error": f"Unknown action '{action}'"}))
         sys.exit(1)
 
 

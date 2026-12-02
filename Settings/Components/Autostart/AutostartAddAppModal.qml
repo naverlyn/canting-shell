@@ -56,7 +56,7 @@ Rectangle {
                     }
 
                     Text {
-                        text: "Choose an installed desktop application to launch on login"
+                        text: "Adds hl.exec_cmd() to ~/.config/hypr/custom_autostart.lua"
                         font.family: root.font
                         font.pixelSize: Style.px(11)
                         color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
@@ -177,7 +177,8 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 const app = mAppRow.modelData;
-                                root.addApp(app.name || "App", app.exec || "", app.icon || "", app.comment || "");
+                                const cmd = app.exec || ((app.command && app.command.length) ? app.command.join(" ") : "");
+                                root.addApp(app.name || "App", cmd, app.icon || "");
                             }
                         }
 

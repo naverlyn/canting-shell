@@ -1,13 +1,10 @@
 /*
  * AutostartSettings.qml
  *
- * Comprehensive Autostart Applications & Startup Services Manager for Quickshell Settings.
- * Supports:
- *   - Freedesktop XDG autostart applications (~/.config/autostart & /etc/xdg/autostart)
- *   - Hyprland launch commands & daemons (~/.config/hypr/Configs/AutoStart.lua & custom_autostart.lua)
- *   - Session and Wayland environment variables from AutoStart.lua
- *   - Interactive "+ Add Application" modal from installed system applications
- *   - "+ Add Custom Command" dialog with immediate test-run capability
+ * Hyprland Autostart & Environment Variables Manager for Quickshell Settings.
+ * Connects directly to:
+ *   - ~/.config/hypr/Configs/AutoStart.lua (system hl.exec_cmd entries & local envs)
+ *   - ~/.config/hypr/custom_autostart.lua (user-added apps & custom commands)
  */
 
 import QtQuick
@@ -16,37 +13,39 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
-import "Common"
-
 import "./Autostart"
 import "./Common"
+
 Item {
     id: root
 
     property var theme
     property string font: "Lato Nerd Font"
 
-    /* Sub-tabs: 0: Applications, 1: Startup Commands, 2: Environment Variables */
+    /* Sub-tabs: 0: Startup Commands, 1: Environment Variables */
     property int currentSubTab: 0
 
     /* Loading state & data arrays */
     property bool isLoading: true
-    property var appsList: []
     property var hyprCommands: []
     property var envsList: []
 
-    /* Search & Filter states */
-    property string appSearchQuery: ""
-    property string appFilterMode: "all" // "all", "enabled", "disabled"
+    /* Search states */
     property string cmdSearchQuery: ""
     property string envSearchQuery: ""
 
     /* Modals state */
     property bool addAppModalOpen: false
     property bool addCmdModalOpen: false
+    property bool envModalOpen: false
     property string addAppQuery: ""
     property string newCmdName: ""
     property string newCmdExec: ""
+    property string editingEnvOldKey: ""
+    property string envKeyInput: ""
+    property string envValueInput: ""
+
+    property string pendingToastMsg: ""
 
     function showToast(msg, isWarn) {
         Style.notify(msg, isWarn);
@@ -65,7 +64,6 @@ Item {
                 try {
                     const data = JSON.parse(text);
                     if (data.success) {
-                        root.appsList = data.apps || [];
                         root.hyprCommands = data.hypr_commands || [];
                         root.envsList = data.envs || [];
                     }
@@ -92,78 +90,118 @@ Item {
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
+                let handled = false;
+                try {
+                    const res = JSON.parse(text);
+                    handled = true;
+                    if (res.success) {
+                        root.showToast(root.pendingToastMsg || res.message || "Saved", false);
+                    } else {
+                        root.showToast(res.error || "Action failed", true);
+                    }
+                } catch(e) {
+                    // Fallback if stdout wasn't JSON
+                }
+                if (!handled && root.pendingToastMsg) {
+                    root.showToast(root.pendingToastMsg, false);
+                }
+                root.pendingToastMsg = "";
                 root.reload();
             }
         }
     }
 
-    function toggleApp(appId, enabled) {
-        actionProc.command = ["python3", root.scriptPath, "toggle_app", appId, enabled ? "true" : "false"];
+    function runAction(args, successMsg) {
+        if (actionProc.running) return;
+        root.pendingToastMsg = successMsg || "";
+        actionProc.command = ["python3", root.scriptPath].concat(args);
         actionProc.running = true;
-        root.showToast(enabled ? "Application enabled on startup" : "Application disabled on startup");
-    }
-
-    function addApp(name, execCmd, icon, comment) {
-        actionProc.command = ["python3", root.scriptPath, "add_app", name, execCmd, icon || "", comment || ""];
-        actionProc.running = true;
-        root.addAppModalOpen = false;
-        root.showToast("Added '" + name + "' to autostart");
-    }
-
-    function deleteApp(appId, name) {
-        actionProc.command = ["python3", root.scriptPath, "delete_app", appId];
-        actionProc.running = true;
-        root.showToast("Removed '" + name + "' from startup applications");
     }
 
     function toggleHyprCommand(cmdId, enabled, name) {
-        actionProc.command = ["python3", root.scriptPath, "toggle_hypr_cmd", cmdId, enabled ? "true" : "false"];
-        actionProc.running = true;
-        root.showToast((enabled ? "Enabled " : "Disabled ") + name);
+        runAction(
+            ["toggle_hypr_cmd", cmdId, enabled ? "true" : "false"],
+            (enabled ? "Enabled " : "Disabled ") + name
+        );
+    }
+
+    function addApp(name, execCmd, icon) {
+        if (!execCmd || !execCmd.trim()) {
+            root.showToast("Application has no executable command", true);
+            return;
+        }
+        root.addAppModalOpen = false;
+        runAction(
+            ["add_hypr_cmd", name.trim(), execCmd.trim(), icon || ""],
+            "Added '" + name.trim() + "' to Hyprland autostart"
+        );
     }
 
     function addCustomCommand(name, execCmd) {
         if (!name.trim() || !execCmd.trim()) return;
-        actionProc.command = ["python3", root.scriptPath, "add_hypr_cmd", name.trim(), execCmd.trim()];
-        actionProc.running = true;
         root.addCmdModalOpen = false;
+        const cleanName = name.trim();
+        const cleanExec = execCmd.trim();
         root.newCmdName = "";
         root.newCmdExec = "";
-        root.showToast("Added startup command '" + name.trim() + "'");
+        runAction(
+            ["add_hypr_cmd", cleanName, cleanExec],
+            "Added startup command '" + cleanName + "'"
+        );
     }
 
     function deleteCustomCommand(cmdId, name) {
-        actionProc.command = ["python3", root.scriptPath, "delete_hypr_cmd", cmdId];
-        actionProc.running = true;
-        root.showToast("Deleted startup command '" + name + "'");
+        runAction(
+            ["delete_hypr_cmd", cmdId],
+            "Deleted startup command '" + name + "'"
+        );
     }
 
     function testRun(execCmd) {
-        actionProc.command = ["python3", root.scriptPath, "test_run", execCmd];
-        actionProc.running = true;
-        root.showToast("Testing '" + execCmd + "' in background...");
+        runAction(
+            ["test_run", execCmd],
+            "Testing '" + execCmd + "' in background..."
+        );
+    }
+
+    function openAddEnvModal() {
+        root.editingEnvOldKey = "";
+        root.envKeyInput = "";
+        root.envValueInput = "";
+        root.envModalOpen = true;
+    }
+
+    function openEditEnvModal(key, value) {
+        root.editingEnvOldKey = key;
+        root.envKeyInput = key;
+        root.envValueInput = value;
+        root.envModalOpen = true;
+    }
+
+    function saveEnvVar(key, value, oldKey) {
+        if (!key.trim()) return;
+        root.envModalOpen = false;
+        runAction(
+            ["set_env", key.trim(), value, oldKey || ""],
+            "Saved environment variable " + key.trim()
+        );
+    }
+
+    function deleteEnvVar(key) {
+        runAction(
+            ["delete_env", key],
+            "Removed environment variable " + key
+        );
     }
 
     /* Filtered lists */
-    readonly property var filteredApps: {
-        const q = root.appSearchQuery.toLowerCase().trim();
-        const mode = root.appFilterMode;
-        return (root.appsList || []).filter(a => {
-            if (mode === "enabled" && !a.enabled) return false;
-            if (mode === "disabled" && a.enabled) return false;
-            if (!q) return true;
-            return (a.name || "").toLowerCase().includes(q) ||
-                   (a.exec || "").toLowerCase().includes(q) ||
-                   (a.comment || "").toLowerCase().includes(q);
-        });
-    }
-
     readonly property var filteredCommands: {
         const q = root.cmdSearchQuery.toLowerCase().trim();
         return (root.hyprCommands || []).filter(c => {
             if (!q) return true;
             return (c.name || "").toLowerCase().includes(q) ||
-                   (c.cmd || "").toLowerCase().includes(q);
+                   (c.cmd || "").toLowerCase().includes(q) ||
+                   (c.file || "").toLowerCase().includes(q);
         });
     }
 
@@ -176,23 +214,7 @@ Item {
         });
     }
 
-    readonly property int enabledAppsCount: {
-        let c = 0;
-        for (let i = 0; i < root.appsList.length; i++) {
-            if (root.appsList[i].enabled) c++;
-        }
-        return c;
-    }
-
-    readonly property int enabledCmdsCount: {
-        let c = 0;
-        for (let i = 0; i < root.hyprCommands.length; i++) {
-            if (root.hyprCommands[i].enabled) c++;
-        }
-        return c;
-    }
-
-    // Installed system applications list for the Add Modal
+    // Installed system applications list for the "+ Add App" modal
     readonly property var allInstalledApps: {
         try {
             const list = [...DesktopEntries.applications.values];
@@ -241,15 +263,22 @@ Item {
                 Layout.fillWidth: true
 
                 Text {
-                    text: "Autostart Applications & Daemons"
+                    text: "Hyprland Autostart & Environment"
                     font.family: root.font
                     font.pixelSize: Style.px(20)
                     font.bold: true
                     color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
                 }
+
+                Text {
+                    text: "Managed via ~/.config/hypr/Configs/AutoStart.lua and custom_autostart.lua"
+                    font.family: root.font
+                    font.pixelSize: Style.px(12)
+                    color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#707070"
+                }
             }
 
-            /* Sub-Tab Switch Transition Animation (Matching HyprlandSettings) */
+            /* Sub-Tab Switch Transition Animation */
             ParallelAnimation {
                 id: subTabContentAnim
                 NumberAnimation {
@@ -274,9 +303,8 @@ Item {
             SubTabBar {
                 currentIndex: root.currentSubTab
                 tabs: [
-                    { idx: 0, label: "Applications (" + root.appsList.length + ")", icon: "󰵆" },
-                    { idx: 1, label: "Startup Commands (" + root.hyprCommands.length + ")", icon: "" },
-                    { idx: 2, label: "Environment Variables (" + root.envsList.length + ")", icon: "󰒲" }
+                    { idx: 0, label: "Startup Commands (" + root.hyprCommands.length + ")", icon: "" },
+                    { idx: 1, label: "Environment Variables (" + root.envsList.length + ")", icon: "󰒲" }
                 ]
                 onTabSelected: (idx) => {
                     root.currentSubTab = idx;
@@ -291,15 +319,13 @@ Item {
                 spacing: 16
                 transform: Translate { id: subTabContentTranslate; y: 0 }
 
-            AutostartAppsTab { root: root }
-            AutostartCommandsTab { root: root }
-            AutostartEnvTab { root: root }
+                AutostartCommandsTab { root: root }
+                AutostartEnvTab { root: root }
             }
         }
     }
 
     AutostartAddAppModal { root: root }
     AutostartAddCmdModal { root: root }
-
-    // FLOATING TOAST
+    AutostartEnvModal { root: root }
 }
