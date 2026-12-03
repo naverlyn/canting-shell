@@ -608,7 +608,7 @@ Item {
         bottomPadding: 36
         interactive: !displayIlluminationBrightnessInst.sliderMouseRef.pressed
 
-            /* Page Header with Active Count Badge & Quick Actions */
+            /* Page Header & Quick Actions */
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
@@ -620,30 +620,6 @@ Item {
                     font.bold: true
                     color: root.theme.textPrimary
                     Layout.alignment: Qt.AlignVCenter
-                }
-
-                /* Connected count badge */
-                Rectangle {
-                    visible: root.editState.length > 0
-                    height: 22
-                    implicitWidth: countBadgeText.implicitWidth + 14
-                    radius: 11
-                    color: Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.14)
-                    border.color: Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.35)
-                    border.width: 1
-                    Layout.alignment: Qt.AlignVCenter
-
-                    Text {
-                        id: countBadgeText
-                        anchors.centerIn: parent
-                        text: root.editState.length === 1
-                            ? "1 Display"
-                            : (root.activeMonitorCount + " / " + root.editState.length + " Active")
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: root.theme.accentPrimary
-                    }
                 }
 
                 Item { Layout.fillWidth: true }

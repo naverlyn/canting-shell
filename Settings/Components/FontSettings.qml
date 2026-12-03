@@ -292,40 +292,14 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
 
-                ColumnLayout {
-                    spacing: 2
-                    Layout.fillWidth: true
-
-                    RowLayout {
-                        spacing: 8
-                        Text {
-                            text: "Fonts & Typography"
-                            font.family: Style.font
-                            font.pixelSize: Style.px(20)
-                            font.bold: Style.boldHeadings
-                            font.letterSpacing: Style.letterSpacing
-                            color: root.theme.textPrimary
-                        }
-
-                        Rectangle {
-                            height: 20
-                            radius: 10
-                            implicitWidth: countBadgeText.implicitWidth + 14
-                            color: Style.withAlpha(root.theme.accentPrimary, 0.14)
-                            border.color: Style.withAlpha(root.theme.accentPrimary, 0.35)
-                            border.width: 1
-
-                            Text {
-                                id: countBadgeText
-                                anchors.centerIn: parent
-                                text: root.allFonts.length + " Families • " + root.nerdFontCount + " Nerd"
-                                font.family: Style.font
-                                font.pixelSize: Style.px(10)
-                                font.bold: true
-                                color: root.theme.accentPrimary
-                            }
-                        }
-                    }
+                Text {
+                    text: "Fonts & Typography"
+                    font.family: Style.font
+                    font.pixelSize: Style.px(20)
+                    font.bold: Style.boldHeadings
+                    font.letterSpacing: Style.letterSpacing
+                    color: root.theme.textPrimary
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 Item { Layout.fillWidth: true }
