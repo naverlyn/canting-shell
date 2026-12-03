@@ -25,41 +25,12 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: true
 
-            RowLayout {
-                spacing: 8
-
-                Text {
-                    text: root.selectedMonitor ? root.selectedMonitor.name : ""
-                    font.family: root.font
-                    font.pixelSize: Style.px(13)
-                    font.bold: true
-                    color: root.theme.textPrimary
-                }
-
-                Rectangle {
-                    height: 18
-                    implicitWidth: statusTag.implicitWidth + 10
-                    radius: 5
-                    color: (root.selectedMonitor && !root.selectedMonitor.disabled)
-                        ? Qt.rgba((root.theme.accentGreen ?? root.theme.accentPrimary).r,
-                                  (root.theme.accentGreen ?? root.theme.accentPrimary).g,
-                                  (root.theme.accentGreen ?? root.theme.accentPrimary).b, 0.15)
-                        : Qt.rgba(1, 1, 1, 0.06)
-
-                    Text {
-                        id: statusTag
-                        anchors.centerIn: parent
-                        text: (root.selectedMonitor && !root.selectedMonitor.disabled)
-                            ? (root.editState.length === 1 ? "Primary Output" : "Enabled")
-                            : "Disabled"
-                        font.family: root.font
-                        font.pixelSize: Style.px(10)
-                        font.bold: true
-                        color: (root.selectedMonitor && !root.selectedMonitor.disabled)
-                            ? (root.theme.accentGreen ?? root.theme.accentPrimary)
-                            : root.theme.textMuted
-                    }
-                }
+            Text {
+                text: root.selectedMonitor ? root.selectedMonitor.name : ""
+                font.family: root.font
+                font.pixelSize: Style.px(13)
+                font.bold: true
+                color: root.theme.textPrimary
             }
 
             Text {
