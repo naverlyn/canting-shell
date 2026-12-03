@@ -602,27 +602,11 @@ Item {
     }
 
     /* Main Scrollable View */
-    Flickable {
+    SettingsScrollPage {
         id: dispFlickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 36
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        contentSpacing: 20
+        bottomPadding: 36
         interactive: !displayIlluminationBrightnessInst.sliderMouseRef.pressed
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: parent.width - 10
-            spacing: 20
 
             /* Page Header with Active Count Badge & Quick Actions */
             RowLayout {
@@ -702,7 +686,6 @@ Item {
             DisplayPowerOptions {
                 root: root
             }
-        }
     }
 
 }

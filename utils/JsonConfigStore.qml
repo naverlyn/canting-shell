@@ -12,6 +12,7 @@ Scope {
     property bool loaded: false
 
     signal configLoaded(var parsed)
+    signal saved()
 
     property string _lastSavedJson: ""
     property bool _savePending: false
@@ -77,6 +78,7 @@ Scope {
         id: saveProc
         running: false
         onExited: {
+            store.saved();
             if (store._savePending) {
                 store._savePending = false;
                 store.flushSave();

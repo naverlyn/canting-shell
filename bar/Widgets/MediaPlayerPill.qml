@@ -41,63 +41,19 @@ Rectangle {
 
   HoverHandler { id: mediaHover }
 
-  Item {
+  SharedPopupProvider {
     id: mediaProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: mediaPill
-    property var barItem: hostContainer
-    property var hostRoot: mediaPill.hostRoot
-    property bool hovered: mediaHover.hovered || mediaMouse.containsMouse
-    property bool pinned: mediaPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === mediaProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Media"
-    property string icon: ""
-    property color accent: hostContainer.wAccent("media", hostRoot.theme.accentPrimary)
-    property bool hideHeader: true
-    property int preferredWidth: 300
-    property int preferredHeight: 0
-    property var rows: []
+    target: mediaPill
+    barItem: hostContainer
+    hostRoot: mediaPill.hostRoot
+    hovered: mediaHover.hovered || mediaMouse.containsMouse
+    pinned: mediaPill.isPinned
+    title: "Media"
+    icon: ""
+    accent: hostContainer.wAccent("media", hostRoot.theme.accentPrimary)
+    preferredWidth: 300
 
-    Timer {
-      id: mediaCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!mediaProvider.hovered && !mediaProvider.isSharedCardHovered) {
-          mediaProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === mediaProvider && !mediaProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== mediaProvider && hostContainer.activeInfoProvider.pinned) return; mediaCloseTimer.stop(); effectiveHovered = true; hostContainer.activeInfoProvider = mediaProvider; }
-      else if (!isSharedCardHovered) mediaCloseTimer.restart();
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { mediaCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) mediaCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== mediaProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = mediaProvider;
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === mediaProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === mediaProvider) hostContainer.activeInfoProvider = null;
-    }
-
-    property Component contentComponent: Component {
+    contentComponent: Component {
       Item {
         id: mediaCardWrap
         readonly property bool showControl: mediaCard.hasMedia

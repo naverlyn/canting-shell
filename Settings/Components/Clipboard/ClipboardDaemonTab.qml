@@ -92,7 +92,7 @@ ColumnLayout {
                                         id: dStatusTxt
                                         anchors.centerIn: parent
                                         text: root.daemonRunning ? "RUNNING" : "INACTIVE"
-                                        font.family: "JetBrains Mono, monospace"
+                                        font.family: Style.monoFont
                                         font.pixelSize: Style.px(9)
                                         font.bold: true
                                         color: root.daemonRunning
@@ -171,7 +171,7 @@ ColumnLayout {
                             }
                             Text {
                                 text: String(root.totalStoredItems)
-                                font.family: "JetBrains Mono, monospace"
+                                font.family: Style.monoFont
                                 font.pixelSize: Style.px(12)
                                 font.bold: true
                                 color: root.theme.textPrimary
@@ -195,7 +195,7 @@ ColumnLayout {
                             }
                             Text {
                                 text: root.dbSizeFormatted
-                                font.family: "JetBrains Mono, monospace"
+                                font.family: Style.monoFont
                                 font.pixelSize: Style.px(12)
                                 font.bold: true
                                 color: root.theme.textPrimary
@@ -219,7 +219,7 @@ ColumnLayout {
                             }
                             Text {
                                 text: String(root.thumbsCount)
-                                font.family: "JetBrains Mono, monospace"
+                                font.family: Style.monoFont
                                 font.pixelSize: Style.px(12)
                                 font.bold: true
                                 color: root.theme.textPrimary
@@ -330,7 +330,7 @@ ColumnLayout {
                                 id: keyTxt
                                 anchors.centerIn: parent
                                 text: "SUPER + V"
-                                font.family: "JetBrains Mono, monospace"
+                                font.family: Style.monoFont
                                 font.pixelSize: Style.px(11)
                                 font.bold: true
                                 color: root.theme.accentPrimary
@@ -390,7 +390,7 @@ ColumnLayout {
                                     id: cliTxt
                                     anchors.centerIn: parent
                                     text: "qs ipc call clipboard toggle"
-                                    font.family: "JetBrains Mono, monospace"
+                                    font.family: Style.monoFont
                                     font.pixelSize: Style.px(11)
                                     font.bold: true
                                     color: root.theme.accentCyan

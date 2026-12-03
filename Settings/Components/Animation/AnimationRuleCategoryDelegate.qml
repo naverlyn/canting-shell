@@ -115,7 +115,7 @@ Rectangle {
                                             id: targetTagText
                                             anchors.centerIn: parent
                                             text: ruleRowCard.ruleItem.target
-                                            font.family: "monospace"
+                                            font.family: Style.monoFont
                                             font.pixelSize: Style.px(10)
                                             color: root.theme.textSecondary
                                         }

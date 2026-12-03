@@ -218,27 +218,11 @@ Item {
         return false;
     }
 
-    Flickable {
+    SettingsScrollPage {
         id: ccFlickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 24
-        clip: true
+        contentSpacing: 18
+        bottomPadding: 24
         interactive: !root.isDraggingBlock
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: parent.width - 10
-            spacing: 18
 
             // Page Header Row (matches BarSettings.qml)
             RowLayout {
@@ -334,7 +318,6 @@ Item {
                     }
                 }
             }
-        }
     }
 
     ControlCenterDragGhost {

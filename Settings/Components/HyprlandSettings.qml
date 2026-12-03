@@ -419,25 +419,15 @@ Item {
     }
 
     /* ---- Main Scrollable Content ---- */
-    Flickable {
-        anchors.fill: parent
-        contentHeight: hyprlandPageContentInst.implicitHeight + 28
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
+    SettingsScrollPage {
+        contentSpacing: 0
+        bottomPadding: 28
 
         HyprlandPageContent {
             id: hyprlandPageContentInst
+            Layout.fillWidth: true
             root: root
         }
-}
+    }
 
 }

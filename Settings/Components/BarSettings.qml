@@ -591,26 +591,10 @@ Item {
         }
     }
 
-    Flickable {
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 24
-        clip: true
+    SettingsScrollPage {
+        contentSpacing: 18
+        bottomPadding: 24
         interactive: !root.isDraggingBlock
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: parent.width - 10
-            spacing: 18
 
             RowLayout {
                 Layout.fillWidth: true
@@ -744,7 +728,6 @@ Item {
                     }
                 }
             }
-        }
     }
 
     DragGhostCard {

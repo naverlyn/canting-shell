@@ -144,70 +144,20 @@ Rectangle {
     onTriggered: if (!btScanProc.running) btScanProc.running = true
   }
 
-  Item {
+  SharedPopupProvider {
     id: btProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: btPill
-    property var barItem: hostContainer
-    property var hostRoot: btPill.hostRoot
-    property bool hovered: btHover.hovered || btMouse.containsMouse
-    property bool pinned: btPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === btProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Bluetooth"
-    property string icon: "󰂯"
-    property color accent: hostContainer.wAccent("bluetooth", hostRoot.theme.accentPrimary)
-    property bool hideHeader: true
-    property int preferredWidth: 304
-    property int preferredHeight: 0
-    property var rows: []
+    target: btPill
+    barItem: hostContainer
+    hostRoot: btPill.hostRoot
+    hovered: btHover.hovered || btMouse.containsMouse
+    pinned: btPill.isPinned
+    title: "Bluetooth"
+    icon: "󰂯"
+    accent: hostContainer.wAccent("bluetooth", hostRoot.theme.accentPrimary)
+    preferredWidth: 304
+    onActivated: { if (!btScanProc.running) btScanProc.running = true; }
 
-    Timer {
-      id: btCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!btProvider.hovered && !btProvider.isSharedCardHovered) {
-          btProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === btProvider && !btProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== btProvider && hostContainer.activeInfoProvider.pinned) return;
-        btCloseTimer.stop();
-        effectiveHovered = true;
-        hostContainer.activeInfoProvider = btProvider;
-        if (!btScanProc.running) btScanProc.running = true;
-      } else if (!isSharedCardHovered) {
-        btCloseTimer.restart();
-      }
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { btCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) btCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== btProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = btProvider;
-        if (!btScanProc.running) btScanProc.running = true;
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === btProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === btProvider) hostContainer.activeInfoProvider = null;
-    }
-
-    property Component contentComponent: Component {
+    contentComponent: Component {
       ColumnLayout {
         spacing: 8
         readonly property var th: btProvider.theme

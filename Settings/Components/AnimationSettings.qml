@@ -523,27 +523,15 @@ Item {
     }
 
     /* Main Scrollable Content */
-    Flickable {
+    SettingsScrollPage {
         id: mainFlickable
-        anchors.fill: parent
-        contentHeight: animationPageContentInst.implicitHeight + 36
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        contentSpacing: 0
+        bottomPadding: 36
         interactive: !animationPageContentInst.animationStudioPanelInstRef.animationCurveEditorRowInstRef.canvasMouseRef.pressed && animationPageContentInst.animationStudioPanelInstRef.animationCurveEditorRowInstRef.bezierCanvasRef.activeDragHandle === 0
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            width: 8
-            background: Item {}
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
 
         AnimationPageContent {
             id: animationPageContentInst
+            Layout.fillWidth: true
             root: root
         }
     }

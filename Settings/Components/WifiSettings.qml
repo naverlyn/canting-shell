@@ -179,6 +179,7 @@ Item {
 
             ScrollBar.vertical: ScrollBar {
                 policy: ScrollBar.AsNeeded
+                visible: size < 1.0
                 width: 4
                 contentItem: Rectangle {
                     implicitWidth: 3
