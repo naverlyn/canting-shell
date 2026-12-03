@@ -9,7 +9,7 @@ Rectangle {
     property bool autoToggle: true
     property bool pressedState: false
     property bool invertThumb: false
-    property color activeColor: Style.theme.accentPrimary ?? "#7aa2f7"
+    property color activeColor: Style.theme.accentPrimary
     signal toggled(bool newState)
 
     implicitWidth: 44
@@ -32,7 +32,7 @@ Rectangle {
         x: sw.checked ? parent.width - width - 3 : 3
         color: sw.checked
             ? (sw.invertThumb ? Style.theme.bgBase : "#ffffff")
-            : (Style.theme.textPrimary ?? "#c0caf5")
+            : Style.theme.textPrimary
 
         Behavior on x { NumberAnimation { duration: Style.animNormal; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: Style.animNormal } }

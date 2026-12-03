@@ -31,7 +31,7 @@ Rectangle {
         width: 500
         height: 520
         radius: 12
-        color: (root.theme && root.theme.bgSurface) ? root.theme.bgSurface : "#1e1e2e"
+        color: root.theme.bgSurface
         border.color: root.theme.bgBorder
         border.width: 1
         anchors.centerIn: parent
@@ -56,14 +56,14 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(16)
                     font.bold: true
-                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                    color: root.theme.textPrimary
                 }
 
                 Text {
                     text: "Adds hl.exec_cmd() to ~/.config/hypr/custom_autostart.lua"
                     font.family: root.font
                     font.pixelSize: Style.px(11)
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
             }
 
@@ -74,7 +74,7 @@ Rectangle {
                 radius: 7
                 color: root.theme.bgBase
                 border.color: addSearchInput.activeFocus
-                    ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                    ? root.theme.accentPrimary
                     : root.theme.bgBorder
                 border.width: 1
 
@@ -89,8 +89,8 @@ Rectangle {
                         font.family: root.font
                         font.pixelSize: Style.px(13)
                         color: addSearchInput.activeFocus
-                            ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
-                            : ((root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060")
+                            ? root.theme.accentPrimary
+                            : root.theme.textMuted
                     }
 
                     TextInput {
@@ -98,7 +98,7 @@ Rectangle {
                         Layout.fillWidth: true
                         font.family: root.font
                         font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         text: root.addAppQuery
@@ -110,7 +110,7 @@ Rectangle {
                             text: "Search applications..."
                             font.family: root.font
                             font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }
@@ -200,7 +200,7 @@ Rectangle {
                                     text: "󰵆"
                                     font.family: root.font
                                     font.pixelSize: Style.px(14)
-                                    color: (root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7"
+                                    color: root.theme.accentPrimary
                                     visible: mIconBox.resIcon === ""
                                 }
                             }
@@ -214,7 +214,7 @@ Rectangle {
                                     font.family: root.font
                                     font.pixelSize: Style.px(12)
                                     font.bold: true
-                                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                                    color: root.theme.textPrimary
                                 }
 
                                 Text {
@@ -222,7 +222,7 @@ Rectangle {
                                     text: mAppRow.modelData.comment || mAppRow.modelData.exec || ""
                                     font.family: root.font
                                     font.pixelSize: Style.px(10)
-                                    color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#707070"
+                                    color: root.theme.textMuted
                                     elide: Text.ElideRight
                                 }
                             }
@@ -233,8 +233,8 @@ Rectangle {
                                 font.pixelSize: Style.px(11)
                                 font.bold: true
                                 color: mAppHover.hovered
-                                    ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
-                                    : ((root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0")
+                                    ? root.theme.accentPrimary
+                                    : root.theme.textSecondary
                             }
                         }
                     }

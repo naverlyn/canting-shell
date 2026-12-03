@@ -112,7 +112,7 @@ Item {
     /* Main Scrollable View */
     SettingsScrollPage {
         id: mainFlickable
-        contentSpacing: 20
+        contentSpacing: 16
         bottomPadding: 32
         interactive: !(oSDPlacementTimingInst.marginXMouseRef && oSDPlacementTimingInst.marginXMouseRef.pressed) && !(oSDPlacementTimingInst.marginYMouseRef && oSDPlacementTimingInst.marginYMouseRef.pressed) && !(oSDPlacementTimingInst.timeoutMouseRef && oSDPlacementTimingInst.timeoutMouseRef.pressed)
 

@@ -191,7 +191,7 @@ Item {
     /* Main scrollable view */
     SettingsScrollPage {
         showScrollBar: false
-        contentSpacing: 20
+        contentSpacing: 16
 
         Text {
             text: "Default Applications"

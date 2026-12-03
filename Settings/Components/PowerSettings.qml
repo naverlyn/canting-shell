@@ -128,7 +128,7 @@ Item {
     SettingsScrollPage {
         id: powerFlickable
         showScrollBar: false
-        contentSpacing: 20
+        contentSpacing: 16
         interactive: !powerScreenIdleSleepGroupInst.lockMouseRef.pressed
 
         Text {

@@ -195,7 +195,7 @@ ColumnLayout {
                         height: 32
                         radius: 6
                         color: shutHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: shutHover.hovered ? (root.theme.accentRed ?? "#f7768e") : root.theme.bgBorder
+                        border.color: shutHover.hovered ? root.theme.accentRed : root.theme.bgBorder
                         border.width: 1
                         Layout.alignment: Qt.AlignVCenter
 
@@ -210,7 +210,7 @@ ColumnLayout {
                             font.family: root.font
                             font.pixelSize: Style.px(12)
                             font.bold: true
-                            color: shutHover.hovered ? (root.theme.accentRed ?? "#f7768e") : root.theme.textPrimary
+                            color: shutHover.hovered ? root.theme.accentRed : root.theme.textPrimary
                         }
 
                         MouseArea {

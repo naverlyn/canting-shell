@@ -85,7 +85,7 @@ Item {
     /* ---- Main Scrollable Content ---- */
     SettingsScrollPage {
         showScrollBar: false
-        contentSpacing: 18
+        contentSpacing: 16
         bottomPadding: 28
 
             /* Top Page Header (Matching HyprlandSettings) */

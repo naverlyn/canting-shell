@@ -220,7 +220,7 @@ Item {
 
     SettingsScrollPage {
         id: ccFlickable
-        contentSpacing: 18
+        contentSpacing: 16
         bottomPadding: 24
         interactive: !root.isDraggingBlock
 

@@ -130,7 +130,7 @@ Item {
     SettingsScrollPage {
         id: flickable
         showScrollBar: false
-        contentSpacing: 20
+        contentSpacing: 16
         bottomPadding: 40
 
             // Header Section

@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
+import "../../ThemeSwitcher"
 import ".."
 
 PopupWindow {
@@ -22,11 +23,11 @@ PopupWindow {
   readonly property bool isDetailsActive: provider !== null && provider.isDetailsActive
   property bool cardHovered: cardHoverHandler.hovered
 
-  readonly property var theme: (provider && provider.theme) ? provider.theme : hostRoot.theme
+  readonly property var theme: (provider && provider.theme) ? provider.theme : (hostRoot ? hostRoot.theme : Theme)
   readonly property string font: (provider && provider.font) ? provider.font : hostRoot.font
   readonly property string title: provider ? provider.title : ""
   readonly property string icon: provider ? provider.icon : ""
-  readonly property color accent: provider ? provider.accent : (theme ? theme.accentPrimary : "#7aa2f7")
+  readonly property color accent: provider ? provider.accent : theme.accentPrimary
   readonly property var rows: (provider && provider.rows) ? provider.rows : []
   readonly property int columnCount: (provider && provider.columnCount) ? provider.columnCount : 1
   readonly property var cellModel: (provider && provider.cellModel) ? provider.cellModel : []
@@ -39,7 +40,7 @@ PopupWindow {
   readonly property int cornerRad: (barContainer && barContainer.innerCornerRadius !== undefined) ? barContainer.innerCornerRadius : 16
   readonly property color barColor: (barContainer && barContainer.barColor !== undefined)
     ? barContainer.barColor
-    : (theme ? Qt.rgba(theme.bgBase.r, theme.bgBase.g, theme.bgBase.b, BarConfig.barOpacity) : "#1a1b26")
+    : Qt.rgba(theme.bgBase.r, theme.bgBase.g, theme.bgBase.b, BarConfig.barOpacity)
   readonly property color cardBorderColor: Qt.rgba(theme.textPrimary.r, theme.textPrimary.g, theme.textPrimary.b, 0.15)
   readonly property real cardBorderWidth: 1
 

@@ -711,7 +711,7 @@ Rectangle {
                     anchors.margins: 3
                     radius: 5
                     color: delRuleHover.hovered ? Qt.rgba(0.95, 0.25, 0.35, 0.2) : "transparent"
-                    border.color: delRuleHover.hovered ? "#f7768e" : "transparent"
+                    border.color: delRuleHover.hovered ? root.theme.accentRed : "transparent"
                     border.width: 1
                     scale: delRuleMouse.pressed ? 0.96 : 1.0
 
@@ -728,7 +728,7 @@ Rectangle {
                         font.family: root.font
                         font.pixelSize: Style.px(11)
                         font.bold: true
-                        color: delRuleHover.hovered ? "#f7768e" : root.theme.textSecondary
+                        color: delRuleHover.hovered ? root.theme.accentRed : root.theme.textSecondary
                         Behavior on color { ColorAnimation { duration: 140 } }
                     }
 

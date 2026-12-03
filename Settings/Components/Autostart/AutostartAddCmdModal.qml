@@ -40,7 +40,7 @@ Rectangle {
         width: 460
         height: 270
         radius: 12
-        color: (root.theme && root.theme.bgSurface) ? root.theme.bgSurface : "#1e1e2e"
+        color: root.theme.bgSurface
         border.color: root.theme.bgBorder
         border.width: 1
         anchors.centerIn: parent
@@ -65,7 +65,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(16)
                     font.bold: true
-                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                    color: root.theme.textPrimary
                 }
 
                 Text {
@@ -74,7 +74,7 @@ Rectangle {
                         : "Runs automatically via hl.exec_cmd() when Hyprland starts"
                     font.family: root.font
                     font.pixelSize: Style.px(11)
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
             }
 
@@ -88,7 +88,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -97,7 +97,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: nameInput.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -109,7 +109,7 @@ Rectangle {
                         opacity: root.editingCmdIsSystem ? 0.65 : 1.0
                         font.family: root.font
                         font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         text: root.newCmdName
@@ -121,7 +121,7 @@ Rectangle {
                             text: "e.g. Discord in Background"
                             font.family: root.font
                             font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }
@@ -137,7 +137,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -146,7 +146,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: execInput.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -156,7 +156,7 @@ Rectangle {
                         anchors.margins: 8
                         font.family: Style.monoFont
                         font.pixelSize: Style.px(11)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         text: root.newCmdExec
@@ -168,7 +168,7 @@ Rectangle {
                             text: "e.g. discord --start-minimized"
                             font.family: Style.monoFont
                             font.pixelSize: Style.px(11)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }

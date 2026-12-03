@@ -1,4 +1,5 @@
 import QtQuick
+import "../../ThemeSwitcher"
 
 // Shared hover/pin state machine for bar widgets that host content inside SharedInfoPopup.
 Item {
@@ -19,11 +20,11 @@ Item {
     )
     readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
 
-    property var theme: hostRoot ? hostRoot.theme : ({})
-    property string font: hostRoot ? hostRoot.font : "Lato Nerd Font"
+    property var theme: hostRoot ? hostRoot.theme : Theme
+    property string font: hostRoot ? hostRoot.font : Theme.fontFamily
     property string title: ""
     property string icon: ""
-    property color accent: (theme && theme.accentPrimary) ? theme.accentPrimary : "#7aa2f7"
+    property color accent: theme.accentPrimary
     property bool hideHeader: true
     property int preferredWidth: 264
     property int preferredHeight: 0

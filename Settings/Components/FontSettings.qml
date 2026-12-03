@@ -301,7 +301,7 @@ Item {
                         Text {
                             text: "Fonts & Typography"
                             font.family: Style.font
-                            font.pixelSize: Style.px(18)
+                            font.pixelSize: Style.px(20)
                             font.bold: Style.boldHeadings
                             font.letterSpacing: Style.letterSpacing
                             color: root.theme.textPrimary

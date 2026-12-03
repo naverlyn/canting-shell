@@ -92,7 +92,7 @@ Item {
         Text {
             text: "Appearance"
             font.family: root.font
-            font.pixelSize: Style.px(18)
+            font.pixelSize: Style.px(20)
             font.bold: true
             color: root.theme.textPrimary
             Layout.fillWidth: true

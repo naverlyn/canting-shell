@@ -257,7 +257,7 @@ Item {
     /* Main Scrollable View */
     SettingsScrollPage {
         id: soundFlickable
-        contentSpacing: 24
+        contentSpacing: 16
         bottomPadding: 32
         interactive: !(soundInputSectionInst.srcMouseRef && soundInputSectionInst.srcMouseRef.pressed)
 

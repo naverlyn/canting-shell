@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: importCol.implicitHeight + 24
     radius: 12
     color: root.theme.bgSurface
-    border.color: Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.45)
+    border.color: Style.withAlpha(root.theme.accentPrimary, 0.45)
     border.width: 1
 
     ColumnLayout {

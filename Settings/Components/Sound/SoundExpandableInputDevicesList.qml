@@ -70,7 +70,7 @@ Rectangle {
                         font.family: root.font
                         font.pixelSize: Style.px(12)
                         font.bold: isSelected
-                        color: isSelected ? (root.theme.accentPrimary ?? "#7aa2f7") : root.theme.textPrimary
+                        color: isSelected ? root.theme.accentPrimary : root.theme.textPrimary
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }

@@ -604,7 +604,7 @@ Item {
     /* Main Scrollable View */
     SettingsScrollPage {
         id: dispFlickable
-        contentSpacing: 20
+        contentSpacing: 16
         bottomPadding: 36
         interactive: !displayIlluminationBrightnessInst.sliderMouseRef.pressed
 

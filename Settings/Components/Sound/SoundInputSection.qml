@@ -158,7 +158,7 @@ ColumnLayout {
                             font.family: root.font
                             font.pixelSize: Style.px(11)
                             font.bold: true
-                            color: root.isSourceMuted ? (root.theme.accentRed ?? "#f7768e") : (root.theme.accentPrimary ?? "#7aa2f7")
+                            color: root.isSourceMuted ? root.theme.accentRed : root.theme.accentPrimary
                         }
                     }
 
@@ -179,7 +179,7 @@ ColumnLayout {
                             height: parent.height
                             radius: parent.radius
                             width: Math.max(0, Math.min(parent.width, parent.width * (root.sourceVolumePercent / 100)))
-                            color: root.isSourceMuted ? (root.theme.textSecondary ?? "#666666") : root.theme.accentPrimary
+                            color: root.isSourceMuted ? root.theme.textSecondary : root.theme.accentPrimary
                         }
 
                         // Outer halo ring
@@ -202,7 +202,7 @@ ColumnLayout {
                             height: width
                             radius: width / 2
                             color: "#ffffff"
-                            border.color: root.isSourceMuted ? (root.theme.textSecondary ?? "#666666") : root.theme.accentPrimary
+                            border.color: root.isSourceMuted ? root.theme.textSecondary : root.theme.accentPrimary
                             border.width: 3
                             anchors.verticalCenter: parent.verticalCenter
                             x: Math.max(0, Math.min(srcSliderTrack.width - width, (srcSliderTrack.width * (root.sourceVolumePercent / 100)) - (width / 2)))

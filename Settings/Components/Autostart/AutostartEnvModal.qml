@@ -37,7 +37,7 @@ Rectangle {
         width: 460
         height: modalCol.implicitHeight + 36
         radius: 12
-        color: (root.theme && root.theme.bgSurface) ? root.theme.bgSurface : "#1e1e2e"
+        color: root.theme.bgSurface
         border.color: root.theme.bgBorder
         border.width: 1
         anchors.centerIn: parent
@@ -62,14 +62,14 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(16)
                     font.bold: true
-                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                    color: root.theme.textPrimary
                 }
 
                 Text {
                     text: "Saved in local envs = { ... } inside ~/.config/hypr/Configs/AutoStart.lua"
                     font.family: root.font
                     font.pixelSize: Style.px(11)
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
             }
 
@@ -83,7 +83,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -92,7 +92,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: keyField.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -102,7 +102,7 @@ Rectangle {
                         anchors.margins: 8
                         font.family: Style.monoFont
                         font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         onTextChanged: root.envKeyInput = text
@@ -113,7 +113,7 @@ Rectangle {
                             text: "e.g. XCURSOR_SIZE"
                             font.family: Style.monoFont
                             font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }
@@ -129,7 +129,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -138,7 +138,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: valField.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -148,7 +148,7 @@ Rectangle {
                         anchors.margins: 8
                         font.family: Style.monoFont
                         font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         onTextChanged: root.envValueInput = text
@@ -159,7 +159,7 @@ Rectangle {
                             text: "e.g. 24"
                             font.family: Style.monoFont
                             font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }

@@ -28,10 +28,10 @@ Rectangle {
     radius: 18
     color: toastRoot.isWarning
         ? Style.withAlpha(toastRoot.theme.accentRed, 0.25)
-        : (toastRoot.theme.bgSelected || toastRoot.theme.bgSurface || "#283457")
+        : toastRoot.theme.bgSelected
     border.color: toastRoot.isWarning
         ? toastRoot.theme.accentRed
-        : (toastRoot.theme.accentPrimary || "#7aa2f7")
+        : toastRoot.theme.accentPrimary
     border.width: 1.5
     opacity: toastRoot.shown ? 1.0 : 0.0
     scale: toastRoot.shown ? 1.0 : 0.94
