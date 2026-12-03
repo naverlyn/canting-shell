@@ -99,7 +99,6 @@ Rectangle {
         }
 
         ActionButton {
-            iconText: "󰏫"
             label: "Rename"
             onClicked: badgeCard.startEdit()
         }
@@ -155,7 +154,6 @@ Rectangle {
         }
 
         ActionButton {
-            iconText: "󰄬"
             label: "Save"
             onClicked: badgeCard.commitEdit()
         }

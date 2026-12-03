@@ -620,14 +620,12 @@ Item {
 
                 ActionButton {
                     visible: root.showHeaderActions
-                    iconText: "󰁯"
                     label: "Backup & Restore"
                     onClicked: openBackupProc.running = true
                 }
 
                 ActionButton {
                     visible: root.showHeaderActions
-                    iconText: "󰦛"
                     label: root.confirmReset ? "Confirm Reset?" : "Reset to Default"
                     danger: true
                     onClicked: {

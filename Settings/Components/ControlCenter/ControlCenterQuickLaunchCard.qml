@@ -316,7 +316,6 @@ import "../../../utils/AppFrecencyUtils.js" as AppFrecencyUtils
                             Item { Layout.fillWidth: true }
 
                             ActionButton {
-                                iconText: "󰦛"
                                 label: "Reset Apps"
                                 btnHeight: 28
                                 onClicked: {

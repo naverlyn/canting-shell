@@ -440,7 +440,6 @@ ColumnLayout {
 
                 ActionButton {
                     visible: BarConfig.bars.length > 1
-                    iconText: "󰅖"
                     label: "Remove Bar"
                     danger: true
                     btnHeight: 32
@@ -460,7 +459,6 @@ ColumnLayout {
                 }
 
                 ActionButton {
-                    iconText: "󰐕"
                     label: "Add Bar"
                     btnEnabled: BarConfig.bars.length < 4
                     btnHeight: 32

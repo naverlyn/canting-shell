@@ -149,7 +149,6 @@ ColumnLayout {
                     Item { Layout.fillWidth: true }
 
                     ActionButton {
-                        iconText: "󰐕"
                         label: "Add Blank Panel"
                         btnEnabled: BarConfig.panels.length < 6
                         btnHeight: 28
@@ -447,7 +446,6 @@ ColumnLayout {
 
                     ActionButton {
                         Layout.alignment: Qt.AlignHCenter
-                        iconText: "󰒓"
                         label: "Switch to Custom Layout"
                         btnHeight: 30
                         onClicked: BarConfig.updateBarProp("secondaryMode", "custom")
@@ -497,7 +495,6 @@ ColumnLayout {
 
                     ActionButton {
                         Layout.alignment: Qt.AlignHCenter
-                        iconText: "󰒓"
                         label: "Customize Secondary Layout Independently"
                         btnHeight: 30
                         onClicked: BarConfig.updateBarProp("secondaryMode", "custom")

@@ -331,7 +331,6 @@ Item {
                 Item { Layout.fillWidth: true }
 
                 ActionButton {
-                    iconText: "󰑐"
                     label: "Refresh"
                     btnEnabled: !root.fontsLoading
                     onClicked: {
@@ -341,7 +340,6 @@ Item {
                 }
 
                 ActionButton {
-                    iconText: "󰦛"
                     label: root.confirmReset ? "Confirm Reset?" : "Reset Defaults"
                     danger: true
                     btnEnabled: root.isCustomized

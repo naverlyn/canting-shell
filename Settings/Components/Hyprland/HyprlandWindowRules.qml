@@ -465,35 +465,10 @@ ColumnLayout {
                             }
 
                             /* Edit Button */
-                            Rectangle {
-                                width: 32
-                                height: 28
-                                radius: 6
-                                color: ruleRowRect.isBeingEdited ? root.theme.bgSelected : (editBtnMouse.containsMouse ? root.theme.bgHover : root.theme.bgBase)
-                                border.color: ruleRowRect.isBeingEdited || editBtnMouse.containsMouse ? root.theme.accentPrimary : root.theme.bgBorder
-                                border.width: 1
-                                scale: editBtnMouse.pressed ? 0.94 : 1.0
-
-                                Behavior on color { ColorAnimation { duration: 140 } }
-                                Behavior on border.color { ColorAnimation { duration: 140 } }
-                                Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "󰏫"
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(12)
-                                    color: ruleRowRect.isBeingEdited || editBtnMouse.containsMouse ? root.theme.accentPrimary : root.theme.textPrimary
-                                    Behavior on color { ColorAnimation { duration: 140 } }
-                                }
-
-                                MouseArea {
-                                    id: editBtnMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.startEditingRule(modelData)
-                                }
+                            MiniIconButton {
+                                iconText: "󰏫"
+                                active: ruleRowRect.isBeingEdited
+                                onClicked: root.startEditingRule(modelData)
                             }
                         }
                     }

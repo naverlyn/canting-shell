@@ -242,7 +242,6 @@ Item {
                 Item { Layout.fillWidth: true }
 
                 ActionButton {
-                    iconText: "󰦛"
                     label: root.confirmReset ? "Confirm Reset?" : "Reset to Default"
                     danger: true
                     onClicked: {

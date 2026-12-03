@@ -164,7 +164,6 @@ ColumnLayout {
                             }
 
                             ActionButton {
-                                iconText: "󰐊"
                                 label: "Preview"
                                 btnHeight: 32
                                 onClicked: {

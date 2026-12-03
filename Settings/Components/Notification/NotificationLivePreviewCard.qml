@@ -136,7 +136,6 @@ ColumnLayout {
                     Item { Layout.fillWidth: true }
 
                     ActionButton {
-                        iconText: previewSection.composerExpanded ? "󰅃" : "󰏫"
                         label: previewSection.composerExpanded ? "Hide Test Editor" : "Customize Test"
                         btnHeight: 28
                         onClicked: previewSection.composerExpanded = !previewSection.composerExpanded

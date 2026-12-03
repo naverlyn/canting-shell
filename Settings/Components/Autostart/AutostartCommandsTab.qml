@@ -130,7 +130,6 @@ ColumnLayout {
             // Add Installed App Button
             ActionButton {
                 label: "Add App"
-                iconText: "󰵆"
                 btnHeight: 34
                 onClicked: {
                     root.addAppQuery = "";
@@ -141,7 +140,6 @@ ColumnLayout {
             // Add Custom Command Button
             ActionButton {
                 label: "Add Command"
-                iconText: "󰐕"
                 btnHeight: 34
                 onClicked: root.openAddCmdModal()
             }

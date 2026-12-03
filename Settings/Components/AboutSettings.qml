@@ -151,13 +151,11 @@ Item {
                 }
 
                 ActionButton {
-                    iconText: "󰆏"
                     label: "Copy Info"
                     onClicked: root.copyAllInfo()
                 }
 
                 ActionButton {
-                    iconText: "󰑐"
                     label: "Refresh"
                     onClicked: {
                         sysInfoProc.running = false;

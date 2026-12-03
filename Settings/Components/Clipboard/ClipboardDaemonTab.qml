@@ -79,27 +79,6 @@ ColumnLayout {
                                     font.bold: true
                                     color: root.theme.textPrimary
                                 }
-
-                                Rectangle {
-                                    implicitWidth: dStatusTxt.implicitWidth + 8
-                                    implicitHeight: 18
-                                    radius: 4
-                                    color: root.daemonRunning
-                                        ? Qt.rgba(0.2, 0.8, 0.4, 0.15)
-                                        : Qt.rgba(0.9, 0.3, 0.3, 0.15)
-
-                                    Text {
-                                        id: dStatusTxt
-                                        anchors.centerIn: parent
-                                        text: root.daemonRunning ? "RUNNING" : "INACTIVE"
-                                        font.family: Style.monoFont
-                                        font.pixelSize: Style.px(9)
-                                        font.bold: true
-                                        color: root.daemonRunning
-                                            ? (root.theme.accentGreen)
-                                            : (root.theme.accentRed)
-                                    }
-                                }
                             }
 
                             Text {
@@ -119,7 +98,6 @@ ColumnLayout {
 
                             ActionButton {
                                 label: root.daemonRunning ? "Stop Daemon" : "Start Daemon"
-                                iconText: root.daemonRunning ? "󰓛" : "󰐊"
                                 danger: root.daemonRunning
                                 btnHeight: 30
                                 onClicked: {
@@ -133,7 +111,6 @@ ColumnLayout {
 
                             ActionButton {
                                 label: "Refresh"
-                                iconText: "󰑐"
                                 btnHeight: 30
                                 onClicked: root.queryStatus()
                             }
@@ -231,7 +208,6 @@ ColumnLayout {
                         // Test Copy button
                         ActionButton {
                             label: "Test Copy Snippet"
-                            iconText: "󰅍"
                             btnHeight: 30
                             onClicked: root.testCopy()
                         }
@@ -399,7 +375,6 @@ ColumnLayout {
 
                             ActionButton {
                                 label: "Copy"
-                                iconText: "󰅍"
                                 btnHeight: 26
                                 onClicked: {
                                     testCopyProc.command = ["wl-copy", "qs ipc call clipboard toggle"];

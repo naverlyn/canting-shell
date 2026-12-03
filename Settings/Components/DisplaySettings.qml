@@ -650,7 +650,6 @@ Item {
 
                 /* Refresh Displays Button */
                 ActionButton {
-                    iconText: "󰑐"
                     label: "Refresh"
                     btnHeight: 30
                     onClicked: {
