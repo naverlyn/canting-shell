@@ -244,6 +244,7 @@ Singleton {
   property bool showWeather: true
   property string weatherLocation: ""
   property bool showTime: true
+  property bool use24Hour: true
   property bool showSeconds: true
   property bool showDate: true
   property bool showYear: true

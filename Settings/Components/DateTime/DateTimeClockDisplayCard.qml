@@ -108,6 +108,18 @@ ColumnLayout {
             contentSpacing: 0
 
             SettingToggleRow {
+                title: "24-Hour Clock Format"
+                desc: "Use 24-hour time (14:30) instead of 12-hour AM/PM (02:30 PM)"
+                checked: BarConfig.use24Hour
+                onToggled: (val) => {
+                    BarConfig.use24Hour = val;
+                    BarConfig.saveConfig();
+                }
+            }
+
+            RowDivider {}
+
+            SettingToggleRow {
                 title: "Show Seconds"
                 desc: "Display seconds in the bar clock (HH:MM:SS)"
                 checked: BarConfig.showSeconds

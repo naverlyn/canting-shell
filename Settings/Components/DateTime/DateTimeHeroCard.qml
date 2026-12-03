@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import "../../../bar"
 import "../Common"
 
 // Live clock & timezone hero card for Date & Time settings.
@@ -26,7 +27,7 @@ SettingsCard {
             spacing: 4
 
             Text {
-                text: Qt.formatDateTime(heroCard.nowDate, "HH:mm:ss")
+                text: Qt.formatDateTime(heroCard.nowDate, BarConfig.use24Hour ? "HH:mm:ss" : "hh:mm:ss AP")
                 font.family: Style.monoFont
                 font.pixelSize: Style.px(32)
                 font.bold: Style.boldHeadings
