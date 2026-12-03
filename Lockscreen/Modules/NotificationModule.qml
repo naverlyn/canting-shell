@@ -190,11 +190,11 @@ Item {
     }
 
     onTotalCountChanged: {
-        if (root.totalCount > 0) badgePopAnim.restart();
+        if (root.totalCount > 0) compactPill.triggerBadgePop();
     }
 
     onTopItemChanged: {
-        if (root.isCompact && root.topItem) compactTextPopAnim.restart();
+        if (root.isCompact && root.topItem) compactPill.triggerTextPop();
     }
 
     opacity: root.shouldHideOnLock ? 0.0 : 1.0
@@ -215,181 +215,11 @@ Item {
     Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
     // 1. COMPACT NOTIFICATION PILL / BANNER
-    Rectangle {
+    LockNotificationCompactPill {
+        id: compactPill
         visible: root.isCompact
         anchors.fill: parent
-        radius: Math.max(8, Math.round(14 * root.scaleFactor))
-        color: root.showCard
-            ? Qt.rgba(root.theme.bgSurface.r, root.theme.bgSurface.g, root.theme.bgSurface.b, 0.82)
-            : "transparent"
-        border.width: root.showCard ? 1 : 0
-        border.color: root.theme.bgBorder
-        clip: true
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: Math.max(5, Math.round(10 * root.scaleFactor))
-            spacing: Math.max(5, Math.round(10 * root.scaleFactor))
-
-            Rectangle {
-                id: compactIconBox
-                readonly property var tInfo: root.topItem
-                    ? NotificationPresentation.resolveIconInfo(root.topItem.rawItem, root.resolveNotifAccent(root.topItem), Quickshell, DesktopEntries)
-                    : ({ themeSrc: "", fileSrc: "", fallbackThemeSrc: "", glyph: "", color: root.moduleAccent })
-                readonly property bool hasAvatar: !root.isDnd && root.topItem !== null && compactAvatarImg.status === Image.Ready
-                readonly property bool hasRealIcon: hasAvatar || compactThemeIcon.visible || compactFileIcon.visible
-
-                width: Math.max(20, Math.round(40 * root.scaleFactor))
-                height: width
-                radius: Math.max(4, Math.round(8 * root.scaleFactor))
-                color: hasRealIcon ? "transparent" : Qt.rgba(1, 1, 1, 0.08)
-
-                Image {
-                    id: compactAvatarImg
-                    anchors.fill: parent
-                    source: (!root.isDnd && root.topItem && root.topItem.notifImage) ? root.topItem.notifImage : ""
-                    sourceSize: Qt.size(72, 72)
-                    cache: false
-                    asynchronous: true
-                    fillMode: Image.PreserveAspectFit
-                    visible: source !== "" && status === Image.Ready
-                }
-
-                IconImage {
-                    id: compactThemeIcon
-                    anchors.centerIn: parent
-                    implicitSize: Math.max(12, Math.round(parent.width * 0.75))
-                    source: (!compactIconBox.hasAvatar && compactIconBox.tInfo.themeSrc) ? compactIconBox.tInfo.themeSrc : ""
-                    visible: !root.isDnd && !compactIconBox.hasAvatar && source !== "" && status === Image.Ready
-                }
-
-                Image {
-                    id: compactFileIcon
-                    anchors.centerIn: parent
-                    width: Math.max(12, Math.round(parent.width * 0.75))
-                    height: width
-                    sourceSize: Qt.size(64, 64)
-                    asynchronous: true
-                    fillMode: Image.PreserveAspectFit
-                    source: (!compactIconBox.hasAvatar && !compactThemeIcon.visible && compactIconBox.tInfo.fileSrc) ? compactIconBox.tInfo.fileSrc : ""
-                    visible: !root.isDnd && !compactIconBox.hasAvatar && source !== "" && status === Image.Ready
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    visible: !compactIconBox.hasRealIcon
-                    text: root.isDnd ? "󰂛" : (root.topItem ? root.resolveNotifGlyph(root.topItem) : "󰂚")
-                    font.family: root.font
-                    font.pixelSize: Math.max(10, Math.round(18 * root.scaleFactor))
-                    color: root.isDnd ? root.theme.accentOrange : (root.topItem ? root.resolveNotifAccent(root.topItem) : root.moduleAccent)
-                }
-
-                Rectangle {
-                    id: compactUnreadBadge
-                    visible: root.totalCount > 0
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: -2
-                    width: Math.max(10, Math.round(16 * root.scaleFactor))
-                    height: width
-                    radius: width / 2
-                    color: root.moduleAccent
-
-                    SequentialAnimation {
-                        id: badgePopAnim
-                        NumberAnimation { target: compactUnreadBadge; property: "scale"; to: 1.25; duration: 130; easing.type: Easing.OutCubic }
-                        NumberAnimation { target: compactUnreadBadge; property: "scale"; to: 1.0; duration: 180; easing.type: Easing.OutBack }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: root.totalCount > 9 ? "9+" : String(root.totalCount)
-                        font.family: root.font
-                        font.pixelSize: Math.max(6, Math.round(9 * root.scaleFactor))
-                        font.bold: true
-                        color: root.theme.bgBase
-                    }
-                }
-            }
-
-            ColumnLayout {
-                id: compactTextCol
-                Layout.fillWidth: true
-                spacing: 2
-
-                ParallelAnimation {
-                    id: compactTextPopAnim
-                    NumberAnimation { target: compactTextCol; property: "opacity"; from: 0.25; to: 1.0; duration: 220; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: compactTextCol; property: "Layout.topMargin"; from: 4; to: 0; duration: 220; easing.type: Easing.OutCubic }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 6
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: {
-                            if (root.isDnd && !root.topItem) return "Do Not Disturb";
-                            if (!root.topItem) return "No Notifications";
-                            if (!root.showContent) return root.topItem.notifAppName;
-                            return root.topItem.notifSummary || root.topItem.notifAppName;
-                        }
-                        font.family: root.font
-                        font.pixelSize: Math.max(8, Math.round(12 * root.scaleFactor))
-                        font.bold: true
-                        color: root.theme.textPrimary
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        visible: root.topItem !== null
-                        text: root.topItem ? root.topItem.notifTime : ""
-                        font.family: root.font
-                        font.pixelSize: Math.max(6, Math.round(10 * root.scaleFactor))
-                        color: root.theme.textMuted
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: {
-                        if (!root.topItem) return root.isDnd ? "Alerts silenced on lock screen" : "You're all caught up";
-                        if (!root.showContent) {
-                            return root.totalCount === 1 ? "1 unread notification" : (root.totalCount + " unread notifications");
-                        }
-                        return root.topItem.notifBody || root.topItem.notifAppName;
-                    }
-                    font.family: root.font
-                    font.pixelSize: Math.max(7, Math.round(11 * root.scaleFactor))
-                    color: root.theme.textSecondary
-                    elide: Text.ElideRight
-                }
-            }
-
-            Rectangle {
-                visible: root.liveHistory.length > 0
-                width: Math.max(16, Math.round(24 * root.scaleFactor))
-                height: width
-                radius: width / 2
-                color: clearCompactHover.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-                HoverHandler { id: clearCompactHover }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "󰅖"
-                    font.family: root.font
-                    font.pixelSize: Math.max(8, Math.round(11 * root.scaleFactor))
-                    color: clearCompactHover.hovered ? root.theme.accentRed : root.theme.textMuted
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.clearAll()
-                }
-            }
-        }
+        moduleRoot: root
     }
 
     // 2. GROUPED NOTIFICATION STACKS (matching NotificationsView / Picture 2)

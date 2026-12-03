@@ -222,7 +222,6 @@ Rectangle {
             }
 
             ActionButton {
-                iconText: "󰐕"
                 label: "Save Backup"
                 btnHeight: 32
                 onClicked: root.submitCustomBackup()

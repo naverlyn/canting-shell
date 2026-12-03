@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import QtQuick.Controls
 import Quickshell.Io
 import "../Components"
+import "../../utils"
 import ".."
 
 Item {
@@ -16,18 +17,7 @@ Item {
   width: implicitWidth
   height: hostContainer.isVert ? implicitHeight : hostContainer.height
 
-  property bool isLua: true
-
-  Process {
-    id: configFormatCheck
-    command: ["sh", "-c", "[ -f \"$HOME/.config/hypr/hyprland.lua\" ] && echo lua || echo conf"]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: {
-        wsContainer.isLua = (text.trim() === "lua");
-      }
-    }
-  }
+  readonly property bool isLua: HyprlandEnv.isLua
 
   function formatWsLabel(wsId, style) {
     const s = style !== undefined ? style : BarConfig.workspaceStyle;

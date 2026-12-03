@@ -273,14 +273,12 @@ ColumnLayout {
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
 
                                     ActionButton {
-                                        iconText: snapItemCard.isSelectedForRestore ? "󰅖" : "󰁯"
                                         label: snapItemCard.isSelectedForRestore ? "Close" : "Restore"
                                         btnHeight: 28
                                         onClicked: root.openRestoreTray(snapItemCard.modelData)
                                     }
 
                                     ActionButton {
-                                        iconText: "󰇚"
                                         label: "Export"
                                         btnHeight: 28
                                         onClicked: root.exportSnapshot(snapItemCard.modelData.id)
@@ -416,7 +414,6 @@ ColumnLayout {
                                         }
 
                                         ActionButton {
-                                            iconText: "󰁯"
                                             label: root.restoreSelectedModules.length === snapItemCard.availMods.length
                                                 ? "Restore All"
                                                 : ("Restore (" + root.restoreSelectedModules.length + ")")
@@ -461,7 +458,6 @@ ColumnLayout {
                                     }
 
                                     ActionButton {
-                                        iconText: "󰆴"
                                         label: "Delete"
                                         danger: true
                                         btnHeight: 26

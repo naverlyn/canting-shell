@@ -289,7 +289,6 @@ Item {
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
 
                     ActionButton {
-                        iconText: "󰁯"
                         label: "Quick Snapshot"
                         btnHeight: 32
                         btnEnabled: !root.loading
@@ -297,7 +296,6 @@ Item {
                     }
 
                     ActionButton {
-                        iconText: root.showCustomForm ? "󰅖" : "󰐕"
                         label: root.showCustomForm ? "Cancel" : "New Backup"
                         btnHeight: 32
                         onClicked: {
@@ -307,7 +305,6 @@ Item {
                     }
 
                     ActionButton {
-                        iconText: root.showImportForm ? "󰅖" : "󰋺"
                         label: root.showImportForm ? "Cancel" : "Import"
                         btnHeight: 32
                         onClicked: {

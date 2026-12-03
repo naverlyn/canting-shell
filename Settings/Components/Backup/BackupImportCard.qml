@@ -73,7 +73,6 @@ Rectangle {
             }
 
             ActionButton {
-                iconText: "󰉋"
                 label: "Browse..."
                 btnHeight: 32
                 onClicked: {
@@ -82,7 +81,6 @@ Rectangle {
             }
 
             ActionButton {
-                iconText: "󰋺"
                 label: "Import"
                 btnHeight: 32
                 btnEnabled: root.importFilePath.trim() !== ""

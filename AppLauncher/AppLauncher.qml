@@ -153,15 +153,7 @@ Scope {
     }
   }
 
-  property bool isLua: false
-  Process {
-    id: hyprFmtProc
-    command: ["sh", "-c", "[ -f \"$HOME/.config/hypr/hyprland.lua\" ] && echo lua || echo conf"]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: root.isLua = (text.trim() === "lua")
-    }
-  }
+  readonly property bool isLua: HyprlandEnv.isLua
 
   function getAppKey(entry) {
     return AppFrecencyUtils.getAppKey(entry);

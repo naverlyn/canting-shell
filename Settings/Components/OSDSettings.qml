@@ -143,7 +143,6 @@ Item {
                 }
 
                 ActionButton {
-                    iconText: "󰁯"
                     label: "Backup & Restore"
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     onClicked: openBackupProc.running = true
