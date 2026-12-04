@@ -224,11 +224,6 @@ ColumnLayout {
                         anchors.centerIn: parent
                         spacing: 5
 
-                        Rectangle {
-                            width: 6; height: 6; radius: 3
-                            color: root.theme.accentPrimary
-                        }
-
                         Text {
                             text: "Selected: " + root.getInspectorLabel(root.selectedInspectorBlock) + " 󰁅"
                             font.family: root.font
