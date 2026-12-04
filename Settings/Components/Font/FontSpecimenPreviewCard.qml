@@ -28,6 +28,7 @@ ColumnLayout {
         }
         Text {
             text: (root.hoveredBrowserFont !== "" ? ("Previewing: " + root.hoveredBrowserFont + "  •  ") : "")
+                + "Scale " + Math.round(root.theme.fontScale * 100) + "%  •  Weight: " + root.theme.fontWeight
             font.family: Style.font
             font.pixelSize: Style.px(11)
             font.bold: root.hoveredBrowserFont !== ""
@@ -60,12 +61,11 @@ ColumnLayout {
                 margins: 12
             }
             spacing: 12
-                + "Scale " + Math.round(root.theme.fontScale * 100) + "%  •  Weight: " + root.theme.fontWeight
 
             // Specimen Mode Switcher + Custom Text Input
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 6
 
                 Repeater {
                     model: [
@@ -77,16 +77,16 @@ ColumnLayout {
                         required property var modelData
                         readonly property bool active: root.specimenTab === modelData.id
                         height: 28
-                        radius: 7
-                        implicitWidth: specTabTxt.implicitWidth + 20
-                        color: active ? root.theme.bgSelected : (specTabMouse.containsMouse ? root.theme.bgHover : root.theme.bgBase)
-                        border.color: active ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
+                        radius: 6
+                        implicitWidth: specTabTxt.implicitWidth + 16
+                        color: active ? root.theme.bgSelected : (specTabMouse.containsMouse ? root.theme.bgHover : "transparent")
+                        border.color: active ? root.theme.accentPrimary : "transparent"
+                        border.width: active ? 1 : 0
 
                         Behavior on color { ColorAnimation { duration: 130 } }
                         Behavior on border.color { ColorAnimation { duration: 130 } }
-                        scale: specTabMouse.pressed ? 0.95 : (specTabMouse.containsMouse ? 1.02 : 1.0)
-                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        scale: specTabMouse.pressed ? 0.95 : 1.0
+                        Behavior on scale { NumberAnimation { duration: 100 } }
 
                         Text {
                             id: specTabTxt
@@ -95,7 +95,7 @@ ColumnLayout {
                             font.family: Style.font
                             font.pixelSize: Style.px(11)
                             font.bold: active
-                            color: active ? root.theme.textPrimary : (specTabMouse.containsMouse ? root.theme.textPrimary : root.theme.textSecondary)
+                            color: active ? root.theme.accentPrimary : root.theme.textPrimary
                             Behavior on color { ColorAnimation { duration: 130 } }
                         }
 
