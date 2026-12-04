@@ -124,7 +124,8 @@ Item {
 
         Item {
           anchors.fill: parent
-          layer.enabled: miniArtImg.status === Image.Ready
+          visible: miniArtImg.status === Image.Ready
+          layer.enabled: true
           layer.smooth: true
           layer.effect: MultiEffect {
             maskEnabled: true

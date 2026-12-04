@@ -119,7 +119,8 @@ Item {
         Item {
           anchors.fill: parent
           anchors.margins: 1
-          layer.enabled: artImg.status === Image.Ready
+          visible: artImg.status === Image.Ready
+          layer.enabled: true
           layer.smooth: true
           layer.effect: MultiEffect {
             maskEnabled: true
