@@ -25,18 +25,20 @@ Item {
     implicitHeight: inputH + Math.round(8 * sFactor)
 
     Rectangle {
+        id: pwdBox
         anchors.centerIn: parent
         width: root.inputW
         height: root.inputH
         radius: Math.min(height / 2, Math.round(LockscreenConfig.input_radius * root.sFactor))
+        clip: true
         color: Qt.rgba(root.resolvedInner.r, root.resolvedInner.g, root.resolvedInner.b, 0.82)
         border.width: root.borderW
         border.color: root.resolvedOuter
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Math.max(8, Math.round(16 * root.sFactor))
-            anchors.rightMargin: Math.max(8, Math.round(16 * root.sFactor))
+            anchors.leftMargin: Math.max(8, Math.round(Math.max(14 * root.sFactor, pwdBox.radius * 0.65)))
+            anchors.rightMargin: Math.max(8, Math.round(Math.max(14 * root.sFactor, pwdBox.radius * 0.65)))
             spacing: Math.max(4, Math.round(8 * root.sFactor))
 
             Text {

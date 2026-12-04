@@ -292,8 +292,8 @@ Item {
                 RowLayout {
                     id: innerContentRow
                     anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
+                    anchors.leftMargin: Math.max(14, Math.round(inputBoxRect.radius * 0.65))
+                    anchors.rightMargin: Math.max(14, Math.round(inputBoxRect.radius * 0.65))
                     spacing: 10
                     transform: Translate { x: inputHolder.innerShakeX }
 
