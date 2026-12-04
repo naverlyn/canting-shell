@@ -33,10 +33,10 @@ Item {
         avatarPicker.openPicker("");
     }
 
-    function setAvatar(path) {
+    function setAvatarCropped(path, cx, cy, zoom) {
         if (actionProc.running || !path) return;
         root.busy = true;
-        actionProc.command = ["python3", root.scriptPath, "set-avatar", path];
+        actionProc.command = ["python3", root.scriptPath, "set-avatar", path, String(cx), String(cy), String(zoom)];
         actionProc.running = true;
     }
 
@@ -151,6 +151,11 @@ Item {
         title: "Choose Profile Avatar"
         extensions: [".png", ".jpg", ".jpeg", ".webp"]
         showThumbnails: true
-        onFileSelected: (path) => root.setAvatar(path)
+        onFileSelected: (path) => avatarCropModal.openForImage(path)
+    }
+
+    UserAvatarCropModal {
+        id: avatarCropModal
+        onCropApplied: (path, cx, cy, zoom) => root.setAvatarCropped(path, cx, cy, zoom)
     }
 }

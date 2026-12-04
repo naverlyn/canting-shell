@@ -66,7 +66,7 @@ def get_status():
     }
 
 
-def set_avatar(src_path):
+def set_avatar(src_path, cx=0.5, cy=0.5, zoom=1.0):
     src = Path(src_path).expanduser()
     if not src.is_file():
         return {"ok": False, "error": "Selected file does not exist"}
@@ -74,6 +74,23 @@ def set_avatar(src_path):
     dst = home / ".face"
     dst_icon = home / ".face.icon"
     try:
+        from PIL import Image, ImageOps
+        img = ImageOps.exif_transpose(Image.open(src)).convert("RGBA")
+        w, h = img.size
+        z = max(1.0, min(4.0, float(zoom)))
+        side = min(w, h) / z
+        center_x = max(side / 2.0, min(w - side / 2.0, float(cx) * w))
+        center_y = max(side / 2.0, min(h - side / 2.0, float(cy) * h))
+        left = int(round(center_x - side / 2.0))
+        top = int(round(center_y - side / 2.0))
+        right = int(round(left + side))
+        bottom = int(round(top + side))
+        cropped = img.crop((max(0, left), max(0, top), min(w, right), min(h, bottom)))
+        cropped = cropped.resize((512, 512), Image.Resampling.LANCZOS)
+        cropped.save(dst, format="PNG")
+        cropped.save(dst_icon, format="PNG")
+        return {"ok": True, "avatarPath": str(dst), "message": "Profile avatar cropped and updated"}
+    except ImportError:
         shutil.copy2(src, dst)
         shutil.copy2(src, dst_icon)
         return {"ok": True, "avatarPath": str(dst), "message": "Profile avatar updated"}
@@ -110,7 +127,10 @@ def main():
     if cmd == "status":
         print(json.dumps(get_status()))
     elif cmd == "set-avatar" and len(args) >= 2:
-        print(json.dumps(set_avatar(args[1])))
+        cx = float(args[2]) if len(args) >= 3 else 0.5
+        cy = float(args[3]) if len(args) >= 4 else 0.5
+        zoom = float(args[4]) if len(args) >= 5 else 1.0
+        print(json.dumps(set_avatar(args[1], cx, cy, zoom)))
     elif cmd == "remove-avatar":
         print(json.dumps(remove_avatar()))
     elif cmd == "set-fullname" and len(args) >= 2:

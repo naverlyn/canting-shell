@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import "../Common"
 
 SettingsCard {
@@ -12,28 +13,56 @@ SettingsCard {
         Layout.fillWidth: true
         spacing: 16
 
-        // Circular Avatar Preview
-        Rectangle {
+        // Circular Avatar Preview (true circular MultiEffect mask)
+        Item {
             width: 68
             height: 68
-            radius: 34
-            color: Style.theme.bgSelected
-            border.color: Style.theme.accentPrimary
-            border.width: 1.5
-            clip: true
+
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: Style.theme.bgSelected
+                border.color: Style.theme.accentPrimary
+                border.width: 1.5
+            }
 
             Image {
+                id: rawAvatarImg
                 anchors.fill: parent
-                visible: pageRoot.avatarPath !== ""
+                anchors.margins: 2
+                visible: false
                 source: pageRoot.avatarPath !== "" ? ("file://" + pageRoot.avatarPath + "?t=" + pageRoot.avatarMtime) : ""
                 fillMode: Image.PreserveAspectCrop
                 cache: false
                 smooth: true
             }
 
+            Item {
+                id: avatarCircleMask
+                anchors.fill: rawAvatarImg
+                layer.enabled: true
+                visible: false
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: "#ffffff"
+                }
+            }
+
+            MultiEffect {
+                anchors.fill: rawAvatarImg
+                visible: pageRoot.avatarPath !== "" && rawAvatarImg.status === Image.Ready
+                source: rawAvatarImg
+                maskEnabled: true
+                maskSource: avatarCircleMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
+
             Text {
                 anchors.centerIn: parent
-                visible: pageRoot.avatarPath === ""
+                visible: pageRoot.avatarPath === "" || rawAvatarImg.status !== Image.Ready
                 text: (pageRoot.username || "U").charAt(0).toUpperCase()
                 font.family: Style.font
                 font.pixelSize: Style.px(24)
