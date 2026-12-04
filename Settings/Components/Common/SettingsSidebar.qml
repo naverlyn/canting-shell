@@ -162,9 +162,11 @@ import QtQuick.Layouts
                                                 radius: 7
                                                 color: hostApp.currentTab === itemRect.modelData.pageIndex
                                                     ? hostApp.theme.bgSelected
-                                                    : (tabMouse.containsMouse ? hostApp.theme.bgHover : "transparent")
+                                                    : (tabMouse.containsMouse
+                                                        ? Qt.rgba(hostApp.theme.textPrimary.r, hostApp.theme.textPrimary.g, hostApp.theme.textPrimary.b, 0.06)
+                                                        : "transparent")
 
-                                                Behavior on color { ColorAnimation { duration: 150 } }
+                                                Behavior on color { ColorAnimation { duration: 140 } }
 
                                                 RowLayout {
                                                     anchors.fill: parent
@@ -184,10 +186,10 @@ import QtQuick.Layouts
                                                             font.pixelSize: Style.px(14)
                                                             color: hostApp.currentTab === itemRect.modelData.pageIndex
                                                                 ? hostApp.theme.accentPrimary
-                                                                : hostApp.theme.textSecondary
+                                                                : (tabMouse.containsMouse ? hostApp.theme.textPrimary : hostApp.theme.textSecondary)
                                                             horizontalAlignment: Text.AlignHCenter
                                                             verticalAlignment: Text.AlignVCenter
-                                                            Behavior on color { ColorAnimation { duration: 150 } }
+                                                            Behavior on color { ColorAnimation { duration: 140 } }
                                                         }
                                                     }
 
@@ -201,14 +203,14 @@ import QtQuick.Layouts
                                                         font.hintingPreference: Style.fontHintingEnum
                                                         antialiasing: Style.fontAntialiasing
                                                         renderType: Style.fontRenderTypeEnum
-                                                        color: hostApp.currentTab === itemRect.modelData.pageIndex
+                                                        color: (hostApp.currentTab === itemRect.modelData.pageIndex || tabMouse.containsMouse)
                                                             ? hostApp.theme.textPrimary
                                                             : hostApp.theme.textSecondary
                                                         Layout.fillWidth: true
                                                         Layout.alignment: Qt.AlignVCenter
                                                         verticalAlignment: Text.AlignVCenter
                                                         elide: Text.ElideRight
-                                                        Behavior on color { ColorAnimation { duration: 150 } }
+                                                        Behavior on color { ColorAnimation { duration: 140 } }
                                                     }
                                                 }
 
