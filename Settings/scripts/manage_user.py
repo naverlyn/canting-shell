@@ -13,17 +13,28 @@ import sys
 from pathlib import Path
 
 
-def get_available_shells():
-    shells = []
+def get_available_shells(current_shell=""):
+    ignored = {"rbash", "git-shell", "systemd-home-fallback-shell", "nologin", "false"}
+    by_name = {}
     etc_shells = Path("/etc/shells")
     if etc_shells.exists():
         for line in etc_shells.read_text(errors="ignore").splitlines():
             s = line.strip()
             if not s or s.startswith("#"):
                 continue
-            if os.path.isfile(s) and os.access(s, os.X_OK) and s not in shells:
-                shells.append(s)
-    return shells
+            if not (os.path.isfile(s) and os.access(s, os.X_OK)):
+                continue
+            name = os.path.basename(s)
+            if name in ignored and s != current_shell:
+                continue
+            # Prefer current_shell, else prefer /usr/bin/* over /bin/* symlink duplicates
+            if name not in by_name:
+                by_name[name] = s
+            elif s == current_shell or (by_name[name] != current_shell and s.startswith("/usr/bin/")):
+                by_name[name] = s
+    if current_shell and os.path.basename(current_shell) not in by_name:
+        by_name[os.path.basename(current_shell)] = current_shell
+    return sorted(by_name.values(), key=lambda p: (0 if p == current_shell else 1, os.path.basename(p)))
 
 
 def get_status():
@@ -59,7 +70,7 @@ def get_status():
         "fullName": full_name,
         "hostname": hostname,
         "shell": shell,
-        "availableShells": get_available_shells(),
+        "availableShells": get_available_shells(shell),
         "avatarPath": avatar_path,
         "avatarMtime": avatar_mtime,
         "groups": groups[:8],
@@ -147,7 +158,7 @@ def main():
             print(json.dumps(run_pkexec(["hostnamectl", "set-hostname", hn], f"Hostname set to {hn}")))
     elif cmd == "set-shell" and len(args) >= 2:
         sh_path = args[1].strip()
-        if sh_path not in get_available_shells():
+        if sh_path not in get_available_shells(sh_path):
             print(json.dumps({"ok": False, "error": "Shell is not listed in /etc/shells"}))
         else:
             print(json.dumps(run_pkexec(["chsh", "-s", sh_path, username], f"Default shell set to {os.path.basename(sh_path)}")))
