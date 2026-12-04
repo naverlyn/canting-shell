@@ -28,8 +28,8 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
         spacing: 12
 
         Text {
@@ -49,8 +49,8 @@ Item {
 
         Rectangle {
             id: triggerBtn
-            Layout.preferredWidth: 180
-            Layout.preferredHeight: 30
+            Layout.preferredWidth: 220
+            Layout.preferredHeight: 32
             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
             radius: 8
             color: {
