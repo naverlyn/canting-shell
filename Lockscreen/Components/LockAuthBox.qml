@@ -101,14 +101,14 @@ Item {
         }
     }
 
-    implicitWidth: Math.max(240, LockscreenConfig.input_width)
+    implicitWidth: Math.max(260, LockscreenConfig.input_width + 20)
     property bool hideUserProfile: false
     implicitHeight: mainCol.implicitHeight
 
     ColumnLayout {
         id: mainCol
         anchors.horizontalCenter: parent.horizontalCenter
-        width: authRoot.implicitWidth
+        width: Math.max(260, LockscreenConfig.input_width + 20)
         spacing: 16
 
         // Avatar Frame
@@ -214,10 +214,8 @@ Item {
         Item {
             id: inputHolder
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.max(240, LockscreenConfig.input_width)
-            Layout.preferredHeight: Math.max(44, LockscreenConfig.input_height)
-            width: Layout.preferredWidth
-            height: Layout.preferredHeight
+            width: Math.max(240, LockscreenConfig.input_width)
+            height: Math.max(44, LockscreenConfig.input_height)
 
             property real innerShakeX: 0
 
@@ -477,7 +475,6 @@ Item {
 
         // Caps Lock Notice Row
         ColumnLayout {
-            visible: authRoot.capsLockOn
             Layout.alignment: Qt.AlignHCenter
             spacing: 4
 
