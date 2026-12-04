@@ -13,6 +13,7 @@ Item {
             : ((hostRoot.theme && hostRoot.theme.monoFont) ? hostRoot.theme.monoFont : "JetBrainsMono Nerd Font"))
     property var moduleData: ({})
     property bool previewMode: false
+    property bool editorMode: false
     property real scaleFactor: 1.0
 
     readonly property string modType: (moduleData && moduleData.type) ? moduleData.type : ""
@@ -23,7 +24,7 @@ Item {
     Loader {
         id: loader
         anchors.fill: parent
-        active: hostRoot.visible && Boolean(hostRoot.moduleData && hostRoot.moduleData.enabled !== false && (hostRoot.previewMode || (hostRoot.modType !== "auth" && hostRoot.modType !== "password")))
+        active: hostRoot.visible && Boolean(hostRoot.moduleData && hostRoot.moduleData.enabled !== false && (hostRoot.editorMode || hostRoot.previewMode || (hostRoot.modType !== "auth" && hostRoot.modType !== "password")))
 
         sourceComponent: {
             switch(hostRoot.modType) {

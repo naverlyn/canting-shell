@@ -132,6 +132,7 @@ Item {
             : ((blockDelegate.hostStage.theme && blockDelegate.hostStage.theme.monoFont) ? blockDelegate.hostStage.theme.monoFont : "JetBrainsMono Nerd Font")
         moduleData: blockDelegate.blockData
         previewMode: blockDelegate.hostStage.previewMode
+        editorMode: true
         scaleFactor: blockDelegate.sFactor
     }
 
