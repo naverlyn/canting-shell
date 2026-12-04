@@ -23,24 +23,13 @@ Item {
             Layout.fillWidth: true
             spacing: 10
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                Text {
-                    text: "Screenshots & Recording"
-                    font.family: Style.font
-                    font.pixelSize: Style.px(20)
-                    font.bold: Style.boldHeadings
-                    color: Style.theme.textPrimary
-                }
-
-                Text {
-                    text: "Capture folders, naming, clipboard behavior, annotator, and screen recording"
-                    font.family: Style.font
-                    font.pixelSize: Style.px(12)
-                    color: Style.theme.textSecondary
-                }
+            Text {
+                text: "Screenshots & Recording"
+                font.family: Style.font
+                font.pixelSize: Style.px(20)
+                font.bold: Style.boldHeadings
+                color: Style.theme.textPrimary
+                Layout.alignment: Qt.AlignVCenter
             }
 
             Item { Layout.fillWidth: true }

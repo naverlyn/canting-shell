@@ -85,24 +85,13 @@ Item {
             Layout.fillWidth: true
             spacing: 10
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                Text {
-                    text: "Network & VPN"
-                    font.family: Style.font
-                    font.pixelSize: Style.px(20)
-                    font.bold: Style.boldHeadings
-                    color: Style.theme.textPrimary
-                }
-
-                Text {
-                    text: "Active Ethernet and wireless interfaces, IP details, WireGuard, and Tailscale"
-                    font.family: Style.font
-                    font.pixelSize: Style.px(12)
-                    color: Style.theme.textSecondary
-                }
+            Text {
+                text: "Network & VPN"
+                font.family: Style.font
+                font.pixelSize: Style.px(20)
+                font.bold: Style.boldHeadings
+                color: Style.theme.textPrimary
+                Layout.alignment: Qt.AlignVCenter
             }
 
             Item { Layout.fillWidth: true }

@@ -93,24 +93,13 @@ Item {
             Layout.fillWidth: true
             spacing: 10
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                Text {
-                    text: "Storage & Disks"
-                    font.family: Style.font
-                    font.pixelSize: Style.px(20)
-                    font.bold: Style.boldHeadings
-                    color: Style.theme.textPrimary
-                }
-
-                Text {
-                    text: "Mounted drives, removable USB devices, and user cache cleanup"
-                    font.family: Style.font
-                    font.pixelSize: Style.px(12)
-                    color: Style.theme.textSecondary
-                }
+            Text {
+                text: "Storage & Disks"
+                font.family: Style.font
+                font.pixelSize: Style.px(20)
+                font.bold: Style.boldHeadings
+                color: Style.theme.textPrimary
+                Layout.alignment: Qt.AlignVCenter
             }
 
             Item { Layout.fillWidth: true }
