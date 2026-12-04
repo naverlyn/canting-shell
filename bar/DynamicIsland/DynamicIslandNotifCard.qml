@@ -190,7 +190,7 @@ Item {
               radius: histIconSlot.isSocial ? (width / 2) : 9
               antialiasing: true
               visible: false
-              layer.enabled: histIconSlot.hasAvatar && cardSlot.isCardVisible
+              layer.enabled: true
               layer.smooth: true
               layer.textureSize: Qt.size(Math.max(2, Math.round(width * 2)), Math.max(2, Math.round(height * 2)))
             }
@@ -199,7 +199,7 @@ Item {
               anchors.fill: parent
               visible: histIconSlot.cachedImg !== "" || histIconSlot.liveImg !== ""
               opacity: histIconSlot.hasAvatar ? 1.0 : 0.0
-              layer.enabled: histIconSlot.hasAvatar && cardSlot.isCardVisible
+              layer.enabled: true
               layer.smooth: true
               layer.effect: MultiEffect {
                 maskEnabled: true

@@ -607,7 +607,7 @@ Item {
                                                     radius: ccIconBox.isSocial ? (width / 2) : Math.max(4, Math.round(8 * root.scaleFactor))
                                                     antialiasing: true
                                                     visible: false
-                                                    layer.enabled: ccIconBox.hasAvatar && notifWrap.isVisibleInStack
+                                                    layer.enabled: Boolean(notifDelegate.notif.notifImage)
                                                     layer.smooth: true
                                                     layer.textureSize: Qt.size(72, 72)
                                                 }
@@ -616,7 +616,7 @@ Item {
                                                     anchors.fill: parent
                                                     visible: Boolean(notifDelegate.notif.notifImage)
                                                     opacity: ccIconBox.hasAvatar ? 1.0 : 0.0
-                                                    layer.enabled: ccIconBox.hasAvatar && notifWrap.isVisibleInStack
+                                                    layer.enabled: Boolean(notifDelegate.notif.notifImage)
                                                     layer.smooth: true
                                                     layer.effect: MultiEffect {
                                                         maskEnabled: true
