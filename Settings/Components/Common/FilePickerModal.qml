@@ -293,87 +293,95 @@ PanelWindow {
                     cellHeight: 96
                     model: modal.filteredEntries()
 
-                    delegate: Rectangle {
-                        id: entryTile
+                    delegate: Item {
+                        id: cellWrapper
                         required property var modelData
-                        readonly property bool isSelected: !modelData.isDir && modal.selectedPath === modelData.path
-                        width: entryGrid.cellWidth - 8
-                        height: entryGrid.cellHeight - 8
-                        radius: 8
-                        color: isSelected
-                            ? modal.root.theme.bgSelected
-                            : (tileHover.hovered ? modal.root.theme.bgHover : modal.root.theme.bgBase)
-                        border.color: isSelected
-                            ? modal.root.theme.accentPrimary
-                            : (tileHover.hovered ? Qt.alpha(modal.root.theme.accentPrimary, 0.45) : modal.root.theme.bgBorder)
-                        border.width: isSelected ? 1.5 : 1
-                        scale: tileHover.hovered ? 1.02 : 1.0
+                        width: entryGrid.cellWidth
+                        height: entryGrid.cellHeight
+                        z: tileHover.hovered ? 2 : 0
 
-                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation { duration: 120 } }
-                        Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                        HoverHandler { id: tileHover }
-
-                        ColumnLayout {
+                        Rectangle {
+                            id: entryTile
+                            readonly property bool isSelected: !cellWrapper.modelData.isDir && modal.selectedPath === cellWrapper.modelData.path
                             anchors.fill: parent
-                            anchors.margins: 8
-                            spacing: 6
+                            anchors.margins: 4
+                            radius: 8
+                            color: isSelected
+                                ? modal.root.theme.bgSelected
+                                : (tileHover.hovered ? modal.root.theme.bgHover : modal.root.theme.bgBase)
+                            border.color: isSelected
+                                ? modal.root.theme.accentPrimary
+                                : (tileHover.hovered ? Qt.alpha(modal.root.theme.accentPrimary, 0.45) : modal.root.theme.bgBorder)
+                            border.width: isSelected ? 1.5 : 1
+                            scale: tileMouse.pressed ? 0.97 : 1.0
 
-                            Item {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
+                            Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                            Behavior on color { ColorAnimation { duration: 120 } }
+                            Behavior on border.color { ColorAnimation { duration: 120 } }
+
+                            HoverHandler { id: tileHover }
+
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 6
+
+                                Item {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        visible: cellWrapper.modelData.isDir || !modal.showThumbnails
+                                        text: cellWrapper.modelData.isDir ? "󰉋" : modal.fileGlyph
+                                        font.family: modal.root.font
+                                        font.pixelSize: Style.px(28)
+                                        color: (cellWrapper.modelData.isDir || entryTile.isSelected) ? modal.root.theme.accentPrimary : modal.root.theme.textSecondary
+                                    }
+
+                                    Image {
+                                        anchors.centerIn: parent
+                                        visible: !cellWrapper.modelData.isDir && modal.showThumbnails
+                                        width: 44
+                                        height: 44
+                                        source: (!cellWrapper.modelData.isDir && modal.showThumbnails) ? ("file://" + cellWrapper.modelData.path) : ""
+                                        fillMode: Image.PreserveAspectFit
+                                        smooth: true
+                                        mipmap: true
+                                        asynchronous: true
+                                    }
+                                }
 
                                 Text {
-                                    anchors.centerIn: parent
-                                    visible: entryTile.modelData.isDir || !modal.showThumbnails
-                                    text: entryTile.modelData.isDir ? "󰉋" : modal.fileGlyph
+                                    Layout.fillWidth: true
+                                    text: cellWrapper.modelData.name
                                     font.family: modal.root.font
-                                    font.pixelSize: Style.px(28)
-                                    color: (entryTile.modelData.isDir || entryTile.isSelected) ? modal.root.theme.accentPrimary : modal.root.theme.textSecondary
-                                }
-
-                                Image {
-                                    anchors.centerIn: parent
-                                    visible: !entryTile.modelData.isDir && modal.showThumbnails
-                                    width: 44
-                                    height: 44
-                                    source: (!entryTile.modelData.isDir && modal.showThumbnails) ? ("file://" + entryTile.modelData.path) : ""
-                                    fillMode: Image.PreserveAspectFit
-                                    smooth: true
-                                    mipmap: true
-                                    asynchronous: true
+                                    font.pixelSize: Style.px(10)
+                                    font.bold: entryTile.isSelected
+                                    color: entryTile.isSelected ? modal.root.theme.accentPrimary : modal.root.theme.textPrimary
+                                    elide: Text.ElideMiddle
+                                    horizontalAlignment: Text.AlignHCenter
                                 }
                             }
 
-                            Text {
-                                Layout.fillWidth: true
-                                text: entryTile.modelData.name
-                                font.family: modal.root.font
-                                font.pixelSize: Style.px(10)
-                                font.bold: entryTile.isSelected
-                                color: entryTile.isSelected ? modal.root.theme.accentPrimary : modal.root.theme.textPrimary
-                                elide: Text.ElideMiddle
-                                horizontalAlignment: Text.AlignHCenter
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (entryTile.modelData.isDir) {
-                                    modal.searchQuery = "";
-                                    searchInput.text = "";
-                                    modal.loadDir(entryTile.modelData.path);
-                                } else {
-                                    modal.selectedPath = entryTile.modelData.path;
+                            MouseArea {
+                                id: tileMouse
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (cellWrapper.modelData.isDir) {
+                                        modal.searchQuery = "";
+                                        searchInput.text = "";
+                                        modal.loadDir(cellWrapper.modelData.path);
+                                    } else {
+                                        modal.selectedPath = cellWrapper.modelData.path;
+                                    }
                                 }
-                            }
-                            onDoubleClicked: {
-                                if (!entryTile.modelData.isDir) {
-                                    modal.fileSelected(entryTile.modelData.path);
-                                    modal.visible = false;
+                                onDoubleClicked: {
+                                    if (!cellWrapper.modelData.isDir) {
+                                        modal.fileSelected(cellWrapper.modelData.path);
+                                        modal.visible = false;
+                                    }
                                 }
                             }
                         }
