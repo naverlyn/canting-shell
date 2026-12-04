@@ -157,15 +157,6 @@ ColumnLayout {
                                     anchors.centerIn: parent
                                     spacing: 5
 
-                                    Rectangle {
-                                        visible: root.hasMultipleMonitors && scrBtn.isSelected
-                                        width: 6
-                                        height: 6
-                                        radius: 3
-                                        color: root.theme.accentPrimary
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: modelData.name + (root.hasMultipleMonitors ? (index === 0 ? " · Primary" : " · Secondary") : "")
@@ -224,29 +215,15 @@ ColumnLayout {
 
                             HoverHandler { id: allScrHov }
 
-                            Row {
+                            Text {
+                                id: allScrTxt
                                 anchors.centerIn: parent
-                                spacing: 5
-
-                                Rectangle {
-                                    visible: allScreensBtn.isSelected
-                                    width: 6
-                                    height: 6
-                                    radius: 3
-                                    color: root.theme.accentPrimary
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-
-                                Text {
-                                    id: allScrTxt
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "All Screens"
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(10)
-                                    font.bold: allScreensBtn.isSelected
-                                    color: allScreensBtn.isSelected ? root.theme.accentPrimary : root.theme.textPrimary
-                                    Behavior on color { ColorAnimation { duration: 140 } }
-                                }
+                                text: "All Screens"
+                                font.family: root.font
+                                font.pixelSize: Style.px(10)
+                                font.bold: allScreensBtn.isSelected
+                                color: allScreensBtn.isSelected ? root.theme.accentPrimary : root.theme.textPrimary
+                                Behavior on color { ColorAnimation { duration: 140 } }
                             }
 
                             MouseArea {
