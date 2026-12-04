@@ -65,6 +65,7 @@ Item {
     property int inputHeight: LockscreenConfig.input_height
     property int inputOutlineThickness: LockscreenConfig.input_outline_thickness
     property int inputRadius: LockscreenConfig.input_radius
+    onInputRadiusChanged: LockscreenConfig.input_radius = inputRadius
     property real inputDotsSize: 0.2
     property real inputDotsSpacing: 0.2
     property bool inputDotsCenter: true

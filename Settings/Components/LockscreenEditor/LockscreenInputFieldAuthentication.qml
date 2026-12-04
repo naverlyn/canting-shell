@@ -296,7 +296,6 @@ ColumnLayout {
                 value: root.inputRadius
                 onValueModified: (val) => {
                     root.inputRadius = val;
-                    LockscreenConfig.input_radius = val;
                     root.scheduleSave();
                 }
             }
