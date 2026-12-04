@@ -106,7 +106,7 @@ ColumnLayout {
 
         RowDivider {}
 
-        // Hostname
+        // Account Password
         Item {
             Layout.fillWidth: true
             implicitHeight: 50
@@ -122,7 +122,7 @@ ColumnLayout {
                     spacing: 1
 
                     Text {
-                        text: "Device Hostname"
+                        text: "Account Password"
                         font.family: Style.font
                         font.pixelSize: Style.px(13)
                         font.bold: Style.boldHeadings
@@ -130,7 +130,7 @@ ColumnLayout {
                     }
 
                     Text {
-                        text: "Network name for this machine (hostnamectl)"
+                        text: "Change your Linux login and Lock Screen password (passwd)"
                         font.family: Style.font
                         font.pixelSize: Style.px(11)
                         color: Style.theme.textSecondary
@@ -139,44 +139,10 @@ ColumnLayout {
 
                 Item { Layout.fillWidth: true }
 
-                RowLayout {
-                    spacing: 8
-                    Layout.minimumWidth: 380
-                    Layout.preferredWidth: 380
-                    Layout.maximumWidth: 380
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 32
-                        radius: 8
-                        color: Style.theme.bgBase
-                        border.color: hostInput.activeFocus ? Style.theme.accentPrimary : Style.theme.bgBorder
-                        border.width: 1
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        TextInput {
-                            id: hostInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.family: Style.font
-                            font.pixelSize: Style.px(12)
-                            color: Style.theme.textPrimary
-                            selectByMouse: true
-                            clip: true
-                            text: pageRoot.hostname
-                            onAccepted: pageRoot.setHostname(text)
-                        }
-                    }
-
-                    ActionButton {
-                        label: "Apply"
-                        btnHeight: 32
-                        btnEnabled: !pageRoot.busy && hostInput.text.trim() !== "" && hostInput.text.trim() !== pageRoot.hostname
-                        onClicked: pageRoot.setHostname(hostInput.text)
-                    }
+                ActionButton {
+                    label: "Change Password"
+                    btnHeight: 30
+                    onClicked: pageRoot.changePassword()
                 }
             }
         }

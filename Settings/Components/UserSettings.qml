@@ -54,11 +54,9 @@ Item {
         actionProc.running = true;
     }
 
-    function setHostname(hn) {
-        if (actionProc.running) return;
-        root.busy = true;
-        actionProc.command = ["python3", root.scriptPath, "set-hostname", hn.trim()];
-        actionProc.running = true;
+    function changePassword() {
+        const cmd = "passwd; echo; read -n 1 -s -r -p 'Press any key to close...'";
+        Quickshell.execDetached(["kitty", "--title", "Change Password", "-e", "bash", "-c", cmd]);
     }
 
     function setShell(shPath) {
@@ -133,7 +131,7 @@ Item {
                 }
 
                 Text {
-                    text: "Avatar synced to Lock Screen, display name, hostname, and login shell"
+                    text: "Avatar synced to Lock Screen, display name, account password, and login shell"
                     font.family: Style.font
                     font.pixelSize: Style.px(12)
                     color: Style.theme.textSecondary
