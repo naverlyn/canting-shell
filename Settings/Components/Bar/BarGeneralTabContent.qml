@@ -212,7 +212,7 @@ ColumnLayout {
                     active: parent.expanded || parent.visible
                     sourceComponent: modelData.comp
                 }
-                Item { Layout.fillWidth: true; height: 20 }
+                Item { Layout.fillWidth: true; Layout.preferredHeight: 16 }
             }
         }
 
@@ -270,7 +270,7 @@ ColumnLayout {
                     onClicked: generalTabContent.showInactiveWidgets = !generalTabContent.showInactiveWidgets
                 }
             }
-            Item { Layout.fillWidth: true; height: generalTabContent.showInactiveWidgets ? 16 : 0 }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: generalTabContent.showInactiveWidgets ? 16 : 0 }
         }
 
         Repeater {
@@ -286,7 +286,7 @@ ColumnLayout {
                     active: parent.expanded || parent.visible
                     sourceComponent: modelData.comp
                 }
-                Item { Layout.fillWidth: true; height: 20 }
+                Item { Layout.fillWidth: true; Layout.preferredHeight: 16 }
             }
         }
 
