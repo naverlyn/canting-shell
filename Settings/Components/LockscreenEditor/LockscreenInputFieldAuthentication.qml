@@ -134,14 +134,14 @@ ColumnLayout {
 
                         RowLayout {
                             spacing: 8
+                            Layout.preferredWidth: 380
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
 
                             AppDropdown {
                                 theme: root.theme
                                 font: root.font
-                                Layout.preferredWidth: 220
-                                implicitWidth: 220
-                                menuWidth: 220
+                                Layout.fillWidth: true
+                                menuWidth: width
                                 Layout.alignment: Qt.AlignVCenter
                                 options: [
                                     { desktop: "default",   name: "Default",           desc: "" },
@@ -208,7 +208,8 @@ ColumnLayout {
                 title: "Placeholder Text"
 
                 Rectangle {
-                    width: 220
+                    Layout.preferredWidth: 380
+                    implicitWidth: 380
                     height: 32
                     radius: 8
                     color: root.theme.bgBase

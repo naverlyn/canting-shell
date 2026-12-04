@@ -49,7 +49,7 @@ Item {
 
         Rectangle {
             id: triggerBtn
-            Layout.preferredWidth: 220
+            Layout.preferredWidth: 380
             Layout.preferredHeight: 32
             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
             radius: 8
