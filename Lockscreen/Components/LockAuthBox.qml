@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import ".."
 import "../../utils/ColorUtils.js" as ColorUtils
@@ -155,9 +156,32 @@ Item {
                     anchors.margins: 3
                     source: LockscreenConfig.faceIconPath !== "" ? ("file://" + LockscreenConfig.faceIconPath) : ""
                     fillMode: Image.PreserveAspectCrop
+                    cache: false
                     smooth: true
-                    visible: status === Image.Ready
+                    visible: false
+                }
+
+                Item {
+                    id: faceImgMask
+                    anchors.fill: faceImg
                     layer.enabled: true
+                    visible: false
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "#ffffff"
+                    }
+                }
+
+                MultiEffect {
+                    anchors.fill: faceImg
+                    visible: faceImg.status === Image.Ready
+                    source: faceImg
+                    maskEnabled: true
+                    maskSource: faceImgMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1.0
                 }
 
                 // Fallback Avatar Icon

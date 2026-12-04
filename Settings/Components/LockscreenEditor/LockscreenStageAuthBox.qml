@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import "../../../Lockscreen"
 
@@ -101,8 +102,32 @@ Item {
                     anchors.margins: 2
                     source: LockscreenConfig.faceIconPath !== "" ? ("file://" + LockscreenConfig.faceIconPath) : ""
                     fillMode: Image.PreserveAspectCrop
+                    cache: false
                     smooth: true
-                    visible: status === Image.Ready
+                    visible: false
+                }
+
+                Item {
+                    id: stageFaceMask
+                    anchors.fill: stageFaceImg
+                    layer.enabled: true
+                    visible: false
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "#ffffff"
+                    }
+                }
+
+                MultiEffect {
+                    anchors.fill: stageFaceImg
+                    visible: stageFaceImg.status === Image.Ready
+                    source: stageFaceImg
+                    maskEnabled: true
+                    maskSource: stageFaceMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1.0
                 }
 
                 Text {
