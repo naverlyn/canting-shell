@@ -317,9 +317,12 @@ Singleton {
         return true;
     }
 
+    property string activeLayoutPreset: "standard"
+
     function applyLayoutPreset(presetId) {
         const p = Presets.LAYOUT_PRESETS[presetId];
         if (!p) return;
+        root.activeLayoutPreset = presetId;
         for (const k in p) {
             root[k] = Array.isArray(p[k]) ? [...p[k]] : p[k];
         }
