@@ -20,28 +20,23 @@ ColumnLayout {
         spacing: 8
 
         Text {
-            text: "󰔎"
-            font.family: root.font
-            font.pixelSize: Style.px(16)
-            color: root.theme.accentPrimary
-        }
-
-        Text {
             text: "Theme Selector"
             font.family: root.font
-            font.pixelSize: Style.px(14)
+            font.pixelSize: Style.px(13)
             font.bold: true
             color: root.theme.textPrimary
-        }
-
-        Text {
-            text: "(" + root.filteredThemes.length + " themes)"
-            font.family: root.font
-            font.pixelSize: Style.px(11)
-            color: root.theme.textMuted
+            Layout.alignment: Qt.AlignVCenter
         }
 
         Item { Layout.fillWidth: true }
+
+        Text {
+            text: root.filteredThemes.length + " themes"
+            font.family: root.font
+            font.pixelSize: Style.px(11)
+            color: root.theme.textMuted
+            Layout.alignment: Qt.AlignVCenter
+        }
     }
 
     // Controls row: Category pills on left, search pill on right
