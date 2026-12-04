@@ -119,11 +119,10 @@ SettingsCard {
                 onClicked: pageRoot.openAvatarPicker()
             }
 
-            ActionButton {
+            MiniIconButton {
                 visible: pageRoot.avatarPath !== ""
-                label: "Remove"
-                btnHeight: 30
-                danger: true
+                iconText: "\uea81"
+                dangerHover: true
                 btnEnabled: !pageRoot.busy
                 onClicked: pageRoot.removeAvatar()
             }

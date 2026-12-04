@@ -82,10 +82,9 @@ ColumnLayout {
                             Layout.alignment: Qt.AlignVCenter
                         }
 
-                        ActionButton {
-                            label: cacheItem.modelData.id === "trash" ? "Empty" : "Clean"
-                            btnHeight: 28
-                            danger: cacheItem.modelData.id === "trash"
+                        MiniIconButton {
+                            iconText: "\uea81"
+                            dangerHover: true
                             btnEnabled: !pageRoot.busy && cacheItem.modelData.sizeBytes > 0
                             onClicked: pageRoot.cleanCache(cacheItem.modelData.id, cacheItem.modelData.title)
                         }
