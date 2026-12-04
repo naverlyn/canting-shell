@@ -15,6 +15,12 @@ Item {
     property real scaleFactor: 1.0
 
     readonly property real sFactor: scaleFactor
+    readonly property bool showAvatar: (moduleData && moduleData.showAvatar !== undefined) ? Boolean(moduleData.showAvatar) : true
+    readonly property bool showUsername: (moduleData && moduleData.showUsername !== undefined) ? Boolean(moduleData.showUsername) : true
+    readonly property string usernamePos: (moduleData && moduleData.usernamePosition) ? String(moduleData.usernamePosition) : "below"
+    readonly property bool isHorizontal: usernamePos === "left" || usernamePos === "right"
+    readonly property bool showCard: (moduleData && moduleData.showCard !== undefined) ? Boolean(moduleData.showCard) : false
+
     readonly property color resolvedColor: ColorUtils.resolveColorToken(
         theme,
         (moduleData && moduleData.color) ? moduleData.color : "$accent",
@@ -22,19 +28,50 @@ Item {
     )
     readonly property color resolvedInner: ColorUtils.resolveColorToken(theme, LockscreenConfig.input_inner_color, theme.bgSurface)
     readonly property string username: Quickshell.env("USER") || "User"
-    readonly property real avatarSize: Math.max(40, Math.round(96 * sFactor))
 
-    implicitWidth: Math.max(avatarSize + Math.round(16 * sFactor), userNameTxt.implicitWidth + Math.round(16 * sFactor))
-    implicitHeight: col.implicitHeight + Math.round(8 * sFactor)
+    readonly property real baseAvatarSize: (moduleData && moduleData.avatarSize !== undefined) ? Number(moduleData.avatarSize) : 96
+    readonly property real avatarSize: Math.max(24, Math.round(baseAvatarSize * sFactor))
+    readonly property real baseFontSize: (moduleData && moduleData.fontSize !== undefined && Number(moduleData.fontSize) > 0) ? Number(moduleData.fontSize) : 20
+    readonly property real textPixelSize: Math.max(9, Math.round(baseFontSize * sFactor))
+    readonly property real padX: showCard ? Math.max(8, Math.round(16 * sFactor)) : Math.round(8 * sFactor)
+    readonly property real padY: showCard ? Math.max(6, Math.round(12 * sFactor)) : Math.round(6 * sFactor)
 
-    ColumnLayout {
-        id: col
+    implicitWidth: Math.max(24, contentGrid.implicitWidth + padX * 2)
+    implicitHeight: Math.max(24, contentGrid.implicitHeight + padY * 2)
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.showCard
+        radius: Math.max(6, Math.round(14 * root.sFactor))
+        color: Qt.rgba(root.theme.bgSurface.r, root.theme.bgSurface.g, root.theme.bgSurface.b, 0.78)
+        border.color: root.theme.bgBorder
+        border.width: 1
+    }
+
+    GridLayout {
+        id: contentGrid
         anchors.centerIn: parent
-        spacing: Math.max(4, Math.round(10 * root.sFactor))
+        columns: root.isHorizontal ? 2 : 1
+        rowSpacing: Math.max(4, Math.round(10 * root.sFactor))
+        columnSpacing: Math.max(6, Math.round(12 * root.sFactor))
+
+        // Username BEFORE avatar (when "above" or "left")
+        Text {
+            visible: root.showUsername && (root.usernamePos === "above" || root.usernamePos === "left")
+            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+            text: root.username
+            color: root.theme.textPrimary
+            font.family: root.font
+            font.pixelSize: root.textPixelSize
+            font.bold: true
+        }
 
         // Circular Avatar Frame
         Item {
-            Layout.alignment: Qt.AlignHCenter
+            visible: root.showAvatar
+            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+            Layout.preferredWidth: root.avatarSize
+            Layout.preferredHeight: root.avatarSize
             width: root.avatarSize
             height: root.avatarSize
 
@@ -84,19 +121,20 @@ Item {
                     visible: faceImg.status !== Image.Ready
                     text: "󰀉"
                     font.family: root.font
-                    font.pixelSize: Math.max(16, Math.round(42 * root.sFactor))
+                    font.pixelSize: Math.max(14, Math.round(root.avatarSize * 0.44))
                     color: root.resolvedColor
                 }
             }
         }
 
+        // Username AFTER avatar (when "below" or "right")
         Text {
-            id: userNameTxt
-            Layout.alignment: Qt.AlignHCenter
+            visible: root.showUsername && (root.usernamePos === "below" || root.usernamePos === "right")
+            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
             text: root.username
             color: root.theme.textPrimary
             font.family: root.font
-            font.pixelSize: Math.max(10, Math.round(20 * root.sFactor))
+            font.pixelSize: root.textPixelSize
             font.bold: true
         }
     }

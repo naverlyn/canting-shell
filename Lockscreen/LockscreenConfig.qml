@@ -183,6 +183,11 @@ Singleton {
             newMod.valign = "center";
             newMod.position_x = 0;
             newMod.position_y = -115;
+            newMod.showAvatar = true;
+            newMod.avatarSize = 96;
+            newMod.showUsername = true;
+            newMod.usernamePosition = "below";
+            newMod.fontSize = 20;
         } else if (mType === "password") {
             newMod.halign = "center";
             newMod.valign = "center";

@@ -46,7 +46,11 @@ Rectangle {
     property int editPosX: moduleData && moduleData.position_x !== undefined ? moduleData.position_x : 0
     property int editPosY: moduleData && moduleData.position_y !== undefined ? moduleData.position_y : 0
     property string editColor: moduleData && moduleData.color ? moduleData.color : "$accent"
-    property int editFontSize: moduleData && moduleData.fontSize ? moduleData.fontSize : (modType === "clock" ? 90 : 13)
+    property int editFontSize: moduleData && moduleData.fontSize ? moduleData.fontSize : (modType === "clock" ? 90 : (modType === "user" ? 20 : 13))
+    property bool editShowAvatar: moduleData && moduleData.showAvatar !== undefined ? Boolean(moduleData.showAvatar) : true
+    property int editAvatarSize: moduleData && moduleData.avatarSize !== undefined ? Number(moduleData.avatarSize) : 96
+    property bool editShowUsername: moduleData && moduleData.showUsername !== undefined ? Boolean(moduleData.showUsername) : true
+    property string editUsernamePosition: moduleData && moduleData.usernamePosition ? String(moduleData.usernamePosition) : "below"
     property string editClockFormat: moduleData && moduleData.clockFormat ? moduleData.clockFormat : "24h"
     property bool editShowDate: moduleData && moduleData.showDate !== undefined ? moduleData.showDate : true
     property bool editShowSeconds: moduleData && moduleData.showSeconds !== undefined ? Boolean(moduleData.showSeconds) : false
@@ -70,7 +74,11 @@ Rectangle {
         const nextPosX = moduleData.position_x !== undefined ? Number(moduleData.position_x) : 0;
         const nextPosY = moduleData.position_y !== undefined ? Number(moduleData.position_y) : 0;
         const nextColor = moduleData.color ? String(moduleData.color) : "$accent";
-        const nextFontSize = moduleData.fontSize ? Number(moduleData.fontSize) : (modType === "clock" ? 90 : 13);
+        const nextFontSize = moduleData.fontSize ? Number(moduleData.fontSize) : (modType === "clock" ? 90 : (modType === "user" ? 20 : 13));
+        const nextShowAvatar = moduleData.showAvatar !== undefined ? Boolean(moduleData.showAvatar) : true;
+        const nextAvatarSize = moduleData.avatarSize !== undefined ? Number(moduleData.avatarSize) : 96;
+        const nextShowUsername = moduleData.showUsername !== undefined ? Boolean(moduleData.showUsername) : true;
+        const nextUsernamePosition = moduleData.usernamePosition ? String(moduleData.usernamePosition) : "below";
         const nextClockFormat = moduleData.clockFormat ? String(moduleData.clockFormat) : "24h";
         const nextShowDate = moduleData.showDate !== undefined ? Boolean(moduleData.showDate) : true;
         const nextShowSeconds = moduleData.showSeconds !== undefined ? Boolean(moduleData.showSeconds) : false;
@@ -95,6 +103,10 @@ Rectangle {
         if (editPosY !== nextPosY) editPosY = nextPosY;
         if (editColor !== nextColor) editColor = nextColor;
         if (editFontSize !== nextFontSize) editFontSize = nextFontSize;
+        if (editShowAvatar !== nextShowAvatar) editShowAvatar = nextShowAvatar;
+        if (editAvatarSize !== nextAvatarSize) editAvatarSize = nextAvatarSize;
+        if (editShowUsername !== nextShowUsername) editShowUsername = nextShowUsername;
+        if (editUsernamePosition !== nextUsernamePosition) editUsernamePosition = nextUsernamePosition;
         if (editClockFormat !== nextClockFormat) editClockFormat = nextClockFormat;
         if (editShowDate !== nextShowDate) editShowDate = nextShowDate;
         if (editShowSeconds !== nextShowSeconds) editShowSeconds = nextShowSeconds;
@@ -118,6 +130,10 @@ Rectangle {
             position_y: cardRoot.editPosY,
             color: cardRoot.editColor,
             fontSize: cardRoot.editFontSize,
+            showAvatar: cardRoot.editShowAvatar,
+            avatarSize: cardRoot.editAvatarSize,
+            showUsername: cardRoot.editShowUsername,
+            usernamePosition: cardRoot.editUsernamePosition,
             clockFormat: cardRoot.editClockFormat,
             showDate: cardRoot.editShowDate,
             showSeconds: cardRoot.editShowSeconds,
@@ -416,11 +432,11 @@ Rectangle {
                 }
             }
 
-            RowDivider { visible: cardRoot.modType !== "auth" && cardRoot.modType !== "user" && cardRoot.modType !== "password" }
+            RowDivider { visible: cardRoot.modType !== "auth" && cardRoot.modType !== "password" }
 
             // Card Background Toggle (available for all visual modules)
             SettingToggleRow {
-                visible: cardRoot.modType !== "auth" && cardRoot.modType !== "user" && cardRoot.modType !== "password"
+                visible: cardRoot.modType !== "auth" && cardRoot.modType !== "password"
                 title: "Show Card Background"
                 checked: cardRoot.editShowCard
                 onToggled: (st) => {
