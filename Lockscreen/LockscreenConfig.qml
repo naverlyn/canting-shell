@@ -75,6 +75,7 @@ Singleton {
     property int input_width: 300
     property int input_height: 56
     property int input_outline_thickness: 3
+    property int input_radius: 14
     property string input_placeholder: "Password"
     property int input_pos_x: 0
     property int input_pos_y: 0
@@ -331,6 +332,7 @@ Singleton {
         root.input_width = 300;
         root.input_height = 56;
         root.input_outline_thickness = 3;
+        root.input_radius = 14;
         root.input_placeholder = "Password";
         root.input_pos_x = 0;
         root.input_pos_y = 0;
@@ -368,6 +370,7 @@ Singleton {
         if (cfg.input_width !== undefined) root.input_width = Number(cfg.input_width) || 300;
         if (cfg.input_height !== undefined) root.input_height = Number(cfg.input_height) || 56;
         if (cfg.input_outline_thickness !== undefined) root.input_outline_thickness = Number(cfg.input_outline_thickness) || 3;
+        if (cfg.input_radius !== undefined) root.input_radius = Math.max(0, Math.min(40, Number(cfg.input_radius)));
         if (cfg.input_placeholder !== undefined) root.input_placeholder = cfg.input_placeholder;
         if (cfg.input_pos_x !== undefined) root.input_pos_x = Number(cfg.input_pos_x) || 0;
         if (cfg.input_pos_y !== undefined) root.input_pos_y = Number(cfg.input_pos_y) || 0;
@@ -450,6 +453,7 @@ Singleton {
             input_width: root.input_width,
             input_height: root.input_height,
             input_outline_thickness: root.input_outline_thickness,
+            input_radius: root.input_radius,
             input_placeholder: root.input_placeholder,
             input_pos_x: root.input_pos_x,
             input_pos_y: root.input_pos_y,

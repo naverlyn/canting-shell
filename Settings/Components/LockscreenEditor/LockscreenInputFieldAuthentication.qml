@@ -287,6 +287,22 @@ ColumnLayout {
 
             RowDivider {}
 
+            // Input Box Corner Radius
+            SettingSliderRow {
+                title: "Input Corner Radius"
+                minVal: 0
+                maxVal: 40
+                unit: "px"
+                value: root.inputRadius
+                onValueModified: (val) => {
+                    root.inputRadius = val;
+                    LockscreenConfig.input_radius = val;
+                    root.scheduleSave();
+                }
+            }
+
+            RowDivider {}
+
             // Input Box Horizontal Position (X)
             SettingSliderRow {
                 title: "Center Offset X"

@@ -251,7 +251,7 @@ Item {
             Rectangle {
                 id: inputBoxRect
                 anchors.fill: parent
-                radius: 14
+                radius: Math.min(height / 2, LockscreenConfig.input_radius)
                 clip: true
                 color: Qt.rgba(authRoot.resolvedInner.r, authRoot.resolvedInner.g, authRoot.resolvedInner.b, 0.82)
                 border.width: Math.max(1, LockscreenConfig.input_outline_thickness || (pwdInput.activeFocus ? 2 : 1))

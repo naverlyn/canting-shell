@@ -28,8 +28,8 @@ Item {
         anchors.centerIn: parent
         width: root.inputW
         height: root.inputH
-        radius: height / 2
-        color: root.resolvedInner
+        radius: Math.min(height / 2, Math.round(LockscreenConfig.input_radius * root.sFactor))
+        color: Qt.rgba(root.resolvedInner.r, root.resolvedInner.g, root.resolvedInner.b, 0.82)
         border.width: root.borderW
         border.color: root.resolvedOuter
 

@@ -64,6 +64,7 @@ Item {
     property int inputWidth: LockscreenConfig.input_width
     property int inputHeight: LockscreenConfig.input_height
     property int inputOutlineThickness: LockscreenConfig.input_outline_thickness
+    property int inputRadius: LockscreenConfig.input_radius
     property real inputDotsSize: 0.2
     property real inputDotsSpacing: 0.2
     property bool inputDotsCenter: true
@@ -108,6 +109,7 @@ Item {
             root.showUptime = LockscreenConfig.show_uptime;
             root.showWeather = LockscreenConfig.show_weather;
             root.inputOutlineThickness = LockscreenConfig.input_outline_thickness;
+            root.inputRadius = LockscreenConfig.input_radius;
             root.inputHalign = LockscreenConfig.input_halign;
             root.inputValign = LockscreenConfig.input_valign;
             root.inputOuterColor = LockscreenConfig.input_outer_color;
@@ -138,6 +140,7 @@ Item {
         LockscreenConfig.input_width = root.inputWidth;
         LockscreenConfig.input_height = root.inputHeight;
         LockscreenConfig.input_outline_thickness = root.inputOutlineThickness;
+        LockscreenConfig.input_radius = root.inputRadius;
         LockscreenConfig.input_placeholder = root.inputPlaceholder;
         LockscreenConfig.input_pos_x = root.inputPosX;
         LockscreenConfig.input_pos_y = root.inputPosY;

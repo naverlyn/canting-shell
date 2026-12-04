@@ -160,7 +160,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             width: simAuthBox.simInputW
             height: simAuthBox.simInputH
-            radius: Math.round(14 * simAuthBox.sFactor)
+            radius: Math.min(height / 2, Math.round(LockscreenConfig.input_radius * simAuthBox.sFactor))
             color: Qt.rgba(simAuthBox.resolvedInner.r, simAuthBox.resolvedInner.g, simAuthBox.resolvedInner.b, 0.82)
             border.color: (simAuthBox.isInputSelected || inputDragArea.drag.active)
                 ? simAuthBox.hostStage.theme.accentPrimary
