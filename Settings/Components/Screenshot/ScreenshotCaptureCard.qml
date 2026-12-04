@@ -85,7 +85,7 @@ ColumnLayout {
                             anchors.leftMargin: 10
                             anchors.rightMargin: 10
                             verticalAlignment: TextInput.AlignVCenter
-                            font.family: Style.monoFont
+                            font.family: Style.font
                             font.pixelSize: Style.px(11)
                             color: Style.theme.textPrimary
                             selectByMouse: true
@@ -138,7 +138,7 @@ ColumnLayout {
 
                     Text {
                         text: ScreenshotConfig.filenamePrefix + "_04-Dec_19-00-00.png"
-                        font.family: Style.monoFont
+                        font.family: Style.font
                         font.pixelSize: Style.px(10)
                         color: Style.theme.textMuted
                     }
@@ -162,7 +162,7 @@ ColumnLayout {
                         anchors.leftMargin: 10
                         anchors.rightMargin: 10
                         verticalAlignment: TextInput.AlignVCenter
-                        font.family: Style.monoFont
+                        font.family: Style.font
                         font.pixelSize: Style.px(12)
                         color: Style.theme.textPrimary
                         selectByMouse: true

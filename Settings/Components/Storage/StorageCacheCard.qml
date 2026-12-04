@@ -75,7 +75,7 @@ ColumnLayout {
 
                         Text {
                             text: cacheItem.modelData.sizeText
-                            font.family: Style.monoFont
+                            font.family: Style.font
                             font.pixelSize: Style.px(12)
                             font.bold: true
                             color: cacheItem.modelData.sizeBytes > 0 ? Style.theme.textPrimary : Style.theme.textMuted

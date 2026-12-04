@@ -76,7 +76,7 @@ ColumnLayout {
                             Text {
                                 text: rmItem.modelData.device + "  ·  " + rmItem.modelData.sizeText + "  ·  " + rmItem.modelData.fstype
                                     + (rmItem.modelData.mounted ? ("  ·  " + rmItem.modelData.mountpoint) : "  ·  Not mounted")
-                                font.family: Style.monoFont
+                                font.family: Style.font
                                 font.pixelSize: Style.px(10)
                                 color: Style.theme.textMuted
                                 elide: Text.ElideRight

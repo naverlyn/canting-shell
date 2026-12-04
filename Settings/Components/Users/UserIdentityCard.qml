@@ -161,7 +161,7 @@ ColumnLayout {
                             anchors.leftMargin: 10
                             anchors.rightMargin: 10
                             verticalAlignment: TextInput.AlignVCenter
-                            font.family: Style.monoFont
+                            font.family: Style.font
                             font.pixelSize: Style.px(12)
                             color: Style.theme.textPrimary
                             selectByMouse: true

@@ -78,7 +78,7 @@ ColumnLayout {
                                         + (ifaceItem.modelData.gateway !== "" ? ("  ·  GW: " + ifaceItem.modelData.gateway) : "")
                                         + (ifaceItem.modelData.dns !== "" ? ("  ·  DNS: " + ifaceItem.modelData.dns) : ""))
                                     : (ifaceItem.modelData.type.toUpperCase() + "  ·  " + ifaceItem.modelData.state)
-                                font.family: Style.monoFont
+                                font.family: Style.font
                                 font.pixelSize: Style.px(10)
                                 color: Style.theme.textMuted
                                 elide: Text.ElideRight
@@ -88,7 +88,7 @@ ColumnLayout {
                             Text {
                                 visible: ifaceItem.modelData.connected && ifaceItem.modelData.mac !== ""
                                 text: "MAC: " + ifaceItem.modelData.mac
-                                font.family: Style.monoFont
+                                font.family: Style.font
                                 font.pixelSize: Style.px(10)
                                 color: Style.theme.textMuted
                                 elide: Text.ElideRight

@@ -81,7 +81,7 @@ ColumnLayout {
                                     text: mountItem.modelData.device + "  ·  " + mountItem.modelData.fstype
                                         + (mountItem.modelData.mountpoint !== mountItem.modelData.name
                                             ? ("  ·  " + mountItem.modelData.mountpoint) : "")
-                                    font.family: Style.monoFont
+                                    font.family: Style.font
                                     font.pixelSize: Style.px(10)
                                     color: Style.theme.textMuted
                                     elide: Text.ElideRight
@@ -97,7 +97,7 @@ ColumnLayout {
 
                                 Text {
                                     text: mountItem.modelData.usedText + " / " + mountItem.modelData.sizeText
-                                    font.family: Style.monoFont
+                                    font.family: Style.font
                                     font.pixelSize: Style.px(11)
                                     font.bold: true
                                     color: Style.theme.textPrimary

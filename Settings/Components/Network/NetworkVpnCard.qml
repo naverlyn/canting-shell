@@ -58,7 +58,7 @@ ColumnLayout {
                             ? ((pageRoot.tailscale.ip || "Connected")
                                 + (pageRoot.tailscale.peers > 0 ? ("  ·  " + pageRoot.tailscale.peers + " online peers") : ""))
                             : ("Status: " + (pageRoot.tailscale.state || "Stopped"))
-                        font.family: Style.monoFont
+                        font.family: Style.font
                         font.pixelSize: Style.px(10)
                         color: Style.theme.textSecondary
                         elide: Text.ElideRight

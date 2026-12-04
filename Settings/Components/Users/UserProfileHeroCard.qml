@@ -58,7 +58,7 @@ SettingsCard {
 
             Text {
                 text: "@" + pageRoot.username + "  ·  " + pageRoot.hostname
-                font.family: Style.monoFont
+                font.family: Style.font
                 font.pixelSize: Style.px(11)
                 color: Style.theme.textSecondary
                 elide: Text.ElideRight

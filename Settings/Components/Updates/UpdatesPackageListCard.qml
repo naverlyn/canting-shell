@@ -113,14 +113,14 @@ ColumnLayout {
 
                         Text {
                             text: pkgRow.modelData.source === "aur" ? "AUR" : "Repo"
-                            font.family: Style.monoFont
+                            font.family: Style.font
                             font.pixelSize: Style.px(10)
                             color: pkgRow.modelData.source === "aur" ? Style.theme.accentOrange : Style.theme.textMuted
                         }
 
                         Text {
                             text: pkgRow.modelData.oldVer + " → " + pkgRow.modelData.newVer
-                            font.family: Style.monoFont
+                            font.family: Style.font
                             font.pixelSize: Style.px(11)
                             color: Style.theme.textSecondary
                         }
