@@ -55,65 +55,6 @@ ColumnLayout {
                     margins: 8
                 }
                 spacing: 0
-                Item {
-                    Layout.fillWidth: true
-                    height: 52
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        spacing: 12
-
-                        ColumnLayout {
-                            spacing: 2
-                            Layout.alignment: Qt.AlignVCenter
-                            Layout.fillWidth: true
-
-                            Text {
-                                text: "Variable Refresh Rate (VRR)"
-                                font.family: root.font
-                                font.pixelSize: Style.px(13)
-                                font.bold: true
-                                color: root.theme.textPrimary
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                text: "Adaptive sync (G-Sync / FreeSync) for variable refresh rate displays"
-                                font.family: root.font
-                                font.pixelSize: Style.px(11)
-                                color: root.theme.textSecondary
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        AppDropdown {
-                            theme: root.theme
-                            font: root.font
-                            Layout.preferredWidth: 380
-                            implicitWidth: 380
-                            menuWidth: 380
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                            options: [
-                                { desktop: "0", name: "Off",        desc: "" },
-                                { desktop: "1", name: "Always On",  desc: "" },
-                                { desktop: "2", name: "Fullscreen", desc: "" }
-                            ]
-                            currentValue: String(root.miscVrr)
-                            onSelected: (val, opt) => {
-                                root.miscVrr = Number(val);
-                                root.setHyprVar("misc", "vrr", Number(val));
-                                root.showToast("VRR set to " + (opt ? opt.name : val));
-                            }
-                        }
-                    }
-                }
-
-                RowDivider { sideMargin: 0; alpha: 1.0 }
 
                 SettingToggleRow {
                     announce: true
