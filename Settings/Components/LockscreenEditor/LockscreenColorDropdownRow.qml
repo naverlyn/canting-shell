@@ -21,16 +21,15 @@ Item {
         return null;
     }
 
-    readonly property string resolvedHex: String(resolvedColor).toLowerCase()
     readonly property bool isOpen: colorPopup.opened
 
     Layout.fillWidth: true
-    implicitHeight: 48
+    implicitHeight: 46
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
         spacing: 12
 
         Text {
@@ -50,19 +49,19 @@ Item {
 
         Rectangle {
             id: triggerBtn
-            Layout.preferredWidth: 380
-            Layout.preferredHeight: 32
+            Layout.preferredWidth: 180
+            Layout.preferredHeight: 30
             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-            radius: 7
+            radius: 8
             color: {
-                if (colorRow.isOpen) return Style.theme.bgSelected ?? Qt.rgba(1, 1, 1, 0.12);
-                if (triggerHover.hovered) return Style.theme.bgHover ?? Qt.rgba(1, 1, 1, 0.08);
+                if (colorRow.isOpen) return Style.theme.bgSelected;
+                if (triggerHover.hovered) return Style.theme.bgHover;
                 return Style.theme.bgBase;
             }
             border.color: {
                 if (colorRow.isOpen) return Style.theme.accentPrimary;
                 if (triggerHover.hovered) return Style.withAlpha(Style.theme.accentPrimary, 0.45);
-                return Style.theme.bgBorder ?? Qt.rgba(1, 1, 1, 0.1);
+                return Style.theme.bgBorder;
             }
             border.width: colorRow.isOpen ? 1.5 : 1
 
@@ -73,17 +72,17 @@ Item {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 9
+                anchors.leftMargin: 10
                 anchors.rightMargin: 10
                 spacing: 8
 
                 Rectangle {
-                    Layout.preferredWidth: 16
-                    Layout.preferredHeight: 16
+                    Layout.preferredWidth: 12
+                    Layout.preferredHeight: 12
                     Layout.alignment: Qt.AlignVCenter
-                    radius: 5
+                    radius: 6
                     color: colorRow.resolvedColor
-                    border.color: Style.theme.bgBorder
+                    border.color: Style.withAlpha(Style.theme.textPrimary, 0.25)
                     border.width: 1
 
                     Behavior on color { ColorAnimation { duration: 160 } }
@@ -105,24 +104,14 @@ Item {
                 }
 
                 Text {
-                    text: colorRow.resolvedHex
-                    font.family: Style.monoFont
-                    font.pixelSize: Style.px(11)
-                    font.hintingPreference: Style.fontHintingEnum
-                    renderType: Style.fontRenderTypeEnum
-                    color: Style.theme.textSecondary
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
                     text: "󰅀"
                     font.family: Style.font
-                    font.pixelSize: Style.px(13)
+                    font.pixelSize: Style.px(12)
                     color: colorRow.isOpen ? Style.theme.accentPrimary : Style.theme.textSecondary
                     rotation: colorRow.isOpen ? 180 : 0
                     Layout.alignment: Qt.AlignVCenter
 
-                    Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     Behavior on color { ColorAnimation { duration: 150 } }
                 }
             }
@@ -144,24 +133,24 @@ Item {
     Popup {
         id: colorPopup
         parent: triggerBtn
-        x: triggerBtn.width - width
+        x: 0
         y: triggerBtn.height + 4
         width: triggerBtn.width
-        padding: 6
+        padding: 4
         margins: 8
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 150; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "y"; from: triggerBtn.height; to: triggerBtn.height + 4; duration: 150; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 140; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "y"; from: triggerBtn.height; to: triggerBtn.height + 4; duration: 140; easing.type: Easing.OutCubic }
         }
 
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 110; easing.type: Easing.InQuad }
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 100; easing.type: Easing.InQuad }
         }
 
         background: Rectangle {
-            radius: 10
+            radius: 8
             color: Style.theme.bgSurface
             border.color: Style.theme.bgBorder
             border.width: 1
@@ -177,15 +166,14 @@ Item {
                     required property var modelData
                     required property int index
 
-                    readonly property string swatchHex: String(modelData.color).toLowerCase()
                     readonly property bool isSelected: colorRow.currentValue === modelData.val
 
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 32
+                    Layout.preferredHeight: 28
                     radius: 6
                     color: {
-                        if (isSelected) return Style.theme.bgSelected ?? Qt.rgba(1, 1, 1, 0.14);
-                        if (optHover.hovered) return Style.theme.bgHover ?? Qt.rgba(1, 1, 1, 0.06);
+                        if (isSelected) return Style.theme.bgSelected;
+                        if (optHover.hovered) return Style.theme.bgHover;
                         return "transparent";
                     }
 
@@ -205,7 +193,9 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             radius: 6
                             color: optDelegate.modelData.color
-                            border.color: optDelegate.isSelected ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35)
+                            border.color: optDelegate.isSelected
+                                ? Style.withAlpha(Style.theme.textPrimary, 0.45)
+                                : Style.withAlpha(Style.theme.textPrimary, 0.2)
                             border.width: 1
                         }
 
@@ -225,12 +215,11 @@ Item {
                         }
 
                         Text {
-                            text: optDelegate.swatchHex
-                            font.family: Style.monoFont
-                            font.pixelSize: Style.px(10)
-                            font.hintingPreference: Style.fontHintingEnum
-                            renderType: Style.fontRenderTypeEnum
-                            color: optDelegate.isSelected ? Style.theme.accentPrimary : Style.theme.textMuted
+                            visible: optDelegate.isSelected
+                            text: "󰄬"
+                            font.family: Style.font
+                            font.pixelSize: Style.px(11)
+                            color: Style.theme.accentPrimary
                             Layout.alignment: Qt.AlignVCenter
                         }
                     }
