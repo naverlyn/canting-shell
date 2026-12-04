@@ -86,10 +86,9 @@ ColumnLayout {
 
                         Item { Layout.fillWidth: true }
 
-                        ActionButton {
+                        MiniIconButton {
                             visible: rmItem.modelData.mounted
-                            label: "Open"
-                            btnHeight: 28
+                            iconText: "\uf08e"
                             onClicked: Quickshell.execDetached(["xdg-open", rmItem.modelData.mountpoint])
                         }
 

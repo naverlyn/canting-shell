@@ -102,9 +102,8 @@ ColumnLayout {
                         }
                     }
 
-                    ActionButton {
-                        label: "Open"
-                        btnHeight: 32
+                    MiniIconButton {
+                        iconText: "\uf08e"
                         onClicked: pageRoot.openFolder(ScreenshotConfig.recordingDirectory)
                     }
                 }

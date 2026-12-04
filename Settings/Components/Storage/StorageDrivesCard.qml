@@ -113,9 +113,8 @@ ColumnLayout {
                                 }
                             }
 
-                            ActionButton {
-                                label: "Open"
-                                btnHeight: 28
+                            MiniIconButton {
+                                iconText: "\uf08e"
                                 onClicked: Quickshell.execDetached(["xdg-open", mountItem.modelData.mountpoint])
                             }
                         }
