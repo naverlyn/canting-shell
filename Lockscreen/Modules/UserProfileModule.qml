@@ -15,12 +15,12 @@ Item {
     property real scaleFactor: 1.0
 
     readonly property real sFactor: scaleFactor
-    readonly property string resolvedColor: ColorUtils.resolveThemeColor(
-        (moduleData && moduleData.color) ? moduleData.color : "$accent",
+    readonly property color resolvedColor: ColorUtils.resolveColorToken(
         theme,
+        (moduleData && moduleData.color) ? moduleData.color : "$accent",
         theme ? theme.accentPrimary : "#7aa2f7"
     )
-    readonly property string resolvedInner: ColorUtils.resolveThemeColor(LockscreenConfig.input_inner_color, theme, theme.bgSurface)
+    readonly property color resolvedInner: ColorUtils.resolveColorToken(theme, LockscreenConfig.input_inner_color, theme.bgSurface)
     readonly property string username: Quickshell.env("USER") || "User"
     readonly property real avatarSize: Math.max(40, Math.round(96 * sFactor))
 

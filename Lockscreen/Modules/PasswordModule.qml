@@ -13,9 +13,9 @@ Item {
     property real scaleFactor: 1.0
 
     readonly property real sFactor: scaleFactor
-    readonly property string resolvedOuter: ColorUtils.resolveThemeColor(LockscreenConfig.input_outer_color, theme, theme.accentPrimary)
-    readonly property string resolvedInner: ColorUtils.resolveThemeColor(LockscreenConfig.input_inner_color, theme, theme.bgSurface)
-    readonly property string resolvedFontCol: ColorUtils.resolveThemeColor(LockscreenConfig.input_font_color, theme, theme.textPrimary)
+    readonly property color resolvedOuter: ColorUtils.resolveColorToken(theme, LockscreenConfig.input_outer_color, theme.accentPrimary)
+    readonly property color resolvedInner: ColorUtils.resolveColorToken(theme, LockscreenConfig.input_inner_color, theme.bgSurface)
+    readonly property color resolvedFontCol: ColorUtils.resolveColorToken(theme, LockscreenConfig.input_font_color, theme.textPrimary)
 
     readonly property real inputW: Math.max(90, Math.round((LockscreenConfig.input_width || 250) * sFactor))
     readonly property real inputH: Math.max(22, Math.round((LockscreenConfig.input_height || 60) * sFactor))
@@ -33,14 +33,30 @@ Item {
         border.width: root.borderW
         border.color: root.resolvedOuter
 
-        Text {
-            anchors.centerIn: parent
-            text: LockscreenConfig.input_placeholder || "Input Password..."
-            color: root.resolvedFontCol
-            opacity: 0.72
-            font.family: root.font
-            font.pixelSize: Math.max(8, Math.round(15 * root.sFactor))
-            elide: Text.ElideRight
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Math.max(8, Math.round(16 * root.sFactor))
+            anchors.rightMargin: Math.max(8, Math.round(16 * root.sFactor))
+            spacing: Math.max(4, Math.round(8 * root.sFactor))
+
+            Text {
+                text: "󰌾"
+                color: root.resolvedOuter
+                font.family: root.font
+                font.pixelSize: Math.max(8, Math.round(14 * root.sFactor))
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            Text {
+                text: LockscreenConfig.input_placeholder || "Input Password..."
+                color: root.resolvedFontCol
+                opacity: 0.72
+                font.family: root.font
+                font.pixelSize: Math.max(8, Math.round(14 * root.sFactor))
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+            }
         }
     }
 }
