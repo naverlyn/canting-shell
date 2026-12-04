@@ -134,7 +134,9 @@ ColumnLayout {
 
                         RowLayout {
                             spacing: 8
+                            Layout.minimumWidth: 380
                             Layout.preferredWidth: 380
+                            Layout.maximumWidth: 380
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
 
                             AppDropdown {
