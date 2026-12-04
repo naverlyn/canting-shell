@@ -62,10 +62,20 @@ ColumnLayout {
             }
             spacing: 12
 
-            // Specimen Mode Switcher + Custom Text Input
-            RowLayout {
+            // Specimen Mode Switcher + Custom Text Input (Recessed Toolbar)
+            Rectangle {
                 Layout.fillWidth: true
-                spacing: 6
+                height: 42
+                radius: 9
+                color: root.theme.bgBase
+                border.color: root.theme.bgBorder
+                border.width: 1
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 6
 
                 Repeater {
                     model: [
@@ -120,8 +130,8 @@ ColumnLayout {
                 Rectangle {
                     Layout.preferredWidth: 280
                     height: 28
-                    radius: 7
-                    color: root.theme.bgBase
+                    radius: 6
+                    color: root.theme.bgSurface
                     border.color: customSpecInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
                     border.width: customSpecInput.activeFocus ? 1.5 : 1
                     Behavior on border.color { ColorAnimation { duration: 140 } }
@@ -135,7 +145,7 @@ ColumnLayout {
                         Text {
                             text: "󰏫"
                             font.family: Style.font
-                            font.pixelSize: 11
+                            font.pixelSize: Style.px(11)
                             color: root.theme.textMuted
                         }
 
@@ -145,7 +155,7 @@ ColumnLayout {
                             verticalAlignment: TextInput.AlignVCenter
                             text: root.customSpecimenText
                             font.family: Style.font
-                            font.pixelSize: 11
+                            font.pixelSize: Style.px(11)
                             color: root.theme.textPrimary
                             selectByMouse: true
                             clip: true
@@ -153,6 +163,7 @@ ColumnLayout {
                             onTextChanged: root.customSpecimenText = text
                         }
                     }
+                }
                 }
             }
 
