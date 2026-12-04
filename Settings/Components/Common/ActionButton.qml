@@ -7,6 +7,7 @@ Rectangle {
     property string iconText: ""
     property string label: ""
     property bool danger: false
+    property bool primary: false
     property bool btnEnabled: true
     property int btnHeight: 32
     property int minWidth: 0
@@ -30,12 +31,18 @@ Rectangle {
             ? (actMouse.pressed
                 ? Style.withAlpha(Style.theme.accentRed, 0.28)
                 : (actHover.hovered ? Style.withAlpha(Style.theme.accentRed, 0.20) : Style.withAlpha(Style.theme.accentRed, 0.10)))
-            : (actMouse.pressed
-                ? Style.theme.bgSelected
-                : (actHover.hovered ? Style.withAlpha(Style.theme.accentPrimary, 0.14) : Style.theme.bgBase)))
+            : (primary
+                ? (actMouse.pressed
+                    ? Style.withAlpha(Style.theme.accentPrimary, 0.28)
+                    : (actHover.hovered ? Style.withAlpha(Style.theme.accentPrimary, 0.22) : Style.withAlpha(Style.theme.accentPrimary, 0.14)))
+                : (actMouse.pressed
+                    ? Style.theme.bgSelected
+                    : (actHover.hovered ? Style.withAlpha(Style.theme.accentPrimary, 0.14) : Style.theme.bgBase))))
     border.color: danger
         ? "transparent"
-        : (actHover.hovered && btnEnabled ? Style.withAlpha(Style.theme.accentPrimary, 0.5) : Style.theme.bgBorder)
+        : (primary
+            ? Style.withAlpha(Style.theme.accentPrimary, actHover.hovered ? 0.75 : 0.45)
+            : (actHover.hovered && btnEnabled ? Style.withAlpha(Style.theme.accentPrimary, 0.5) : Style.theme.bgBorder))
     border.width: danger ? 0 : 1
 
     Behavior on color { ColorAnimation { duration: 140 } }
@@ -78,7 +85,7 @@ Rectangle {
             renderType: Style.fontRenderTypeEnum
             color: actBtn.danger
                 ? Style.theme.accentRed
-                : (actHover.hovered && actBtn.btnEnabled ? actBtn.activeCol : Style.theme.textPrimary)
+                : (actBtn.primary || (actHover.hovered && actBtn.btnEnabled) ? actBtn.activeCol : Style.theme.textPrimary)
 
             Behavior on color { ColorAnimation { duration: 140 } }
         }

@@ -5,7 +5,7 @@ import "../Common"
 SettingsCard {
     id: heroCard
     required property var pageRoot
-    contentPadding: 16
+    padding: 16
     contentSpacing: 0
 
     RowLayout {

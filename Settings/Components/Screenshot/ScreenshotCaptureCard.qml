@@ -27,7 +27,7 @@ ColumnLayout {
     }
 
     SettingsCard {
-        contentPadding: 0
+        padding: 0
         contentSpacing: 0
 
         // Save Directory
@@ -275,7 +275,7 @@ ColumnLayout {
 
         SettingToggleRow {
             title: "Auto-Copy to Clipboard"
-            subtitle: "Copy every captured screenshot directly to Wayland clipboard (wl-copy)"
+            desc: "Copy every captured screenshot directly to Wayland clipboard (wl-copy)"
             checked: ScreenshotConfig.copyToClipboard
             onToggled: (v) => { ScreenshotConfig.copyToClipboard = v; ScreenshotConfig.save(); }
         }
@@ -284,7 +284,7 @@ ColumnLayout {
 
         SettingToggleRow {
             title: "Open Annotator by Default"
-            subtitle: "Enable annotation mode automatically when opening the Screenshot HUD"
+            desc: "Enable annotation mode automatically when opening the Screenshot HUD"
             checked: ScreenshotConfig.autoAnnotate
             onToggled: (v) => { ScreenshotConfig.autoAnnotate = v; ScreenshotConfig.save(); }
         }
@@ -293,7 +293,7 @@ ColumnLayout {
 
         SettingToggleRow {
             title: "Play Shutter Sound"
-            subtitle: "Play a subtle camera shutter cue on capture"
+            desc: "Play a subtle camera shutter cue on capture"
             checked: ScreenshotConfig.playShutterSound
             onToggled: (v) => { ScreenshotConfig.playShutterSound = v; ScreenshotConfig.save(); }
         }

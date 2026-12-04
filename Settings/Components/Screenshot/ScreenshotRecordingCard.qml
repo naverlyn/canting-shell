@@ -27,7 +27,7 @@ ColumnLayout {
     }
 
     SettingsCard {
-        contentPadding: 0
+        padding: 0
         contentSpacing: 0
 
         // Recording Folder
@@ -203,7 +203,7 @@ ColumnLayout {
 
         SettingToggleRow {
             title: "Capture System Audio"
-            subtitle: "Record desktop audio track alongside video"
+            desc: "Record desktop audio track alongside video"
             checked: ScreenshotConfig.recordingAudio
             onToggled: (v) => { ScreenshotConfig.recordingAudio = v; ScreenshotConfig.save(); }
         }

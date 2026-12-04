@@ -21,7 +21,7 @@ Singleton {
     property string recorderTool: "wf-recorder"
 
     function save() {
-        store.save();
+        store.scheduleSave();
     }
 
     function resetDefaults() {
@@ -41,8 +41,8 @@ Singleton {
 
     JsonConfigStore {
         id: store
-        filePath: "$HOME/.config/quickshell/screenshot_config.json"
-        serialize: function() {
+        path: (Quickshell.env("HOME") || "") + "/.config/quickshell/screenshot_config.json"
+        serializeFn: function() {
             return {
                 saveDirectory: root.saveDirectory,
                 filenamePrefix: root.filenamePrefix,
@@ -57,7 +57,8 @@ Singleton {
                 recorderTool: root.recorderTool
             };
         }
-        apply: function(d) {
+        onConfigLoaded: (d) => {
+            if (!d) return;
             if (typeof d.saveDirectory === "string" && d.saveDirectory.trim() !== "") root.saveDirectory = d.saveDirectory;
             if (typeof d.filenamePrefix === "string" && d.filenamePrefix.trim() !== "") root.filenamePrefix = d.filenamePrefix;
             if (typeof d.copyToClipboard === "boolean") root.copyToClipboard = d.copyToClipboard;

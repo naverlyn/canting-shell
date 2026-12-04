@@ -26,7 +26,7 @@ ColumnLayout {
     }
 
     SettingsCard {
-        contentPadding: 0
+        padding: 0
         contentSpacing: 0
 
         // Display Name

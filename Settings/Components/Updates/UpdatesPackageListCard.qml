@@ -42,7 +42,7 @@ ColumnLayout {
     }
 
     SettingsCard {
-        contentPadding: 12
+        padding: 12
         contentSpacing: 10
 
         SettingsSearchField {

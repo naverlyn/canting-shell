@@ -26,7 +26,7 @@ ColumnLayout {
     }
 
     SettingsCard {
-        contentPadding: 0
+        padding: 0
         contentSpacing: 0
 
         // Tailscale row (when installed)
@@ -100,7 +100,7 @@ ColumnLayout {
 
                 SettingToggleRow {
                     title: vpnItem.modelData.name
-                    subtitle: vpnItem.modelData.type + (vpnItem.modelData.active ? "  ·  Connected" : "  ·  Disconnected")
+                    desc: vpnItem.modelData.type + (vpnItem.modelData.active ? "  ·  Connected" : "  ·  Disconnected")
                     checked: Boolean(vpnItem.modelData.active)
                     onToggled: (nextState) => pageRoot.toggleVpn(vpnItem.modelData.uuid, nextState ? "up" : "down")
                 }
