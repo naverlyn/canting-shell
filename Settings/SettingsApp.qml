@@ -279,12 +279,12 @@ Scope {
                         z: 99
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.topMargin: 6
-                        anchors.rightMargin: 12
-                        width: 26
-                        height: 26
-                        radius: 13
-                        color: closeMouse.containsMouse ? root.theme.bgHover : "transparent"
+                        anchors.topMargin: 10
+                        anchors.rightMargin: 14
+                        width: 32
+                        height: 32
+                        radius: 16
+                        color: closeMouse.containsMouse ? Style.withAlpha(root.theme.accentRed, 0.14) : "transparent"
 
                         Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -292,7 +292,7 @@ Scope {
                             anchors.centerIn: parent
                             text: "󰅖"
                             font.family: root.font
-                            font.pixelSize: Style.px(12)
+                            font.pixelSize: Style.px(15)
                             color: closeMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted
 
                             Behavior on color { ColorAnimation { duration: 150 } }

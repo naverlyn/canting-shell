@@ -8,7 +8,7 @@ Flickable {
 
     property int contentSpacing: Style.sectionSpacing
     property int bottomPadding: 24
-    property int rightPadding: (vScroll.visible ? 12 : 0)
+    property int rightPadding: 0
     property bool showScrollBar: true
     default property alias content: contentCol.data
     readonly property alias contentColumn: contentCol
@@ -23,12 +23,15 @@ Flickable {
         id: vScroll
         policy: pageFlickable.showScrollBar ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
         visible: pageFlickable.showScrollBar && size < 1.0
-        width: 8
+        width: 6
         background: Item {}
         contentItem: Rectangle {
             implicitWidth: 4
             radius: 2
-            color: Style.theme.bgBorder
+            color: vScroll.pressed ? Style.theme.accentPrimary : Style.theme.bgBorder
+            opacity: (vScroll.active || vScroll.hovered || vScroll.pressed) ? 0.85 : 0.0
+            Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: 120 } }
         }
     }
 

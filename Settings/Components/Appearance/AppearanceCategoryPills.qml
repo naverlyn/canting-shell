@@ -87,66 +87,15 @@ RowLayout {
     Item { Layout.fillWidth: true }
 
     // Search input
-    Rectangle {
-        width: 180
-        height: 26
-        radius: 13
-        color: root.theme.bgSurface
-        border.color: searchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-        border.width: 1
-
-        Behavior on border.color { ColorAnimation { duration: 150 } }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 4
-
-            Text {
-                text: "󰍉"
-                font.family: root.font
-                font.pixelSize: Style.px(11)
-                color: root.theme.textMuted
-            }
-
-            TextInput {
-                id: searchInput
-                Layout.fillWidth: true
-                color: root.theme.textPrimary
-                font.family: root.font
-                font.pixelSize: Style.px(10)
-                clip: true
-                selectByMouse: true
-
-                onTextChanged: root.searchText = text
-
-                Text {
-                    text: "Search..."
-                    font.family: root.font
-                    font.pixelSize: Style.px(10)
-                    color: root.theme.textMuted
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: searchInput.text === ""
-                }
-            }
-
-            Text {
-                text: "󰅖"
-                font.family: root.font
-                font.pixelSize: Style.px(10)
-                color: root.theme.textMuted
-                visible: searchInput.text !== ""
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        searchInput.text = "";
-                        root.searchText = "";
-                    }
-                }
-            }
-        }
+    SettingsSearchField {
+        Layout.preferredWidth: 190
+        implicitHeight: 28
+        fontSize: Style.px(11)
+        fillColor: root.theme.bgSurface
+        theme: root.theme
+        font: root.font
+        placeholderText: "Search themes..."
+        text: root.searchText
+        onTextEdited: (val) => root.searchText = val
     }
 }

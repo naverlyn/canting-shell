@@ -97,57 +97,11 @@ ColumnLayout {
                 RowDivider { sideMargin: 0 }
 
             // Search Bar
-            Rectangle {
+            SettingsSearchField {
                 Layout.fillWidth: true
-                height: 34
-                radius: 8
-                color: Style.theme.bgBase
-                border.color: tzSearchInput.activeFocus ? Style.theme.accentPrimary : Style.theme.bgBorder
-                border.width: tzSearchInput.activeFocus ? 1.5 : 1
-                Behavior on border.color { ColorAnimation { duration: Style.animFast } }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-
-                    Text {
-                        text: "󰍉"
-                        font.family: Style.font
-                        font.pixelSize: Style.px(13)
-                        color: tzSearchInput.activeFocus ? Style.theme.accentPrimary : Style.theme.textMuted
-                    }
-
-                    TextInput {
-                        id: tzSearchInput
-                        Layout.fillWidth: true
-                        verticalAlignment: TextInput.AlignVCenter
-                        font.family: Style.font
-                        font.pixelSize: Style.px(12)
-                        color: Style.theme.textPrimary
-                        clip: true
-                        selectByMouse: true
-                        text: tzSection.searchQuery
-                        onTextChanged: tzSection.searchQuery = text
-
-                        Text {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            visible: !parent.text && !parent.activeFocus
-                            text: "Search timezones (e.g. Asia/Jakarta, America/New_York, UTC)..."
-                            font.family: Style.font
-                            font.pixelSize: Style.px(12)
-                            color: Style.theme.textMuted
-                        }
-                    }
-
-                    MiniIconButton {
-                        visible: tzSearchInput.text.length > 0
-                        iconText: "✕"
-                        onClicked: tzSearchInput.text = ""
-                    }
-                }
+                placeholderText: "Search timezones (e.g. Asia/Jakarta, America/New_York, UTC)..."
+                text: tzSection.searchQuery
+                onTextEdited: (val) => tzSection.searchQuery = val
             }
 
             // Virtualized Timezone List Well

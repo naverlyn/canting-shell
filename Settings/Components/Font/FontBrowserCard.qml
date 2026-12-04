@@ -66,77 +66,12 @@ ColumnLayout {
                 spacing: 8
 
                 // Search Bar
-                Rectangle {
+                SettingsSearchField {
                     Layout.fillWidth: true
-                    height: 34
-                    radius: 8
-                    color: root.theme.bgBase
-                    border.color: fontSearchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-                    border.width: fontSearchInput.activeFocus ? 1.5 : 1
-                    Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 8
-
-                        Text {
-                            text: "󰍉"
-                            font.family: Style.font
-                            font.pixelSize: 13
-                            color: fontSearchInput.activeFocus ? root.theme.accentPrimary : root.theme.textMuted
-                        }
-
-                        TextInput {
-                            id: fontSearchInput
-                            Layout.fillWidth: true
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.family: Style.font
-                            font.pixelSize: Style.px(12)
-                            color: root.theme.textPrimary
-                            selectByMouse: true
-                            clip: true
-                            onTextChanged: root.searchQuery = text
-
-                            Text {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                visible: fontSearchInput.text === ""
-                                text: "Search installed fonts (e.g. Lato, JetBrains, Nerd, Fira, Adwaita)..."
-                                font.family: Style.font
-                                font.pixelSize: Style.px(12)
-                                color: root.theme.textMuted
-                            }
-                        }
-
-                        Rectangle {
-                            visible: fontSearchInput.text !== ""
-                            width: 18
-                            height: 18
-                            radius: 9
-                            color: clearSearchMouse.containsMouse ? root.theme.bgHover : "transparent"
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "󰅖"
-                                font.family: Style.font
-                                font.pixelSize: 10
-                                color: root.theme.textMuted
-                            }
-
-                            MouseArea {
-                                id: clearSearchMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    fontSearchInput.text = "";
-                                    root.searchQuery = "";
-                                }
-                            }
-                        }
-                    }
+                    theme: root.theme
+                    placeholderText: "Search installed fonts (e.g. Lato, JetBrains, Nerd, Fira, Adwaita)..."
+                    text: root.searchQuery
+                    onTextEdited: (val) => root.searchQuery = val
                 }
 
                 // Filter Pills

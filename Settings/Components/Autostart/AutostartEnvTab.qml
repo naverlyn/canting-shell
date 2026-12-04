@@ -57,74 +57,11 @@ ColumnLayout {
             spacing: 8
 
             // Search Bar
-            Rectangle {
+            SettingsSearchField {
                 Layout.fillWidth: true
-                height: 34
-                radius: 8
-                color: Style.theme.bgBase
-                border.color: envSearchInput.activeFocus ? Style.theme.accentPrimary : Style.theme.bgBorder
-                border.width: envSearchInput.activeFocus ? 1.5 : 1
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-
-                    Text {
-                        text: "󰍉"
-                        font.family: Style.font
-                        font.pixelSize: Style.px(13)
-                        color: envSearchInput.activeFocus ? Style.theme.accentPrimary : Style.theme.textMuted
-                    }
-
-                    TextInput {
-                        id: envSearchInput
-                        Layout.fillWidth: true
-                        verticalAlignment: TextInput.AlignVCenter
-                        font.family: Style.font
-                        font.pixelSize: Style.px(12)
-                        color: Style.theme.textPrimary
-                        clip: true
-                        selectByMouse: true
-                        text: root.envSearchQuery
-                        onTextChanged: root.envSearchQuery = text
-
-                        Text {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            visible: !parent.text && !parent.activeFocus
-                            text: "Filter environment variables..."
-                            font.family: Style.font
-                            font.pixelSize: Style.px(12)
-                            color: Style.theme.textMuted
-                        }
-                    }
-
-                    Rectangle {
-                        width: 18
-                        height: 18
-                        radius: 9
-                        color: clearEnvSearchHover.hovered ? Style.theme.bgHover : "transparent"
-                        visible: envSearchInput.text.length > 0
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "✕"
-                            font.family: Style.font
-                            font.pixelSize: Style.px(11)
-                            color: Style.theme.textSecondary
-                        }
-
-                        HoverHandler { id: clearEnvSearchHover }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: envSearchInput.text = ""
-                        }
-                    }
-                }
+                placeholderText: "Filter environment variables..."
+                text: root.envSearchQuery
+                onTextEdited: (val) => root.envSearchQuery = val
             }
 
             // Add Variable Button

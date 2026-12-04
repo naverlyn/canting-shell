@@ -345,63 +345,14 @@ ColumnLayout {
                 Item { Layout.fillWidth: true }
             }
 
-            Rectangle {
+            SettingsSearchField {
                 Layout.fillWidth: true
-                height: 36
-                radius: 8
-                color: shortcutsSec.rootRef.theme.bgSurface
-                border.color: appSearchInput.activeFocus ? shortcutsSec.rootRef.theme.accentPrimary : shortcutsSec.rootRef.theme.bgBorder
-                border.width: 1
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-
-                    Text {
-                        text: "󰍉"
-                        color: appSearchInput.activeFocus ? shortcutsSec.rootRef.theme.accentPrimary : shortcutsSec.rootRef.theme.textMuted
-                        font.pixelSize: Style.px(13)
-                        font.family: shortcutsSec.rootRef.font
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                        implicitHeight: appSearchInput.implicitHeight
-
-                        TextInput {
-                            id: appSearchInput
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: shortcutsSec.rootRef.theme.textPrimary
-                            font.pixelSize: Style.px(12)
-                            font.family: shortcutsSec.rootRef.font
-                            clip: true
-                            selectByMouse: true
-                            onTextChanged: shortcutsSec.appSearchQuery = text
-                        }
-
-                        Text {
-                            text: "Search applications to pin..."
-                            color: shortcutsSec.rootRef.theme.textMuted
-                            font.pixelSize: Style.px(12)
-                            font.family: shortcutsSec.rootRef.font
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: appSearchInput.text === ""
-                        }
-                    }
-
-                    MiniIconButton {
-                        visible: appSearchInput.text !== ""
-                        iconText: "󰅖"
-                        onClicked: appSearchInput.text = ""
-                    }
-                }
+                fillColor: shortcutsSec.rootRef.theme.bgSurface
+                theme: shortcutsSec.rootRef.theme
+                font: shortcutsSec.rootRef.font
+                placeholderText: "Search applications to pin..."
+                text: shortcutsSec.appSearchQuery
+                onTextEdited: (val) => shortcutsSec.appSearchQuery = val
             }
 
             GridView {

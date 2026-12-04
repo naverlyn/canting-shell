@@ -520,61 +520,13 @@ import "../../../utils/AppFrecencyUtils.js" as AppFrecencyUtils
                         }
 
                         // Search Bar (AppGrid style)
-                        Rectangle {
+                        SettingsSearchField {
+                            id: settingsAppSearch
                             Layout.fillWidth: true
-                            height: 36
-                            radius: 8
-                            color: root.theme.bgSurface
-                            border.color: settingsAppSearch.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-                            border.width: 1
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 10
-                                spacing: 8
-
-                                Text {
-                                    text: "󰍉"
-                                    color: settingsAppSearch.activeFocus ? root.theme.accentPrimary : root.theme.textMuted
-                                    font.pixelSize: Style.px(13)
-                                    font.family: root.font
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-
-                                Item {
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                    implicitHeight: settingsAppSearch.implicitHeight
-
-                                    TextInput {
-                                        id: settingsAppSearch
-                                        anchors.left: parent.left
-                                        anchors.right: parent.right
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        color: root.theme.textPrimary
-                                        font.pixelSize: Style.px(12)
-                                        font.family: root.font
-                                        clip: true
-                                        selectByMouse: true
-                                    }
-
-                                    Text {
-                                        text: "Search applications to assign to Slot #" + (quickLaunchCard.selectedSlotIndex + 1) + "..."
-                                        color: root.theme.textMuted
-                                        font.pixelSize: Style.px(12)
-                                        font.family: root.font
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        visible: settingsAppSearch.text === ""
-                                    }
-                                }
-
-                                MiniIconButton {
-                                    visible: settingsAppSearch.text !== ""
-                                    iconText: "󰅖"
-                                    onClicked: settingsAppSearch.text = ""
-                                }
-                            }
+                            fillColor: root.theme.bgSurface
+                            theme: root.theme
+                            font: root.font
+                            placeholderText: "Search applications to assign to Slot #" + (quickLaunchCard.selectedSlotIndex + 1) + "..."
                         }
 
                         // GridView of Installed Desktop Applications

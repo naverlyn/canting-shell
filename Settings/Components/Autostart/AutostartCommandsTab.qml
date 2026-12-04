@@ -57,74 +57,11 @@ ColumnLayout {
             spacing: 8
 
             // Search input
-            Rectangle {
+            SettingsSearchField {
                 Layout.fillWidth: true
-                height: 34
-                radius: 8
-                color: Style.theme.bgBase
-                border.color: cmdSearchInput.activeFocus ? Style.theme.accentPrimary : Style.theme.bgBorder
-                border.width: cmdSearchInput.activeFocus ? 1.5 : 1
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-
-                    Text {
-                        text: "󰍉"
-                        font.family: Style.font
-                        font.pixelSize: Style.px(13)
-                        color: cmdSearchInput.activeFocus ? Style.theme.accentPrimary : Style.theme.textMuted
-                    }
-
-                    TextInput {
-                        id: cmdSearchInput
-                        Layout.fillWidth: true
-                        verticalAlignment: TextInput.AlignVCenter
-                        font.family: Style.font
-                        font.pixelSize: Style.px(12)
-                        color: Style.theme.textPrimary
-                        clip: true
-                        selectByMouse: true
-                        text: root.cmdSearchQuery
-                        onTextChanged: root.cmdSearchQuery = text
-
-                        Text {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            visible: !parent.text && !parent.activeFocus
-                            text: "Filter startup commands, apps, or daemons..."
-                            font.family: Style.font
-                            font.pixelSize: Style.px(12)
-                            color: Style.theme.textMuted
-                        }
-                    }
-
-                    Rectangle {
-                        width: 18
-                        height: 18
-                        radius: 9
-                        color: clearCmdSearchHover.hovered ? Style.theme.bgHover : "transparent"
-                        visible: cmdSearchInput.text.length > 0
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "✕"
-                            font.family: Style.font
-                            font.pixelSize: Style.px(11)
-                            color: Style.theme.textSecondary
-                        }
-
-                        HoverHandler { id: clearCmdSearchHover }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: cmdSearchInput.text = ""
-                        }
-                    }
-                }
+                placeholderText: "Filter startup commands, apps, or daemons..."
+                text: root.cmdSearchQuery
+                onTextEdited: (val) => root.cmdSearchQuery = val
             }
 
             // Add Installed App Button

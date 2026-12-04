@@ -49,9 +49,12 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: innerCol.implicitHeight + 12 * 2
         radius: 12
+        clip: true
         color: Style.theme.bgSurface
         border.color: Style.theme.bgBorder
         border.width: 1
+
+        Behavior on implicitHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         ColumnLayout {
             id: innerCol
@@ -90,9 +93,16 @@ ColumnLayout {
                         height: 24
                         radius: 12
                         Layout.alignment: Qt.AlignVCenter
-                        color: active ? root.theme.bgSelected : "transparent"
+                        color: active
+                            ? root.theme.bgSelected
+                            : (pillHover.hovered ? root.theme.bgHover : "transparent")
                         border.color: active ? root.theme.accentPrimary : root.theme.bgBorder
                         border.width: 1
+
+                        Behavior on color { ColorAnimation { duration: 160 } }
+                        Behavior on border.color { ColorAnimation { duration: 160 } }
+
+                        HoverHandler { id: pillHover }
 
                         Text {
                             id: filterPillText
@@ -102,6 +112,8 @@ ColumnLayout {
                             font.pixelSize: Style.px(10)
                             font.bold: active
                             color: active ? root.theme.accentPrimary : root.theme.textSecondary
+
+                            Behavior on color { ColorAnimation { duration: 160 } }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -116,8 +128,36 @@ ColumnLayout {
 
             // Snapshots List
             ColumnLayout {
+                id: snapshotsListCol
                 Layout.fillWidth: true
                 spacing: 8
+
+                Connections {
+                    target: root
+                    function onActiveFilterChanged() {
+                        filterSwitchAnim.restart();
+                    }
+                }
+
+                ParallelAnimation {
+                    id: filterSwitchAnim
+                    NumberAnimation {
+                        target: snapshotsListCol
+                        property: "opacity"
+                        from: 0.0
+                        to: 1.0
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation {
+                        target: snapshotsListCol
+                        property: "Layout.topMargin"
+                        from: 6
+                        to: 0
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 Repeater {
                     model: root.filteredSnapshots

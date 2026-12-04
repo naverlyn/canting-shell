@@ -284,65 +284,14 @@ ColumnLayout {
                     }
 
                     /* Search Input */
-                    Rectangle {
+                    SettingsSearchField {
                         Layout.preferredWidth: 215
-                        height: 32
-                        radius: 7
-                        color: root.theme.bgBase
-                        border.color: ruleSearchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: ruleSearchInput.activeFocus ? 2 : 1
-
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 8
-                            spacing: 6
-
-                            Text {
-                                text: "󰍉"
-                                font.family: root.font
-                                font.pixelSize: Style.px(12)
-                                color: root.theme.textSecondary
-                            }
-
-                            TextInput {
-                                id: ruleSearchInput
-                                Layout.fillWidth: true
-                                font.family: root.font
-                                font.pixelSize: Style.px(12)
-                                color: root.theme.textPrimary
-                                clip: true
-                                selectByMouse: true
-                                onTextChanged: root.ruleSearchQuery = text
-
-                                Text {
-                                    text: "Filter rules (firefox, float, pip)..."
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(11)
-                                    color: root.theme.textMuted
-                                    visible: !ruleSearchInput.text && !ruleSearchInput.activeFocus
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
-
-                            Text {
-                                visible: ruleSearchInput.text.length > 0
-                                text: "✕"
-                                font.family: root.font
-                                font.pixelSize: Style.px(11)
-                                color: root.theme.textSecondary
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        ruleSearchInput.text = "";
-                                        root.ruleSearchQuery = "";
-                                    }
-                                }
-                            }
-                        }
+                        implicitHeight: 32
+                        theme: root.theme
+                        font: root.font
+                        placeholderText: "Filter rules (firefox, float, pip)..."
+                        text: root.ruleSearchQuery
+                        onTextEdited: (val) => root.ruleSearchQuery = val
                     }
                 }
 

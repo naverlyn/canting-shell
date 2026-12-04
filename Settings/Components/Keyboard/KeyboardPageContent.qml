@@ -129,70 +129,16 @@ ColumnLayout {
                 /* Search Bar Row */
                 Item {
                     Layout.fillWidth: true
-                    height: 48
+                    height: 42
 
-                    Rectangle {
+                    SettingsSearchField {
                         anchors.fill: parent
                         anchors.margins: 4
-                        radius: 8
-                        color: root.theme.bgBase
-                        border.color: searchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: searchInput.activeFocus ? 2 : 1
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 10
-                            spacing: 8
-
-                            Text {
-                                text: "󰍉"
-                                font.family: root.font
-                                font.pixelSize: Style.px(14)
-                                color: root.theme.textSecondary
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            TextInput {
-                                id: searchInput
-                                Layout.fillWidth: true
-                                font.family: root.font
-                                font.pixelSize: Style.px(13)
-                                color: root.theme.textPrimary
-                                clip: true
-                                selectByMouse: true
-                                onTextChanged: root.searchQuery = text
-
-                                Text {
-                                    text: "Search shortcuts (e.g. kitty, workspace, toggle)..."
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(12)
-                                    color: root.theme.textSecondary
-                                    visible: !searchInput.text && !searchInput.activeFocus
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
-
-                            Text {
-                                text: "✕"
-                                font.family: root.font
-                                font.pixelSize: Style.px(13)
-                                color: clearSearchMouse.containsMouse ? root.theme.textPrimary : root.theme.textSecondary
-                                visible: searchInput.text.length > 0
-
-                                MouseArea {
-                                    id: clearSearchMouse
-                                    anchors.fill: parent
-                                    anchors.margins: -4
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        searchInput.text = "";
-                                        root.searchQuery = "";
-                                    }
-                                }
-                            }
-                        }
+                        theme: root.theme
+                        font: root.font
+                        placeholderText: "Search shortcuts (e.g. kitty, workspace, toggle)..."
+                        text: root.searchQuery
+                        onTextEdited: (val) => root.searchQuery = val
                     }
                 }
 

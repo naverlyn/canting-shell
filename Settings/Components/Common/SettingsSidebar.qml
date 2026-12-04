@@ -88,16 +88,6 @@ import QtQuick.Layouts
                                 Layout.alignment: Qt.AlignVCenter
                                 verticalAlignment: Text.AlignVCenter
                             }
-
-                            Text {
-                                text: "󰓅"
-                                font.family: hostApp.font
-                                font.pixelSize: Style.px(13)
-                                color: hostApp.theme.textMuted
-                                Layout.alignment: Qt.AlignVCenter
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
                         }
 
                         // Scrollable categorized sections
@@ -111,11 +101,18 @@ import QtQuick.Layouts
                             boundsBehavior: Flickable.StopAtBounds
 
                             ScrollBar.vertical: ScrollBar {
+                                id: sidebarScroll
                                 policy: ScrollBar.AsNeeded
+                                visible: size < 1.0
+                                width: 6
+                                background: Item {}
                                 contentItem: Rectangle {
                                     implicitWidth: 3
                                     radius: 2
-                                    color: hostApp.theme.bgBorder
+                                    color: sidebarScroll.pressed ? hostApp.theme.accentPrimary : hostApp.theme.bgBorder
+                                    opacity: (sidebarScroll.active || sidebarScroll.hovered || sidebarScroll.pressed) ? 0.85 : 0.0
+                                    Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                                    Behavior on color { ColorAnimation { duration: 120 } }
                                 }
                             }
 

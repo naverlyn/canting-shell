@@ -35,42 +35,16 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
 
         // Search input
-        Rectangle {
-            width: 180
-            height: 28
-            radius: 14
-            color: root.theme.bgSurface
-            border.color: searchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-
-            Behavior on border.color { ColorAnimation { duration: 150 } }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 10
-
-                TextInput {
-                    id: searchInput
-                    Layout.fillWidth: true
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    color: root.theme.textPrimary
-                    clip: true
-                    verticalAlignment: TextInput.AlignVCenter
-                    onTextChanged: root.searchQuery = text
-
-                    Text {
-                        anchors.fill: parent
-                        verticalAlignment: Text.AlignVCenter
-                        text: "Search presets..."
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        color: root.theme.textMuted
-                        visible: !searchInput.text && !searchInput.activeFocus
-                    }
-                }
-            }
+        SettingsSearchField {
+            Layout.preferredWidth: 190
+            implicitHeight: 28
+            fontSize: Style.px(11)
+            fillColor: root.theme.bgSurface
+            theme: root.theme
+            font: root.font
+            placeholderText: "Search presets..."
+            text: root.searchQuery
+            onTextEdited: (val) => root.searchQuery = val
         }
     }
 

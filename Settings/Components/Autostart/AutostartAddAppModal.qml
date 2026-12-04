@@ -68,52 +68,13 @@ Rectangle {
             }
 
             // Search box
-            Rectangle {
+            SettingsSearchField {
                 Layout.fillWidth: true
-                height: 36
-                radius: 7
-                color: root.theme.bgBase
-                border.color: addSearchInput.activeFocus
-                    ? root.theme.accentPrimary
-                    : root.theme.bgBorder
-                border.width: 1
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-
-                    Text {
-                        text: "󰍉"
-                        font.family: root.font
-                        font.pixelSize: Style.px(13)
-                        color: addSearchInput.activeFocus
-                            ? root.theme.accentPrimary
-                            : root.theme.textMuted
-                    }
-
-                    TextInput {
-                        id: addSearchInput
-                        Layout.fillWidth: true
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: root.theme.textPrimary
-                        clip: true
-                        selectByMouse: true
-                        text: root.addAppQuery
-                        onTextChanged: root.addAppQuery = text
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !parent.text && !parent.activeFocus
-                            text: "Search applications..."
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            color: root.theme.textMuted
-                        }
-                    }
-                }
+                theme: root.theme
+                font: root.font
+                placeholderText: "Search applications..."
+                text: root.addAppQuery
+                onTextEdited: (val) => root.addAppQuery = val
             }
 
             // Applications List View Box
