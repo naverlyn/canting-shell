@@ -610,14 +610,16 @@ Item {
                                 implicitHeight: 50
                                 Layout.preferredHeight: 50
                                 radius: 10
-                                color: manageRowHov.hovered ? root.theme.bgHover : "transparent"
+                                color: manageRowMouse.containsMouse
+                                    ? Qt.rgba(root.theme.textPrimary.r, root.theme.textPrimary.g, root.theme.textPrimary.b, 0.04)
+                                    : "transparent"
 
-                                Behavior on color { ColorAnimation { duration: 150 } }
-
-                                HoverHandler { id: manageRowHov }
+                                Behavior on color { ColorAnimation { duration: 140 } }
 
                                 MouseArea {
+                                    id: manageRowMouse
                                     anchors.fill: parent
+                                    hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.managePairedExpanded = !root.managePairedExpanded
                                 }
@@ -699,8 +701,8 @@ Item {
 
                                     Text {
                                         text: "›"
-                                        color: manageRowHov.hovered ? root.theme.textPrimary : root.theme.textMuted
-                                        Behavior on color { ColorAnimation { duration: 150 } }
+                                        color: manageRowMouse.containsMouse ? root.theme.textPrimary : root.theme.textMuted
+                                        Behavior on color { ColorAnimation { duration: 140 } }
                                         font.family: root.font
                                         font.pixelSize: Style.px(16)
                                         font.bold: true
