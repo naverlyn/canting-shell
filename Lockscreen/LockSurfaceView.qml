@@ -461,7 +461,15 @@ FocusScope {
     readonly property bool hasAuthModule: {
         if (!currentModules) return false;
         for (let i = 0; i < currentModules.length; i++) {
-            if (currentModules[i] && currentModules[i].type === "auth") return true;
+            if (currentModules[i] && (currentModules[i].type === "auth" || currentModules[i].type === "password")) return true;
+        }
+        return false;
+    }
+
+    readonly property bool hasSeparateUserModule: {
+        if (!currentModules) return false;
+        for (let i = 0; i < currentModules.length; i++) {
+            if (currentModules[i] && currentModules[i].type === "user" && currentModules[i].enabled !== false) return true;
         }
         return false;
     }
@@ -481,7 +489,7 @@ FocusScope {
                 return modelData;
             }
 
-            visible: mData && mData.enabled !== false && mData.type !== "auth"
+            visible: mData && mData.enabled !== false && mData.type !== "auth" && mData.type !== "password"
 
             property real staggerSlideProgress: (surfaceViewRoot.animEnabled && surfaceViewRoot.animStyle === "staggered") ? 1.0 : 0.0
             property real staggerOpacity: (surfaceViewRoot.animEnabled && surfaceViewRoot.animStyle === "staggered") ? 0.0 : 1.0
@@ -605,10 +613,11 @@ FocusScope {
             if (!surfaceViewRoot.currentModules) return null;
             for (let i = 0; i < surfaceViewRoot.currentModules.length; i++) {
                 let m = surfaceViewRoot.currentModules[i];
-                if (m && m.type === "auth") return m;
+                if (m && (m.type === "password" || m.type === "auth")) return m;
             }
             return null;
         }
+        hideUserProfile: surfaceViewRoot.hasSeparateUserModule || Boolean(authMod && authMod.type === "password")
 
         readonly property int _trigger: LockscreenConfig.refreshTrigger
         readonly property string targetHAlign: authMod ? (authMod.halign || "center") : LockscreenConfig.input_halign

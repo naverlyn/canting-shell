@@ -86,7 +86,8 @@ Singleton {
 
     // Master list of available lockscreen building block modules
     readonly property var availableModuleDefs: [
-        { type: "auth",       name: "User & Password",   icon: "󰌾", desc: "User profile avatar, username, and password entry" },
+        { type: "user",       name: "User Profile",      icon: "󰀄", desc: "User profile avatar and username" },
+        { type: "password",   name: "Password Input",    icon: "󰌾", desc: "Password entry box and unlock status" },
         { type: "statusInfo", name: "Keyboard & Uptime", icon: "󰌌", desc: "Keyboard layout and system uptime pill" },
         { type: "clock",      name: "Clock & Date",      icon: "", desc: "Large digital clock with day and date" },
         { type: "weather",    name: "Weather",           icon: "󰖐", desc: "Live weather conditions, temperature and summary" },
@@ -104,7 +105,8 @@ Singleton {
 
     readonly property var defaultModules: [
         { id: "clock_1", type: "clock", name: "Clock & Date", enabled: true, halign: "left", valign: "top", position_x: 48, position_y: -44, color: "$text", fontSize: 90, clockFormat: "24h", showDate: true, showCard: false },
-        { id: "auth_1", type: "auth", name: "User & Password", enabled: true, halign: "center", valign: "center", position_x: 0, position_y: -85, color: "$accent" },
+        { id: "user_1", type: "user", name: "User Profile", enabled: true, halign: "center", valign: "center", position_x: 0, position_y: -115, color: "$accent", showCard: false },
+        { id: "password_1", type: "password", name: "Password Input", enabled: true, halign: "center", valign: "center", position_x: 0, position_y: -15, color: "$accent", showCard: false },
         { id: "weather_1", type: "weather", name: "Weather", enabled: true, halign: "left", valign: "bottom", position_x: 36, position_y: 32, color: "$color10", displayMode: "detailed", showCard: true },
         { id: "media_1", type: "media", name: "Media Player", enabled: true, halign: "center", valign: "bottom", position_x: 0, position_y: 32, color: "$accent", showCard: true },
         { id: "status_1", type: "statusInfo", name: "Keyboard & Uptime", enabled: true, halign: "right", valign: "bottom", position_x: -36, position_y: 32, color: "$accent", showCard: true }
@@ -139,7 +141,8 @@ Singleton {
             }
         }
         let defaultY = 32;
-        if (rightBottomCount > 0 && mType !== "clock" && mType !== "media" && mType !== "auth") {
+        const isCenterAuth = (mType === "auth" || mType === "user" || mType === "password");
+        if (rightBottomCount > 0 && mType !== "clock" && mType !== "media" && !isCenterAuth) {
             defaultY = 32 + (rightBottomCount * 56);
         }
 
@@ -149,11 +152,11 @@ Singleton {
             type: mType,
             name: def.name,
             enabled: true,
-            showCard: (mType !== "clock" && mType !== "auth" && mType !== "customText"),
-            halign: (mType === "clock") ? "left" : ((mType === "media" || mType === "auth") ? "center" : "right"),
-            valign: (mType === "clock") ? "top" : ((mType === "auth") ? "center" : "bottom"),
-            position_x: (mType === "clock") ? 48 : ((mType === "media" || mType === "auth") ? 0 : -36),
-            position_y: (mType === "clock") ? -44 : ((mType === "auth") ? 0 : defaultY),
+            showCard: (mType !== "clock" && !isCenterAuth && mType !== "customText"),
+            halign: (mType === "clock") ? "left" : ((mType === "media" || isCenterAuth) ? "center" : "right"),
+            valign: (mType === "clock") ? "top" : (isCenterAuth ? "center" : "bottom"),
+            position_x: (mType === "clock") ? 48 : ((mType === "media" || isCenterAuth) ? 0 : -36),
+            position_y: (mType === "clock") ? -44 : (isCenterAuth ? 0 : defaultY),
             color: (mType === "clock") ? "$text" : "$accent",
             fontSize: (mType === "clock") ? 90 : 13
         };
@@ -174,6 +177,16 @@ Singleton {
             newMod.valign = "center";
             newMod.position_x = 0;
             newMod.position_y = -85;
+        } else if (mType === "user") {
+            newMod.halign = "center";
+            newMod.valign = "center";
+            newMod.position_x = 0;
+            newMod.position_y = -115;
+        } else if (mType === "password") {
+            newMod.halign = "center";
+            newMod.valign = "center";
+            newMod.position_x = 0;
+            newMod.position_y = -15;
         } else if (mType === "notifications") {
             newMod.halign = "left";
             newMod.valign = "center";

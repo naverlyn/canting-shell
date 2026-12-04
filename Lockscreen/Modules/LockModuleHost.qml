@@ -23,12 +23,14 @@ Item {
     Loader {
         id: loader
         anchors.fill: parent
-        active: hostRoot.visible && Boolean(hostRoot.moduleData && hostRoot.moduleData.enabled !== false && (hostRoot.previewMode || hostRoot.modType !== "auth"))
+        active: hostRoot.visible && Boolean(hostRoot.moduleData && hostRoot.moduleData.enabled !== false && (hostRoot.previewMode || (hostRoot.modType !== "auth" && hostRoot.modType !== "password")))
 
         sourceComponent: {
             switch(hostRoot.modType) {
                 case "clock": return clockComp;
                 case "auth": return authComp;
+                case "user": return userComp;
+                case "password": return passwordComp;
                 case "statusInfo": return statusInfoComp;
                 case "media": return mediaComp;
                 case "notifications":
@@ -50,6 +52,28 @@ Item {
     Component {
         id: clockComp
         ClockModule {
+            theme: hostRoot.theme
+            font: hostRoot.font
+            moduleData: hostRoot.moduleData
+            previewMode: hostRoot.previewMode
+            scaleFactor: hostRoot.scaleFactor
+        }
+    }
+
+    Component {
+        id: userComp
+        UserProfileModule {
+            theme: hostRoot.theme
+            font: hostRoot.font
+            moduleData: hostRoot.moduleData
+            previewMode: hostRoot.previewMode
+            scaleFactor: hostRoot.scaleFactor
+        }
+    }
+
+    Component {
+        id: passwordComp
+        PasswordModule {
             theme: hostRoot.theme
             font: hostRoot.font
             moduleData: hostRoot.moduleData

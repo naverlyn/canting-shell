@@ -52,7 +52,7 @@ Rectangle {
     property bool editShowSeconds: moduleData && moduleData.showSeconds !== undefined ? Boolean(moduleData.showSeconds) : false
     property bool editShowCard: (moduleData && moduleData.showCard !== undefined)
         ? Boolean(moduleData.showCard)
-        : (modType !== "clock" && modType !== "auth" && modType !== "customText")
+        : (modType !== "clock" && modType !== "auth" && modType !== "user" && modType !== "password" && modType !== "customText")
     property string editDisplayMode: moduleData && moduleData.displayMode ? moduleData.displayMode : (modType === "media" ? "compact" : (modType === "notifications" ? "full" : "detailed"))
     property int editMaxVisible: moduleData && moduleData.maxVisible !== undefined ? Number(moduleData.maxVisible) : 3
     property bool editShowContent: moduleData && moduleData.showContent !== undefined ? Boolean(moduleData.showContent) : true
@@ -76,7 +76,7 @@ Rectangle {
         const nextShowSeconds = moduleData.showSeconds !== undefined ? Boolean(moduleData.showSeconds) : false;
         const nextShowCard = moduleData.showCard !== undefined
             ? Boolean(moduleData.showCard)
-            : (modType !== "clock" && modType !== "auth" && modType !== "customText");
+            : (modType !== "clock" && modType !== "auth" && modType !== "user" && modType !== "password" && modType !== "customText");
         const nextDisplayMode = moduleData.displayMode
             ? String(moduleData.displayMode)
             : (modType === "media" ? "compact" : (modType === "notifications" ? "full" : "detailed"));
@@ -416,11 +416,11 @@ Rectangle {
                 }
             }
 
-            RowDivider { visible: cardRoot.modType !== "auth" }
+            RowDivider { visible: cardRoot.modType !== "auth" && cardRoot.modType !== "user" && cardRoot.modType !== "password" }
 
             // Card Background Toggle (available for all visual modules)
             SettingToggleRow {
-                visible: cardRoot.modType !== "auth"
+                visible: cardRoot.modType !== "auth" && cardRoot.modType !== "user" && cardRoot.modType !== "password"
                 title: "Show Card Background"
                 checked: cardRoot.editShowCard
                 onToggled: (st) => {

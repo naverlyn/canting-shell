@@ -38,7 +38,7 @@ Rectangle {
     readonly property bool hasAuthModule: {
         if (!liveBlocks) return false;
         for (let i = 0; i < liveBlocks.length; i++) {
-            if (liveBlocks[i] && liveBlocks[i].type === "auth") return true;
+            if (liveBlocks[i] && (liveBlocks[i].type === "auth" || liveBlocks[i].type === "password")) return true;
         }
         return false;
     }

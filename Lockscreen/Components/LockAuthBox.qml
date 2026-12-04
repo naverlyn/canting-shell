@@ -102,6 +102,7 @@ Item {
     }
 
     implicitWidth: Math.max(260, LockscreenConfig.input_width + 20)
+    property bool hideUserProfile: false
     implicitHeight: mainCol.implicitHeight
 
     ColumnLayout {
@@ -112,7 +113,7 @@ Item {
 
         // Avatar Frame
         Item {
-            visible: LockscreenConfig.showUser
+            visible: LockscreenConfig.showUser && !authRoot.hideUserProfile
             Layout.alignment: Qt.AlignHCenter
             width: 104
             height: 104
@@ -198,7 +199,7 @@ Item {
 
         // Username
         Text {
-            visible: LockscreenConfig.showUser
+            visible: LockscreenConfig.showUser && !authRoot.hideUserProfile
             Layout.alignment: Qt.AlignHCenter
             text: authRoot.username
             font.family: authRoot.font
