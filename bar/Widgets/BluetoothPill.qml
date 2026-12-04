@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell.Io
 import "../Components"
+import "../../utils"
 import ".."
 
 Rectangle {
@@ -12,12 +13,18 @@ Rectangle {
   id: btPill
 
   property bool isPinned: false
-  property bool btAvailable: true
-  property bool btEnabled: false
-  property string connectedDeviceName: ""
+  readonly property bool btAvailable: BluetoothService.available
+  readonly property bool btEnabled: BluetoothService.enabled
+  readonly property string connectedDeviceName: BluetoothService.connectedDeviceName
   property string expandedMac: ""
-  property string busyMac: ""
-  property var deviceList: []
+  readonly property string busyMac: BluetoothService.busyMac
+  readonly property var deviceList: BluetoothService.devices
+
+  onDeviceListChanged: {
+    if (!btPill.expandedMac && deviceList.length > 0 && deviceList[0].connected) {
+      btPill.expandedMac = deviceList[0].mac;
+    }
+  }
 
   readonly property string btIcon: {
     if (!btAvailable || !btEnabled) return "󰂲";
@@ -42,172 +49,34 @@ Rectangle {
 
   HoverHandler { id: btHover }
 
-  Process {
-    id: btScanProc
-    command: [
-      "sh", "-c",
-      "if ! command -v bluetoothctl >/dev/null 2>&1 || [ -z \"$(ls -A /sys/class/bluetooth 2>/dev/null)\" ]; then " +
-      "echo 'STATE:none'; exit 0; fi; " +
-      "if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then echo 'STATE:on'; else echo 'STATE:off'; exit 0; fi; " +
-      "conn_macs=$(bluetoothctl devices Connected 2>/dev/null | awk '{print $2}'); " +
-      "bluetoothctl devices 2>/dev/null | while read -r _ mac name; do " +
-      "[ -z \"$mac\" ] && continue; " +
-      "c='0'; for cm in $conn_macs; do [ \"$cm\" = \"$mac\" ] && c='1' && break; done; " +
-      "printf 'DEV\\t%s\\t%s\\t%s\\n' \"$c\" \"$mac\" \"$name\"; " +
-      "done"
-    ]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const lines = text.trim().split("\n");
-        const devs = [];
-        let firstConn = "";
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
-          if (line.startsWith("STATE:")) {
-            const st = line.substring(6).trim();
-            btPill.btAvailable = (st !== "none");
-            btPill.btEnabled = (st === "on");
-          } else if (line.startsWith("DEV\t")) {
-            const parts = line.split("\t");
-            if (parts.length >= 3) {
-              const c = parts[1] === "1";
-              const mac = parts[2].trim();
-              const name = parts.slice(3).join("\t").trim() || mac;
-              if (c && !firstConn) firstConn = name;
-              devs.push({
-                mac: mac,
-                name: name,
-                connected: c
-              });
-            }
-          }
-        }
-        devs.sort((a, b) => {
-          if (a.connected !== b.connected) return a.connected ? -1 : 1;
-          return a.name.localeCompare(b.name);
-        });
-        btPill.connectedDeviceName = firstConn;
-        btPill.deviceList = devs;
-        if (!btPill.expandedMac && devs.length > 0 && devs[0].connected) {
-          btPill.expandedMac = devs[0].mac;
-        }
-      }
-    }
-  }
-
-  Process {
-    id: btActionProc
-    running: false
-    onExited: {
-      btPill.busyMac = "";
-      btScanProc.running = true;
-    }
-  }
-
-  Process {
-    id: settingsProc
-    running: false
-  }
-
   function toggleBtRadio() {
-    if (!btPill.btAvailable) return;
-    const next = !btPill.btEnabled;
-    btPill.btEnabled = next;
-    if (!next) {
-      btPill.connectedDeviceName = "";
-      btPill.deviceList = [];
-    }
-    btActionProc.command = next
-      ? ["sh", "-c", "rfkill unblock bluetooth 2>/dev/null || true; bluetoothctl power on"]
-      : ["bluetoothctl", "power", "off"];
-    btActionProc.running = true;
+    BluetoothService.toggleRadio();
   }
 
   function toggleDeviceConnection(mac, isConnected) {
-    btPill.busyMac = mac;
-    btActionProc.command = ["bluetoothctl", isConnected ? "disconnect" : "connect", mac];
-    btActionProc.running = true;
+    BluetoothService.toggleDeviceConnection(mac, isConnected);
   }
 
   function openMoreBtSettings() {
     btPill.isPinned = false;
-    settingsProc.command = ["sh", "-c", "qs ipc call settings open bluetooth 2>/dev/null || quickshell ipc call settings open bluetooth 2>/dev/null"];
-    settingsProc.running = true;
+    Quickshell.execDetached(["sh", "-c", "qs ipc call settings open bluetooth 2>/dev/null || quickshell ipc call settings open bluetooth 2>/dev/null"]);
   }
 
-  Timer {
-    interval: btProvider.isDetailsActive ? 5000 : 15000
-    running: btPill.btAvailable || btProvider.isDetailsActive
-    repeat: true
-    onTriggered: if (!btScanProc.running) btScanProc.running = true
-  }
-
-  Item {
+  SharedPopupProvider {
     id: btProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: btPill
-    property var barItem: hostContainer
-    property var hostRoot: btPill.hostRoot
-    property bool hovered: btHover.hovered || btMouse.containsMouse
-    property bool pinned: btPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === btProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Bluetooth"
-    property string icon: "󰂯"
-    property color accent: hostContainer.wAccent("bluetooth", hostRoot.theme.accentPrimary)
-    property bool hideHeader: true
-    property int preferredWidth: 304
-    property int preferredHeight: 0
-    property var rows: []
+    target: btPill
+    barItem: hostContainer
+    hostRoot: btPill.hostRoot
+    hovered: btHover.hovered || btMouse.containsMouse
+    pinned: btPill.isPinned
+    title: "Bluetooth"
+    icon: "󰂯"
+    accent: hostContainer.wAccent("bluetooth", hostRoot.theme.accentPrimary)
+    preferredWidth: 304
+    onIsDetailsActiveChanged: BluetoothService.fastPoll = isDetailsActive
+    onActivated: BluetoothService.refresh()
 
-    Timer {
-      id: btCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!btProvider.hovered && !btProvider.isSharedCardHovered) {
-          btProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === btProvider && !btProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== btProvider && hostContainer.activeInfoProvider.pinned) return;
-        btCloseTimer.stop();
-        effectiveHovered = true;
-        hostContainer.activeInfoProvider = btProvider;
-        if (!btScanProc.running) btScanProc.running = true;
-      } else if (!isSharedCardHovered) {
-        btCloseTimer.restart();
-      }
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { btCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) btCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== btProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = btProvider;
-        if (!btScanProc.running) btScanProc.running = true;
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === btProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === btProvider) hostContainer.activeInfoProvider = null;
-    }
-
-    property Component contentComponent: Component {
+    contentComponent: Component {
       ColumnLayout {
         spacing: 8
         readonly property var th: btProvider.theme
@@ -242,12 +111,12 @@ Rectangle {
               text: "󰑐"
               font.family: btProvider.font
               font.pixelSize: 13
-              color: btScanProc.running ? btProvider.accent : (btRefHov.hovered ? th.textPrimary : th.textSecondary)
+              color: BluetoothService.scanning ? btProvider.accent : (btRefHov.hovered ? th.textPrimary : th.textSecondary)
             }
             MouseArea {
               anchors.fill: parent
               cursorShape: Qt.PointingHandCursor
-              onClicked: if (!btScanProc.running) btScanProc.running = true
+              onClicked: BluetoothService.refresh()
             }
           }
 

@@ -95,12 +95,16 @@ ColumnLayout {
                             delegate: Rectangle {
                                 id: layPresetBtn
                                 required property var modelData
+                                readonly property bool isCurrent: NotificationService.activeLayoutPreset === modelData.id
+
                                 implicitWidth: layPresetTxt.implicitWidth + 16
                                 height: 28
                                 radius: 6
-                                color: layPresetHover.hovered ? root.theme.bgHover : root.theme.bgSurface
-                                border.color: layPresetHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                                border.width: 1
+                                color: isCurrent
+                                    ? root.theme.bgSelected
+                                    : (layPresetHover.hovered ? root.theme.bgHover : "transparent")
+                                border.color: isCurrent ? root.theme.accentPrimary : "transparent"
+                                border.width: isCurrent ? 1 : 0
                                 scale: layPresetMouse.pressed ? 0.95 : 1.0
 
                                 Behavior on color { ColorAnimation { duration: 130 } }
@@ -115,8 +119,9 @@ ColumnLayout {
                                     text: layPresetBtn.modelData.label
                                     font.family: root.font
                                     font.pixelSize: Style.px(11)
-                                    font.bold: true
-                                    color: layPresetHover.hovered ? root.theme.accentPrimary : root.theme.textPrimary
+                                    font.bold: layPresetBtn.isCurrent
+                                    color: layPresetBtn.isCurrent ? root.theme.accentPrimary : root.theme.textPrimary
+                                    Behavior on color { ColorAnimation { duration: 130 } }
                                 }
 
                                 MouseArea {

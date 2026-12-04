@@ -92,72 +92,23 @@ Rectangle {
     onTriggered: WifiService.refreshStatus()
   }
 
-  Item {
+  SharedPopupProvider {
     id: wifiProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: wifiPill
-    property var barItem: hostContainer
-    property var hostRoot: wifiPill.hostRoot
-    property bool hovered: wifiHover.hovered || wifiMouse.containsMouse
-    property bool pinned: wifiPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === wifiProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Wi-Fi"
-    property string icon: "󰖩"
-    property color accent: hostContainer.wAccent("wifi", hostRoot.theme.accentPrimary)
-    property bool hideHeader: true
-    property int preferredWidth: 304
-    property int preferredHeight: 0
-    property var rows: []
-
-    Timer {
-      id: wifiCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!wifiProvider.hovered && !wifiProvider.isSharedCardHovered) {
-          wifiProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === wifiProvider && !wifiProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== wifiProvider && hostContainer.activeInfoProvider.pinned) return;
-        wifiCloseTimer.stop();
-        effectiveHovered = true;
-        hostContainer.activeInfoProvider = wifiProvider;
-        WifiService.refreshStatus();
-        if (wifiPill.wifiEnabled) WifiService.scan(false);
-      } else if (!isSharedCardHovered) {
-        wifiCloseTimer.restart();
-      }
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { wifiCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) wifiCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== wifiProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = wifiProvider;
-        WifiService.refreshStatus();
-        if (wifiPill.wifiEnabled) WifiService.scan(false);
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === wifiProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === wifiProvider) hostContainer.activeInfoProvider = null;
+    target: wifiPill
+    barItem: hostContainer
+    hostRoot: wifiPill.hostRoot
+    hovered: wifiHover.hovered || wifiMouse.containsMouse
+    pinned: wifiPill.isPinned
+    title: "Wi-Fi"
+    icon: "󰖩"
+    accent: hostContainer.wAccent("wifi", hostRoot.theme.accentPrimary)
+    preferredWidth: 304
+    onActivated: {
+      WifiService.refreshStatus();
+      if (wifiPill.wifiEnabled) WifiService.scan(false);
     }
 
-    property Component contentComponent: Component {
+    contentComponent: Component {
       ColumnLayout {
         spacing: 8
         readonly property var th: wifiProvider.theme

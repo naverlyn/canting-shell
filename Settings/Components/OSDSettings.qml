@@ -110,28 +110,11 @@ Item {
     }
 
     /* Main Scrollable View */
-    Flickable {
+    SettingsScrollPage {
         id: mainFlickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 32
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        contentSpacing: 16
+        bottomPadding: 32
         interactive: !(oSDPlacementTimingInst.marginXMouseRef && oSDPlacementTimingInst.marginXMouseRef.pressed) && !(oSDPlacementTimingInst.marginYMouseRef && oSDPlacementTimingInst.marginYMouseRef.pressed) && !(oSDPlacementTimingInst.timeoutMouseRef && oSDPlacementTimingInst.timeoutMouseRef.pressed)
-
-        ScrollBar.vertical: ScrollBar {
-            id: vertScroll
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: mainFlickable.width - (vertScroll.visible ? 12 : 0)
-            spacing: 20
 
             /* Page Title & Subtitle */
             RowLayout {
@@ -160,7 +143,6 @@ Item {
                 }
 
                 ActionButton {
-                    iconText: "󰁯"
                     label: "Backup & Restore"
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     onClicked: openBackupProc.running = true
@@ -215,6 +197,5 @@ Item {
                 id: oSDPlacementTimingInst
                 root: root
             }
-        }
     }
 }

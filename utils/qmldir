@@ -1,0 +1,5 @@
+singleton AppUsageService 1.0 AppUsageService.qml
+singleton BluetoothService 1.0 BluetoothService.qml
+singleton BrightnessService 1.0 BrightnessService.qml
+singleton HyprlandEnv 1.0 HyprlandEnv.qml
+JsonConfigStore 1.0 JsonConfigStore.qml

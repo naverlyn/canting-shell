@@ -136,7 +136,6 @@ ColumnLayout {
                     Item { Layout.fillWidth: true }
 
                     ActionButton {
-                        iconText: previewSection.composerExpanded ? "󰅃" : "󰏫"
                         label: previewSection.composerExpanded ? "Hide Test Editor" : "Customize Test"
                         btnHeight: 28
                         onClicked: previewSection.composerExpanded = !previewSection.composerExpanded
@@ -225,11 +224,6 @@ ColumnLayout {
                         anchors.centerIn: parent
                         spacing: 5
 
-                        Rectangle {
-                            width: 6; height: 6; radius: 3
-                            color: root.theme.accentPrimary
-                        }
-
                         Text {
                             text: "Selected: " + root.getInspectorLabel(root.selectedInspectorBlock) + " 󰁅"
                             font.family: root.font
@@ -280,7 +274,7 @@ ColumnLayout {
                     opacity: NotificationService.cardOpacity
                     color: root.theme.bgBase
                     border.color: NotificationService.composerUrgency === NotificationUrgency.Critical
-                        ? (root.theme.accentRed ?? "#f7768e")
+                        ? root.theme.accentRed
                         : (NotificationService.composerUrgency === NotificationUrgency.Low
                             ? root.withAlpha(root.theme.textMuted, 0.5)
                             : root.withAlpha(root.theme.accentPrimary, 0.65))
@@ -290,7 +284,7 @@ ColumnLayout {
                     readonly property int simPad: NotificationService.cardPadding
                     readonly property string stripPos: NotificationService.showAccentStrip ? NotificationService.accentStripPosition : "none"
                     readonly property color urgencyCol: {
-                        if (NotificationService.composerUrgency === NotificationUrgency.Critical) return root.theme.accentRed ?? "#f7768e";
+                        if (NotificationService.composerUrgency === NotificationUrgency.Critical) return root.theme.accentRed;
                         if (NotificationService.composerUrgency === NotificationUrgency.Low) return root.theme.textSecondary;
                         return root.theme.accentPrimary;
                     }

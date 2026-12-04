@@ -243,28 +243,9 @@ Rectangle {
                             }
                         }
 
-                        Rectangle {
-                            width: 44
-                            height: 24
-                            radius: 12
-                            color: WallpaperService.autoSyncPalette ? root.theme.accentPrimary : root.theme.bgSelected
-                            border.color: root.theme.bgBorder
-                            border.width: 1
-                            Layout.alignment: Qt.AlignVCenter
-
-                            Behavior on color { ColorAnimation { duration: 160 } }
-
-                            Rectangle {
-                                width: 18
-                                height: 18
-                                radius: 9
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: WallpaperService.autoSyncPalette ? parent.width - width - 3 : 3
-                                color: WallpaperService.autoSyncPalette ? root.theme.textPrimary : root.theme.textMuted
-
-                                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                Behavior on color { ColorAnimation { duration: 160 } }
-                            }
+                        SwitchToggle {
+                            checked: WallpaperService.autoSyncPalette
+                            interactive: false
                         }
                     }
                 }
@@ -272,10 +253,9 @@ Rectangle {
         }
 
         // Horizontal Separator
-        Rectangle {
-            Layout.fillWidth: true
-            height: 1
-            color: root.theme.bgBorder
+        RowDivider {
+            sideMargin: 0
+            alpha: 1.0
         }
 
         // Bottom Row: Target Display Selector (when multi-monitor) & Wallpaper Type Selector
@@ -299,7 +279,8 @@ Rectangle {
 
                 Rectangle {
                     id: dispSegmentTrack
-                    implicitWidth: Math.max(260, dispSegRow.implicitWidth + 8)
+                    implicitWidth: Math.max(260, dispSegRow.implicitWidth + 6)
+                    Layout.preferredWidth: implicitWidth
                     height: 30
                     radius: 7
                     color: root.theme.bgBase
@@ -318,20 +299,21 @@ Rectangle {
                         }
                         return 0;
                     }
-                    readonly property real cellWidth: count > 0 ? (width - 6 - ((count - 1) * 4)) / count : width
+                    readonly property Item activeBtn: dispSegRepeater.count > activeIdx ? dispSegRepeater.itemAt(activeIdx) : null
 
                     Rectangle {
                         id: dispSegmentThumb
                         y: 3
                         height: parent.height - 6
-                        width: dispSegmentTrack.cellWidth
-                        x: 3 + dispSegmentTrack.activeIdx * (dispSegmentTrack.cellWidth + 4)
+                        width: dispSegmentTrack.activeBtn ? dispSegmentTrack.activeBtn.width : 0
+                        x: dispSegmentTrack.activeBtn ? (3 + dispSegmentTrack.activeBtn.x) : 3
                         radius: 5
                         color: root.theme.bgSelected
                         border.color: root.theme.accentPrimary
                         border.width: 1
 
                         Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                     }
 
                     RowLayout {
@@ -341,6 +323,7 @@ Rectangle {
                         spacing: 4
 
                         Repeater {
+                            id: dispSegRepeater
                             model: dispSegmentTrack.options
 
                             delegate: Rectangle {
@@ -349,7 +332,9 @@ Rectangle {
                                 required property int index
                                 readonly property bool isSel: dispSegmentTrack.activeIdx === index
 
-                                Layout.fillWidth: true
+                                implicitWidth: dispSegLabel.implicitWidth + 22
+                                Layout.preferredWidth: implicitWidth
+                                Layout.minimumWidth: implicitWidth
                                 Layout.fillHeight: true
                                 radius: 5
                                 color: !isSel && dispSegHover.hovered ? root.theme.bgHover : "transparent"
@@ -358,6 +343,7 @@ Rectangle {
                                 HoverHandler { id: dispSegHover }
 
                                 Text {
+                                    id: dispSegLabel
                                     anchors.centerIn: parent
                                     text: dispSegBtn.modelData.label
                                     font.family: root.font

@@ -10,7 +10,7 @@ Item {
 
     anchors.fill: parent
     anchors.margins: 24
-    anchors.topMargin: 36
+    anchors.topMargin: 48
     visible: opacity > 0
     opacity: hostApp.currentTab === pageIndex ? 1 : 0
     scale: hostApp.currentTab === pageIndex ? 1 : 0.98

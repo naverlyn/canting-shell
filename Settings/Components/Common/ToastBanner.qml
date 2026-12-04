@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import "../../../utils/ColorUtils.js" as ColorUtils
 
 Rectangle {
     id: toastRoot
@@ -28,11 +27,11 @@ Rectangle {
     height: 36
     radius: 18
     color: toastRoot.isWarning
-        ? ColorUtils.withAlpha(toastRoot.theme.accentRed, 0.25)
-        : (toastRoot.theme.bgSelected || toastRoot.theme.bgSurface || "#283457")
+        ? Style.withAlpha(toastRoot.theme.accentRed, 0.25)
+        : toastRoot.theme.bgSelected
     border.color: toastRoot.isWarning
         ? toastRoot.theme.accentRed
-        : (toastRoot.theme.accentPrimary || "#7aa2f7")
+        : toastRoot.theme.accentPrimary
     border.width: 1.5
     opacity: toastRoot.shown ? 1.0 : 0.0
     scale: toastRoot.shown ? 1.0 : 0.94

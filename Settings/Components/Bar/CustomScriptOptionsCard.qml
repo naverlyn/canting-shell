@@ -421,7 +421,6 @@ ColumnLayout {
                         }
 
                         ActionButton {
-                            iconText: "󰦛"
                             label: "Reset"
                             btnHeight: 32
                             btnEnabled: (BarConfig.customScriptIcon || "󰆍") !== "󰆍"
@@ -514,7 +513,6 @@ ColumnLayout {
                         }
 
                         ActionButton {
-                            iconText: "󰈟"
                             label: self.isImageActive ? "Change PNG..." : "Choose PNG..."
                             btnHeight: 32
                             onClicked: csPngPickerModal.openPicker()

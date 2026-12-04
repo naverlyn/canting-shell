@@ -284,65 +284,14 @@ ColumnLayout {
                     }
 
                     /* Search Input */
-                    Rectangle {
+                    SettingsSearchField {
                         Layout.preferredWidth: 215
-                        height: 32
-                        radius: 7
-                        color: root.theme.bgBase
-                        border.color: ruleSearchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: ruleSearchInput.activeFocus ? 2 : 1
-
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 8
-                            spacing: 6
-
-                            Text {
-                                text: "󰍉"
-                                font.family: root.font
-                                font.pixelSize: Style.px(12)
-                                color: root.theme.textSecondary
-                            }
-
-                            TextInput {
-                                id: ruleSearchInput
-                                Layout.fillWidth: true
-                                font.family: root.font
-                                font.pixelSize: Style.px(12)
-                                color: root.theme.textPrimary
-                                clip: true
-                                selectByMouse: true
-                                onTextChanged: root.ruleSearchQuery = text
-
-                                Text {
-                                    text: "Filter rules (firefox, float, pip)..."
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(11)
-                                    color: root.theme.textMuted
-                                    visible: !ruleSearchInput.text && !ruleSearchInput.activeFocus
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
-
-                            Text {
-                                visible: ruleSearchInput.text.length > 0
-                                text: "✕"
-                                font.family: root.font
-                                font.pixelSize: Style.px(11)
-                                color: root.theme.textSecondary
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        ruleSearchInput.text = "";
-                                        root.ruleSearchQuery = "";
-                                    }
-                                }
-                            }
-                        }
+                        implicitHeight: 32
+                        theme: root.theme
+                        font: root.font
+                        placeholderText: "Filter rules (firefox, float, pip)..."
+                        text: root.ruleSearchQuery
+                        onTextEdited: (val) => root.ruleSearchQuery = val
                     }
                 }
 
@@ -375,30 +324,15 @@ ColumnLayout {
                             spacing: 10
 
                             /* Enable/Disable Checkbox Pill */
-                            Rectangle {
+                            SwitchToggle {
                                 width: 38
                                 height: 22
-                                radius: 11
-                                color: modelData.enabled ? root.theme.accentPrimary : root.theme.bgSelected
+                                implicitWidth: 38
+                                implicitHeight: 22
                                 Layout.alignment: Qt.AlignVCenter
-
-                                Behavior on color { ColorAnimation { duration: 150 } }
-
-                                Rectangle {
-                                    width: 16
-                                    height: 16
-                                    radius: 8
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    x: modelData.enabled ? parent.width - width - 3 : 3
-                                    color: modelData.enabled ? "#ffffff" : root.theme.textPrimary
-                                    Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.toggleWindowRule(modelData.name, !modelData.enabled)
-                                }
+                                checked: modelData.enabled
+                                autoToggle: false
+                                onToggled: (nextState) => root.toggleWindowRule(modelData.name, nextState)
                             }
 
                             /* Rule Name & Match Summary */
@@ -480,35 +414,10 @@ ColumnLayout {
                             }
 
                             /* Edit Button */
-                            Rectangle {
-                                width: 32
-                                height: 28
-                                radius: 6
-                                color: ruleRowRect.isBeingEdited ? root.theme.bgSelected : (editBtnMouse.containsMouse ? root.theme.bgHover : root.theme.bgBase)
-                                border.color: ruleRowRect.isBeingEdited || editBtnMouse.containsMouse ? root.theme.accentPrimary : root.theme.bgBorder
-                                border.width: 1
-                                scale: editBtnMouse.pressed ? 0.94 : 1.0
-
-                                Behavior on color { ColorAnimation { duration: 140 } }
-                                Behavior on border.color { ColorAnimation { duration: 140 } }
-                                Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "󰏫"
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(12)
-                                    color: ruleRowRect.isBeingEdited || editBtnMouse.containsMouse ? root.theme.accentPrimary : root.theme.textPrimary
-                                    Behavior on color { ColorAnimation { duration: 140 } }
-                                }
-
-                                MouseArea {
-                                    id: editBtnMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.startEditingRule(modelData)
-                                }
+                            MiniIconButton {
+                                iconText: "󰏫"
+                                active: ruleRowRect.isBeingEdited
+                                onClicked: root.startEditingRule(modelData)
                             }
                         }
                     }

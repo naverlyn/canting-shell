@@ -134,14 +134,16 @@ ColumnLayout {
 
                         RowLayout {
                             spacing: 8
+                            Layout.minimumWidth: 380
+                            Layout.preferredWidth: 380
+                            Layout.maximumWidth: 380
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
 
                             AppDropdown {
                                 theme: root.theme
                                 font: root.font
-                                Layout.preferredWidth: 276
-                                implicitWidth: 276
-                                menuWidth: 276
+                                Layout.fillWidth: true
+                                menuWidth: width
                                 Layout.alignment: Qt.AlignVCenter
                                 options: [
                                     { desktop: "default",   name: "Default",           desc: "" },
@@ -164,7 +166,6 @@ ColumnLayout {
                             }
 
                             ActionButton {
-                                iconText: "󰐊"
                                 label: "Preview"
                                 btnHeight: 32
                                 onClicked: {
@@ -209,9 +210,10 @@ ColumnLayout {
                 title: "Placeholder Text"
 
                 Rectangle {
-                    width: 240
+                    Layout.preferredWidth: 380
+                    implicitWidth: 380
                     height: 32
-                    radius: 7
+                    radius: 8
                     color: root.theme.bgBase
                     border.color: placeholderInput.activeFocus ? root.theme.accentPrimary : (phHover.hovered ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.4) : root.theme.bgBorder)
                     border.width: 1
@@ -337,7 +339,7 @@ ColumnLayout {
                 }
             }
 
-            RowDivider { sideMargin: 16 }
+            RowDivider {}
 
             // Password Input Outer Border Color
             LockscreenColorDropdownRow {
@@ -359,7 +361,7 @@ ColumnLayout {
                 }
             }
 
-            RowDivider { sideMargin: 16 }
+            RowDivider {}
 
             // Password Input Inner Fill Color
             LockscreenColorDropdownRow {
@@ -381,7 +383,7 @@ ColumnLayout {
                 }
             }
 
-            RowDivider { sideMargin: 16 }
+            RowDivider {}
 
             // Password Input Dots / Font Color
             LockscreenColorDropdownRow {

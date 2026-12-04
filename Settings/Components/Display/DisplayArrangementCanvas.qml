@@ -80,7 +80,7 @@ ColumnLayout {
                 radius: 10
                 color: root.theme.bgBase
                 border.color: root.hasOverlap
-                    ? (root.theme.accentOrange ?? "#ff9e64")
+                    ? root.theme.accentOrange
                     : root.theme.bgBorder
                 border.width: root.hasOverlap ? 1.5 : 1
                 clip: true
@@ -171,16 +171,6 @@ ColumnLayout {
                             anchors.centerIn: parent
                             spacing: 8
 
-                            /* Active status dot */
-                            Rectangle {
-                                width: 7
-                                height: 7
-                                radius: 3.5
-                                color: monTabPill.modelData.disabled
-                                    ? root.theme.textMuted
-                                    : (root.theme.accentGreen ?? root.theme.accentPrimary)
-                            }
-
                             Text {
                                 text: monTabPill.modelData.name
                                 font.family: root.font
@@ -217,8 +207,8 @@ ColumnLayout {
                 visible: root.applyError !== "" || root.hasOverlap
                 height: 38
                 radius: 8
-                color: Qt.rgba((root.theme.accentRed ?? "#f7768e").r, (root.theme.accentRed ?? "#f7768e").g, (root.theme.accentRed ?? "#f7768e").b, 0.14)
-                border.color: root.theme.accentRed ?? "#f7768e"
+                color: Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.14)
+                border.color: root.theme.accentRed
                 border.width: 1
 
                 RowLayout {
@@ -235,7 +225,7 @@ ColumnLayout {
                         font.family: root.font
                         font.pixelSize: Style.px(11)
                         font.bold: true
-                        color: root.theme.accentRed ?? "#f7768e"
+                        color: root.theme.accentRed
                         elide: Text.ElideRight
                     }
 
@@ -245,7 +235,7 @@ ColumnLayout {
                         font.family: root.font
                         font.pixelSize: Style.px(11)
                         font.bold: true
-                        color: root.theme.accentRed ?? "#f7768e"
+                        color: root.theme.accentRed
 
                         MouseArea {
                             anchors.fill: parent

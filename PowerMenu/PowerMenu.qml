@@ -201,7 +201,8 @@ Scope {
 
     Loader {
         active: root.panelVisible
-        sourceComponent: PowerMenuOverlay {
+        sourceComponent: Component {
+            PowerMenuOverlay {
             theme: root.theme || Theme
             font: root.font
             actions: root.actions
@@ -217,6 +218,7 @@ Scope {
             onActionTriggered: (index) => root.triggerAction(index)
             onActionConfirmed: (index) => root.executeAction(index)
             onSelectionChanged: (index) => { root.selectedIndex = index; }
+            }
         }
     }
 }

@@ -8,7 +8,6 @@
 
 import QtQuick
 import QtQuick.Layouts
-import "../../utils/ColorUtils.js" as ColorUtils
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
@@ -54,7 +53,7 @@ Item {
     }
 
     function withAlpha(col, alpha) {
-        return ColorUtils.withAlpha(col, alpha);
+        return Style.withAlpha(col, alpha);
     }
 
     function isDragCompatibleWithPanel(panelIdx) {
@@ -219,27 +218,11 @@ Item {
         return false;
     }
 
-    Flickable {
+    SettingsScrollPage {
         id: ccFlickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 24
-        clip: true
+        contentSpacing: 16
+        bottomPadding: 24
         interactive: !root.isDraggingBlock
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: parent.width - 10
-            spacing: 18
 
             // Page Header Row (matches BarSettings.qml)
             RowLayout {
@@ -259,7 +242,6 @@ Item {
                 Item { Layout.fillWidth: true }
 
                 ActionButton {
-                    iconText: "󰦛"
                     label: root.confirmReset ? "Confirm Reset?" : "Reset to Default"
                     danger: true
                     onClicked: {
@@ -335,7 +317,6 @@ Item {
                     }
                 }
             }
-        }
     }
 
     ControlCenterDragGhost {

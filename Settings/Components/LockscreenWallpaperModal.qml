@@ -141,42 +141,17 @@ PanelWindow {
                 }
 
                 // Search Filter Input
-                Rectangle {
+                SettingsSearchField {
                     Layout.preferredWidth: 220
                     Layout.preferredHeight: 32
                     Layout.alignment: Qt.AlignVCenter
-                    radius: 8
-                    color: root.theme.bgSurface
-                    border.color: searchField.activeFocus ? root.theme.accentPrimary : (searchHover.hovered ? Style.withAlpha(root.theme.accentPrimary, 0.4) : root.theme.bgBorder)
-                    border.width: 1
-
-                    Behavior on border.color { ColorAnimation { duration: 140 } }
-                    HoverHandler { id: searchHover }
-
-                    TextInput {
-                        id: searchField
-                        anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        verticalAlignment: TextInput.AlignVCenter
-                        text: root.searchText
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        color: root.theme.textPrimary
-                        clip: true
-
-                        onTextChanged: root.searchText = text
-
-                        Text {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            visible: parent.text === "" && !parent.activeFocus
-                            text: "Search wallpapers..."
-                            font.family: root.font
-                            font.pixelSize: Style.px(11)
-                            color: root.theme.textMuted
-                        }
-                    }
+                    fontSize: Style.px(11)
+                    fillColor: root.theme.bgSurface
+                    theme: root.theme
+                    font: root.font
+                    placeholderText: "Search wallpapers..."
+                    text: root.searchText
+                    onTextEdited: (val) => root.searchText = val
                 }
 
                 // Rescan Button (Modern secondary action button)

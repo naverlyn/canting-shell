@@ -24,6 +24,17 @@ QtObject {
     readonly property bool fontAntialiasing: (theme && theme.fontAntialiasing !== undefined) ? theme.fontAntialiasing : true
     readonly property int fontRenderTypeEnum: (theme && theme.fontRenderTypeEnum !== undefined) ? theme.fontRenderTypeEnum : Text.QtRendering
 
+    // Standard layout & motion tokens
+    readonly property int cardRadius: 12
+    readonly property int controlRadius: 8
+    readonly property int smallRadius: 6
+    readonly property int sectionSpacing: 16
+    readonly property int rowSpacing: 12
+    readonly property int cardPadding: 14
+    readonly property int animFast: 120
+    readonly property int animNormal: 160
+    readonly property int animSlow: 220
+
     function px(baseSize) {
         return Math.max(8, Math.round((Number(baseSize) || 12) * fontScale));
     }

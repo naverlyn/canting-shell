@@ -127,20 +127,14 @@ Item {
         }
     }
 
-    Flickable {
-        anchors.fill: parent
-        contentHeight: mainLayout.implicitHeight + 16
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+    SettingsScrollPage {
+        showScrollBar: false
+        contentSpacing: 16
+        bottomPadding: 16
 
-        ColumnLayout {
-            id: mainLayout
-            width: parent.width
-            spacing: 16
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
 
                 Text {
                     text: "About System"
@@ -157,13 +151,11 @@ Item {
                 }
 
                 ActionButton {
-                    iconText: "󰆏"
                     label: "Copy Info"
                     onClicked: root.copyAllInfo()
                 }
 
                 ActionButton {
-                    iconText: "󰑐"
                     label: "Refresh"
                     onClicked: {
                         sysInfoProc.running = false;
@@ -201,7 +193,6 @@ Item {
                 uptimeStr: root.uptimeStr
                 onRowCopied: (label, value) => root.copyText(value, "Copied " + label)
             }
-        }
     }
 
 }

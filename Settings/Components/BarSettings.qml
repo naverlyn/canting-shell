@@ -413,7 +413,7 @@ Item {
     }
 
     function withAlpha(col, alpha) {
-        return ColorUtils.withAlpha(col, alpha);
+        return Style.withAlpha(col, alpha);
     }
 
     readonly property int _colorRevision: {
@@ -591,26 +591,10 @@ Item {
         }
     }
 
-    Flickable {
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 24
-        clip: true
+    SettingsScrollPage {
+        contentSpacing: 16
+        bottomPadding: 24
         interactive: !root.isDraggingBlock
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: parent.width - 10
-            spacing: 18
 
             RowLayout {
                 Layout.fillWidth: true
@@ -636,14 +620,12 @@ Item {
 
                 ActionButton {
                     visible: root.showHeaderActions
-                    iconText: "󰁯"
                     label: "Backup & Restore"
                     onClicked: openBackupProc.running = true
                 }
 
                 ActionButton {
                     visible: root.showHeaderActions
-                    iconText: "󰦛"
                     label: root.confirmReset ? "Confirm Reset?" : "Reset to Default"
                     danger: true
                     onClicked: {
@@ -744,7 +726,6 @@ Item {
                     }
                 }
             }
-        }
     }
 
     DragGhostCard {

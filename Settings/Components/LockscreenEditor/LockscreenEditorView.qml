@@ -324,63 +324,6 @@ ColumnLayout {
             id: modulesPool
             hostRoot: mainCol.root
         }
-
-        // Active Configured Modules List with Edit / Custom Cmd Capabilities
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            visible: LockscreenConfig.modules && LockscreenConfig.modules.length > 0
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: 4
-                Layout.rightMargin: 4
-
-                Text {
-                    text: "Configured Modules (" + (LockscreenConfig.modules ? LockscreenConfig.modules.length : 0) + ")"
-                    font.family: root.font
-                    font.pixelSize: Style.px(13)
-                    font.bold: true
-                    color: root.theme.textSecondary
-                }
-
-                Item { Layout.fillWidth: true }
-            }
-
-            Repeater {
-                model: LockscreenConfig.modules ? LockscreenConfig.modules.length : 0
-
-                LockscreenModuleCard {
-                    required property int index
-                    readonly property var itemData: (LockscreenConfig.modules && index >= 0 && index < LockscreenConfig.modules.length)
-                        ? LockscreenConfig.modules[index]
-                        : ({})
-                    readonly property string modKey: (itemData && itemData.id) ? String(itemData.id) : ("idx_" + index)
-
-                    moduleData: itemData
-                    moduleIndex: index
-                    theme: root.theme
-                    font: root.font
-                    isExpanded: Boolean(mainCol.expandedById && mainCol.expandedById[modKey])
-
-                    onExpandedToggled: (exp) => {
-                        let mapCopy = Object.assign({}, mainCol.expandedById || {});
-                        if (exp) mapCopy[modKey] = true;
-                        else delete mapCopy[modKey];
-                        mainCol.expandedById = mapCopy;
-                    }
-
-                    onModuleSaved: (idx, payload) => {
-                        if (root.updateModule) root.updateModule(idx, payload);
-                        else LockscreenConfig.updateModule(idx, payload);
-                    }
-                    onModuleDeleted: (idx) => {
-                        if (root.deleteModule) root.deleteModule(idx);
-                        else LockscreenConfig.deleteModule(idx);
-                    }
-                }
-            }
-        }
     }
 
     /* --- 2. Background & Visual Filters Group (Below Stage) --- */
@@ -646,5 +589,62 @@ ColumnLayout {
     /* --- 3. Input Field & Authentication Group (Below Stage) --- */
     LockscreenInputFieldAuthentication {
         root: mainCol.root
+    }
+
+    /* --- 4. Active Configured Modules List (Bottom) --- */
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: LockscreenConfig.modules && LockscreenConfig.modules.length > 0
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: 4
+            Layout.rightMargin: 4
+
+            Text {
+                text: "Configured Modules (" + (LockscreenConfig.modules ? LockscreenConfig.modules.length : 0) + ")"
+                font.family: root.font
+                font.pixelSize: Style.px(13)
+                font.bold: true
+                color: root.theme.textSecondary
+            }
+
+            Item { Layout.fillWidth: true }
+        }
+
+        Repeater {
+            model: LockscreenConfig.modules ? LockscreenConfig.modules.length : 0
+
+            LockscreenModuleCard {
+                required property int index
+                readonly property var itemData: (LockscreenConfig.modules && index >= 0 && index < LockscreenConfig.modules.length)
+                    ? LockscreenConfig.modules[index]
+                    : ({})
+                readonly property string modKey: (itemData && itemData.id) ? String(itemData.id) : ("idx_" + index)
+
+                moduleData: itemData
+                moduleIndex: index
+                theme: root.theme
+                font: root.font
+                isExpanded: Boolean(mainCol.expandedById && mainCol.expandedById[modKey])
+
+                onExpandedToggled: (exp) => {
+                    let mapCopy = Object.assign({}, mainCol.expandedById || {});
+                    if (exp) mapCopy[modKey] = true;
+                    else delete mapCopy[modKey];
+                    mainCol.expandedById = mapCopy;
+                }
+
+                onModuleSaved: (idx, payload) => {
+                    if (root.updateModule) root.updateModule(idx, payload);
+                    else LockscreenConfig.updateModule(idx, payload);
+                }
+                onModuleDeleted: (idx) => {
+                    if (root.deleteModule) root.deleteModule(idx);
+                    else LockscreenConfig.deleteModule(idx);
+                }
+            }
+        }
     }
 }

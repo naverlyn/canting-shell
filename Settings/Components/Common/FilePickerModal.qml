@@ -24,6 +24,12 @@ PanelWindow {
     focusable: true
     color: "transparent"
 
+    Shortcut {
+        sequence: "Escape"
+        enabled: modal.visible
+        onActivated: modal.visible = false
+    }
+
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "quickshell-file-picker"

@@ -602,29 +602,13 @@ Item {
     }
 
     /* Main Scrollable View */
-    Flickable {
+    SettingsScrollPage {
         id: dispFlickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 36
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        contentSpacing: 16
+        bottomPadding: 36
         interactive: !displayIlluminationBrightnessInst.sliderMouseRef.pressed
 
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: parent.width - 10
-            spacing: 20
-
-            /* Page Header with Active Count Badge & Quick Actions */
+            /* Page Header & Quick Actions */
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
@@ -638,35 +622,10 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                 }
 
-                /* Connected count badge */
-                Rectangle {
-                    visible: root.editState.length > 0
-                    height: 22
-                    implicitWidth: countBadgeText.implicitWidth + 14
-                    radius: 11
-                    color: Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.14)
-                    border.color: Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.35)
-                    border.width: 1
-                    Layout.alignment: Qt.AlignVCenter
-
-                    Text {
-                        id: countBadgeText
-                        anchors.centerIn: parent
-                        text: root.editState.length === 1
-                            ? "1 Display"
-                            : (root.activeMonitorCount + " / " + root.editState.length + " Active")
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: root.theme.accentPrimary
-                    }
-                }
-
                 Item { Layout.fillWidth: true }
 
                 /* Refresh Displays Button */
                 ActionButton {
-                    iconText: "󰑐"
                     label: "Refresh"
                     btnHeight: 30
                     onClicked: {
@@ -702,7 +661,6 @@ Item {
             DisplayPowerOptions {
                 root: root
             }
-        }
     }
 
 }

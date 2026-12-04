@@ -620,12 +620,10 @@ Item {
     }
 
     /* Main Scrollable View */
-    Flickable {
+    SettingsScrollPage {
         id: kbFlickable
-        anchors.fill: parent
-        contentHeight: keyboardPageContentInst.implicitHeight + 32
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        contentSpacing: 0
+        bottomPadding: 32
         interactive: !keyboardPageContentInst.keyboardKeyRepeatGroupInstRef.delayMouseRef.pressed && !keyboardPageContentInst.keyboardKeyRepeatGroupInstRef.rateMouseRef.pressed
 
         KeyboardPageContent {

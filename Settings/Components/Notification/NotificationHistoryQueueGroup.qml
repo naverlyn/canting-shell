@@ -84,7 +84,7 @@ ColumnLayout {
                         readonly property bool canClear: root.totalCount > 0
                         opacity: canClear ? 1.0 : 0.4
                         color: clearHover.hovered && canClear ? root.theme.bgHover : root.theme.bgBase
-                        border.color: clearHover.hovered && canClear ? (root.theme.accentRed ?? "#f7768e") : root.theme.bgBorder
+                        border.color: clearHover.hovered && canClear ? root.theme.accentRed : root.theme.bgBorder
                         border.width: 1
                         Layout.alignment: Qt.AlignVCenter
 
@@ -100,7 +100,7 @@ ColumnLayout {
                             font.family: root.font
                             font.pixelSize: Style.px(12)
                             font.bold: true
-                            color: clearBtn.canClear && clearHover.hovered ? (root.theme.accentRed ?? "#f7768e") : root.theme.textPrimary
+                            color: clearBtn.canClear && clearHover.hovered ? root.theme.accentRed : root.theme.textPrimary
                         }
 
                         MouseArea {

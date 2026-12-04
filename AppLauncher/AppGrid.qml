@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import "../bar"
+import "../utils"
 import "../utils/AppFrecencyUtils.js" as AppFrecencyUtils
 import "../ThemeSwitcher"
 
@@ -26,8 +27,7 @@ Scope {
   property real activeNormY: 0.05
   property int activeBarClearance: 0
 
-  property var appUsage: ({})
-  readonly property string usageCachePath: "$HOME/.cache/qs_app_usage.json"
+  readonly property var appUsage: AppUsageService.appUsage
 
   function edgeBarClearance(edgePos) {
     const list = BarConfig.bars || [];
@@ -100,7 +100,7 @@ Scope {
         root.searchQuery = "";
       }
       root.selectedIndex = 0;
-      loadUsageProc.running = true;
+      AppUsageService.load();
     } else {
       Qt.callLater(() => gc());
     }
@@ -109,7 +109,7 @@ Scope {
   Connections {
     target: AppLauncherConfig
     function onUsageCleared() {
-      root.appUsage = ({});
+      AppUsageService.clear();
     }
   }
 
@@ -137,48 +137,16 @@ Scope {
     }
   }
 
-  Process {
-    id: loadUsageProc
-    command: ["sh", "-c", `cat "${root.usageCachePath}" 2>/dev/null || echo '{}'`]
-    running: false
-    stdout: StdioCollector {
-      onStreamFinished: {
-        try {
-          const parsed = JSON.parse(text.trim() || "{}");
-          if (parsed && typeof parsed === "object") root.appUsage = parsed;
-        } catch (e) {
-          root.appUsage = ({});
-        }
-      }
-    }
-  }
-
-  Process {
-    id: saveUsageProc
-    running: false
-  }
-
   function getAppKey(entry) {
-    return AppFrecencyUtils.getAppKey(entry);
+    return AppUsageService.getAppKey(entry);
   }
 
   function getFrecencyScore(entry, usageMap) {
-    return AppFrecencyUtils.getFrecencyScore(entry, usageMap);
+    return AppUsageService.getFrecencyScore(entry, usageMap);
   }
 
   function recordAppLaunch(entry) {
-    const key = getAppKey(entry);
-    if (!key) return;
-    const next = Object.assign({}, root.appUsage);
-    const prev = next[key] || { count: 0, lastUsed: 0 };
-    next[key] = { count: (prev.count || 0) + 1, lastUsed: Date.now() };
-    root.appUsage = next;
-    saveUsageProc.command = [
-      "python3", "-c",
-      "import os, sys; p = os.path.expanduser('~/.cache/qs_app_usage.json'); open(p, 'w').write(sys.argv[1])",
-      JSON.stringify(next)
-    ];
-    saveUsageProc.running = true;
+    AppUsageService.recordAppLaunch(entry);
   }
 
   function launchApp(entry) {

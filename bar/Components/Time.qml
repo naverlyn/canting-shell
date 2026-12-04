@@ -23,13 +23,20 @@ Singleton {
 
   function updateFormattedTime() {
     var d = (clock && clock.date) ? clock.date : new Date();
+    var use24 = true;
+    try {
+      if (typeof BarConfig !== "undefined" && BarConfig && BarConfig.use24Hour !== undefined) {
+        use24 = Boolean(BarConfig.use24Hour);
+      }
+    } catch (e0) {}
     var showSec = true;
     try {
       if (typeof BarConfig !== "undefined" && BarConfig && BarConfig.showSeconds !== undefined) {
         showSec = Boolean(BarConfig.showSeconds);
       }
     } catch (e1) {}
-    root.timeString = Qt.formatDateTime(d, showSec ? "hh:mm:ss" : "hh:mm") || "";
+    var fmt = use24 ? (showSec ? "HH:mm:ss" : "HH:mm") : (showSec ? "hh:mm:ss AP" : "hh:mm AP");
+    root.timeString = Qt.formatDateTime(d, fmt) || "";
 
     var showYr = true;
     try {
@@ -47,6 +54,7 @@ Singleton {
 
   Connections {
     target: (typeof BarConfig !== "undefined") ? BarConfig : null
+    function onUse24HourChanged() { root.updateFormattedTime(); }
     function onShowSecondsChanged() { root.updateFormattedTime(); }
     function onShowYearChanged() { root.updateFormattedTime(); }
   }

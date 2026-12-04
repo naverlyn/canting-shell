@@ -439,9 +439,129 @@ hl.on("hyprland.start", function ()
         return {"success": False, "error": str(e)}
 
 
+def edit_hypr_cmd(cmd_id, new_name, new_cmd):
+    clean_cmd = _strip_desktop_field_codes(new_cmd)
+    if not clean_cmd:
+        return {"success": False, "error": "Command cannot be empty"}
+
+    if cmd_id.startswith("sys_"):
+        if not os.path.isfile(AUTOSTART_LUA):
+            return {"success": False, "error": "AutoStart.lua not found"}
+        raw_key = "_".join(cmd_id.split("_")[2:])
+        escaped = _escape_lua_str(clean_cmd)
+        try:
+            with open(AUTOSTART_LUA, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+
+            # Prefer updating `local <raw_key> = ...` if it exists
+            var_pat = re.compile(rf'^(\s*local\s+{re.escape(raw_key)}\s*=\s*)(.+)$')
+            updated = False
+            new_lines = []
+            for line in lines:
+                m = var_pat.match(line.rstrip("\r\n"))
+                if m and not updated:
+                    updated = True
+                    new_lines.append(f'{m.group(1)}"{escaped}"\n')
+                else:
+                    new_lines.append(line)
+
+            if not updated:
+                call_pat = re.compile(rf'^(\s*)(?:{re.escape(DISABLED_PREFIX.strip())}\s*)?(hl\.exec_cmd\(\s*["\']?{re.escape(raw_key)}["\']?\s*\))(.*)$')
+                new_lines = []
+                for line in lines:
+                    m = call_pat.match(line.rstrip("\r\n"))
+                    if m and not updated:
+                        updated = True
+                        prefix = DISABLED_PREFIX if DISABLED_PREFIX.strip() in line else ""
+                        new_lines.append(f'{m.group(1)}{prefix}hl.exec_cmd("{escaped}"){m.group(3)}\n')
+                    else:
+                        new_lines.append(line)
+
+            if not updated:
+                return {"success": False, "error": f"Command '{raw_key}' not found in AutoStart.lua"}
+
+            with open(AUTOSTART_LUA, "w", encoding="utf-8") as f:
+                f.writelines(new_lines)
+            return {"success": True, "cmd_id": cmd_id, "message": f"Updated '{new_name.strip() or raw_key}'"}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    elif cmd_id.startswith("custom_"):
+        block_id = cmd_id.replace("custom_", "", 1)
+        if not os.path.isfile(CUSTOM_AUTOSTART_LUA):
+            return {"success": False, "error": "custom_autostart.lua not found"}
+        if not new_name.strip():
+            return {"success": False, "error": "Name cannot be empty"}
+        escaped = _escape_lua_str(clean_cmd)
+        try:
+            with open(CUSTOM_AUTOSTART_LUA, "r", encoding="utf-8") as f:
+                content = f.read()
+
+            pattern = rf"(--\s*<qs_cmd_{re.escape(block_id)}>\n)(.*?)(\n\s*--\s*</qs_cmd_{re.escape(block_id)}>)"
+            m = re.search(pattern, content, re.DOTALL)
+            if not m:
+                return {"success": False, "error": "Command block not found"}
+
+            header, body, footer = m.group(1), m.group(2), m.group(3)
+            body_lines = []
+            replaced_name = False
+            replaced_cmd = False
+            for b_line in body.splitlines():
+                if re.match(r"^\s*--\s*name:", b_line):
+                    body_lines.append(f"    -- name: {new_name.strip()}")
+                    replaced_name = True
+                elif "hl.exec_cmd" in b_line:
+                    prefix = DISABLED_PREFIX if DISABLED_PREFIX.strip() in b_line else ""
+                    body_lines.append(f'    {prefix}hl.exec_cmd("{escaped}")')
+                    replaced_cmd = True
+                else:
+                    body_lines.append(b_line)
+
+            if not replaced_name:
+                body_lines.insert(0, f"    -- name: {new_name.strip()}")
+            if not replaced_cmd:
+                body_lines.append(f'    hl.exec_cmd("{escaped}")')
+
+            new_block = header + "\n".join(body_lines) + footer
+            new_content = content[:m.start()] + new_block + content[m.end():]
+            with open(CUSTOM_AUTOSTART_LUA, "w", encoding="utf-8") as f:
+                f.write(new_content)
+            return {"success": True, "cmd_id": cmd_id, "message": f"Updated '{new_name.strip()}'"}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    return {"success": False, "error": "Unknown command ID"}
+
+
 def delete_hypr_cmd(cmd_id):
+    if cmd_id.startswith("sys_"):
+        if not os.path.isfile(AUTOSTART_LUA):
+            return {"success": False, "error": "AutoStart.lua not found"}
+        raw_key = "_".join(cmd_id.split("_")[2:])
+        try:
+            with open(AUTOSTART_LUA, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+
+            pattern = re.compile(rf'^(\s*)(?:{re.escape(DISABLED_PREFIX.strip())}\s*)?(hl\.exec_cmd\(\s*["\']?{re.escape(raw_key)}["\']?\s*\).*)$')
+            new_lines = []
+            removed = False
+            for line in lines:
+                if not removed and pattern.match(line.rstrip("\r\n")):
+                    removed = True
+                    continue
+                new_lines.append(line)
+
+            if not removed:
+                return {"success": False, "error": f"Command '{raw_key}' not found in AutoStart.lua"}
+
+            with open(AUTOSTART_LUA, "w", encoding="utf-8") as f:
+                f.writelines(new_lines)
+            return {"success": True, "deleted": cmd_id, "message": f"Deleted '{raw_key}'"}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
     if not cmd_id.startswith("custom_"):
-        return {"success": False, "error": "System commands in AutoStart.lua cannot be deleted, only toggled."}
+        return {"success": False, "error": "Unknown command ID"}
 
     block_id = cmd_id.replace("custom_", "", 1)
     if not os.path.isfile(CUSTOM_AUTOSTART_LUA):
@@ -508,6 +628,13 @@ def main():
             sys.exit(1)
         icon = sys.argv[4] if len(sys.argv) > 4 else ""
         res = add_hypr_cmd(sys.argv[2], sys.argv[3], icon)
+        print(json.dumps(res))
+
+    elif action == "edit_hypr_cmd":
+        if len(sys.argv) < 5:
+            print(json.dumps({"success": False, "error": "Usage: edit_hypr_cmd <cmd_id> <name> <cmd>"}))
+            sys.exit(1)
+        res = edit_hypr_cmd(sys.argv[2], sys.argv[3], sys.argv[4])
         print(json.dumps(res))
 
     elif action == "delete_hypr_cmd":

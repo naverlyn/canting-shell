@@ -242,37 +242,10 @@ ColumnLayout {
                         }
 
                         /* Enable Toggle Switch */
-                        Rectangle {
-                            width: 44
-                            height: 24
-                            radius: 12
-                            scale: catToggleMouse.pressed ? 0.94 : 1.0
-                            color: catOpDelegate.isRuleEnabled ? root.theme.accentPrimary : root.theme.bgSelected
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-                            Behavior on scale { NumberAnimation { duration: 100 } }
-                            Behavior on color { ColorAnimation { duration: 160 } }
-
-                            Rectangle {
-                                width: 18
-                                height: 18
-                                radius: 9
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: catOpDelegate.isRuleEnabled ? parent.width - width - 3 : 3
-                                color: catOpDelegate.isRuleEnabled ? "#ffffff" : root.theme.textPrimary
-
-                                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                Behavior on color { ColorAnimation { duration: 160 } }
-                            }
-
-                            MouseArea {
-                                id: catToggleMouse
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.toggleWindowRule(catOpDelegate.modelData.ruleName, !catOpDelegate.isRuleEnabled);
-                                }
-                            }
+                        SwitchToggle {
+                            checked: catOpDelegate.isRuleEnabled
+                            autoToggle: false
+                            onToggled: (nextState) => root.toggleWindowRule(catOpDelegate.modelData.ruleName, nextState)
                         }
                     }
 

@@ -203,7 +203,6 @@ ColumnLayout {
                     Item { Layout.fillWidth: true }
 
                     ActionButton {
-                        iconText: "󰦛"
                         label: "Reset Block Colors"
                         danger: true
                         btnHeight: 28

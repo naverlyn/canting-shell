@@ -110,7 +110,7 @@ RowLayout {
             implicitWidth: remCurveText.implicitWidth + 16
             radius: 6
             color: remCurveHover.hovered ? Qt.rgba(0.97, 0.46, 0.56, 0.18) : root.theme.bgBase
-            border.color: remCurveHover.hovered ? (root.theme.accentRed ?? "#f7768e") : root.theme.bgBorder
+            border.color: remCurveHover.hovered ? root.theme.accentRed : root.theme.bgBorder
             border.width: 1
 
             Behavior on color { ColorAnimation { duration: 140 } }
@@ -125,7 +125,7 @@ RowLayout {
                 font.family: root.font
                 font.pixelSize: Style.px(10)
                 font.bold: true
-                color: remCurveHover.hovered ? (root.theme.accentRed ?? "#f7768e") : root.theme.textMuted
+                color: remCurveHover.hovered ? root.theme.accentRed : root.theme.textMuted
             }
 
             MouseArea {

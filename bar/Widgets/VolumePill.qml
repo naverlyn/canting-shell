@@ -56,63 +56,19 @@ Rectangle {
     return audio.volume;
   }
 
-  Item {
+  SharedPopupProvider {
     id: volProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: volPill
-    property var barItem: hostContainer
-    property var hostRoot: volPill.hostRoot
-    property bool hovered: volHover.hovered || volMouse.containsMouse
-    property bool pinned: volPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === volProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Audio"
-    property string icon: ""
-    property color accent: hostContainer.wAccent("volume", hostRoot.theme.accentPrimary)
-    property bool hideHeader: true
-    property int preferredWidth: 264
-    property int preferredHeight: 0
-    property var rows: []
+    target: volPill
+    barItem: hostContainer
+    hostRoot: volPill.hostRoot
+    hovered: volHover.hovered || volMouse.containsMouse
+    pinned: volPill.isPinned
+    title: "Audio"
+    icon: ""
+    accent: hostContainer.wAccent("volume", hostRoot.theme.accentPrimary)
+    preferredWidth: 264
 
-    Timer {
-      id: volCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!volProvider.hovered && !volProvider.isSharedCardHovered) {
-          volProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === volProvider && !volProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== volProvider && hostContainer.activeInfoProvider.pinned) return; volCloseTimer.stop(); effectiveHovered = true; hostContainer.activeInfoProvider = volProvider; }
-      else if (!isSharedCardHovered) volCloseTimer.restart();
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { volCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) volCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== volProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = volProvider;
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === volProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === volProvider) hostContainer.activeInfoProvider = null;
-    }
-
-    property Component contentComponent: Component {
+    contentComponent: Component {
       ColumnLayout {
         id: volCard
         spacing: 8

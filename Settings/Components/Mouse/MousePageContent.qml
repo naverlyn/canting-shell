@@ -11,7 +11,7 @@ ColumnLayout {
     required property var root
     property alias speedMouseRef: speedMouse
     id: mainCol
-    width: parent.width
+    Layout.fillWidth: true
     spacing: 20
 
     Text {
@@ -81,35 +81,15 @@ ColumnLayout {
 
                         Item { Layout.fillWidth: true }
 
-                        /* Toggle Switch (matching media_1791696732618_a22a3e76.png) */
-                        Rectangle {
+                        /* Toggle Switch */
+                        SwitchToggle {
                             id: leftHandedSwitch
-                            width: 44
-                            height: 24
-                            radius: 12
-                            color: root.leftHanded ? root.theme.accentPrimary : root.theme.bgSelected
                             Layout.alignment: Qt.AlignVCenter
-
-                            Behavior on color { ColorAnimation { duration: 160 } }
-
-                            Rectangle {
-                                width: 18
-                                height: 18
-                                radius: 9
-                                anchors.verticalCenter: parent.verticalCenter
-                                x: root.leftHanded ? parent.width - width - 3 : 3
-                                color: root.leftHanded ? "#ffffff" : root.theme.textPrimary
-
-                                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.leftHanded = !root.leftHanded;
-                                    root.applyHyprKeyword("input:left_handed", root.leftHanded ? "true" : "false");
-                                }
+                            checked: root.leftHanded
+                            autoToggle: false
+                            onToggled: (nextState) => {
+                                root.leftHanded = nextState;
+                                root.applyHyprKeyword("input:left_handed", nextState ? "true" : "false");
                             }
                         }
                     }

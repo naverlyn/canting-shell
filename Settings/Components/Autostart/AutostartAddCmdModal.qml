@@ -10,10 +10,26 @@ Rectangle {
     required property var root
     id: addCmdModal
     anchors.fill: parent
+    z: 9000
     color: Qt.rgba(0, 0, 0, 0.65)
     visible: root.addCmdModalOpen
     opacity: visible ? 1.0 : 0.0
     Behavior on opacity { NumberAnimation { duration: 160 } }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.addCmdModalOpen
+        onActivated: root.addCmdModalOpen = false
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            nameInput.text = root.newCmdName;
+            execInput.text = root.newCmdExec;
+            if (root.editingCmdIsSystem) execInput.forceActiveFocus();
+            else nameInput.forceActiveFocus();
+        }
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -24,7 +40,7 @@ Rectangle {
         width: 460
         height: 270
         radius: 12
-        color: (root.theme && root.theme.bgSurface) ? root.theme.bgSurface : "#1e1e2e"
+        color: root.theme.bgSurface
         border.color: root.theme.bgBorder
         border.width: 1
         anchors.centerIn: parent
@@ -40,49 +56,25 @@ Rectangle {
             spacing: 14
 
             // Header
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
+                spacing: 2
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-
-                    Text {
-                        text: "Add Startup Command"
-                        font.family: root.font
-                        font.pixelSize: Style.px(16)
-                        font.bold: true
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
-                    }
-
-                    Text {
-                        text: "Runs automatically via hl.exec_cmd() when Hyprland starts"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: root.editingCmdId !== "" ? "Edit Startup Command" : "Add Startup Command"
+                    font.family: root.font
+                    font.pixelSize: Style.px(16)
+                    font.bold: true
+                    color: root.theme.textPrimary
                 }
 
-                Rectangle {
-                    width: 28
-                    height: 28
-                    radius: 14
-                    color: closeCmdHover.hovered ? root.theme.bgHover : "transparent"
-
-                    HoverHandler { id: closeCmdHover }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.addCmdModalOpen = false
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: root.editingCmdIsSystem
+                        ? "Updates this hl.exec_cmd() entry in Configs/AutoStart.lua"
+                        : "Runs automatically via hl.exec_cmd() when Hyprland starts"
+                    font.family: root.font
+                    font.pixelSize: Style.px(11)
+                    color: root.theme.textSecondary
                 }
             }
 
@@ -96,7 +88,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -105,7 +97,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: nameInput.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -113,9 +105,11 @@ Rectangle {
                         id: nameInput
                         anchors.fill: parent
                         anchors.margins: 8
+                        readOnly: root.editingCmdIsSystem
+                        opacity: root.editingCmdIsSystem ? 0.65 : 1.0
                         font.family: root.font
                         font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         text: root.newCmdName
@@ -127,7 +121,7 @@ Rectangle {
                             text: "e.g. Discord in Background"
                             font.family: root.font
                             font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }
@@ -143,7 +137,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -152,7 +146,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: execInput.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -160,9 +154,9 @@ Rectangle {
                         id: execInput
                         anchors.fill: parent
                         anchors.margins: 8
-                        font.family: "JetBrains Mono, monospace"
+                        font.family: Style.monoFont
                         font.pixelSize: Style.px(11)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         text: root.newCmdExec
@@ -172,9 +166,9 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !parent.text && !parent.activeFocus
                             text: "e.g. discord --start-minimized"
-                            font.family: "JetBrains Mono, monospace"
+                            font.family: Style.monoFont
                             font.pixelSize: Style.px(11)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }
@@ -193,11 +187,10 @@ Rectangle {
                 }
 
                 ActionButton {
-                    label: "Save Command"
-                    iconText: "󰄬"
+                    label: root.editingCmdId !== "" ? "Update Command" : "Save Command"
                     btnHeight: 32
-                    btnEnabled: root.newCmdName.trim().length > 0 && root.newCmdExec.trim().length > 0
-                    onClicked: root.addCustomCommand(root.newCmdName, root.newCmdExec)
+                    btnEnabled: root.newCmdExec.trim().length > 0 && (root.editingCmdIsSystem || root.newCmdName.trim().length > 0)
+                    onClicked: root.saveCommand(root.newCmdName, root.newCmdExec, root.editingCmdId)
                 }
             }
         }

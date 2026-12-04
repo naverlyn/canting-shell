@@ -10,10 +10,17 @@ Rectangle {
     required property var root
     id: addAppModal
     anchors.fill: parent
+    z: 9000
     color: Qt.rgba(0, 0, 0, 0.65)
     visible: root.addAppModalOpen
     opacity: visible ? 1.0 : 0.0
     Behavior on opacity { NumberAnimation { duration: 160 } }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.addAppModalOpen
+        onActivated: root.addAppModalOpen = false
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -24,7 +31,7 @@ Rectangle {
         width: 500
         height: 520
         radius: 12
-        color: (root.theme && root.theme.bgSurface) ? root.theme.bgSurface : "#1e1e2e"
+        color: root.theme.bgSurface
         border.color: root.theme.bgBorder
         border.width: 1
         anchors.centerIn: parent
@@ -40,99 +47,34 @@ Rectangle {
             spacing: 12
 
             // Modal Header
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
+                spacing: 2
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-
-                    Text {
-                        text: "Add Application to Autostart"
-                        font.family: root.font
-                        font.pixelSize: Style.px(16)
-                        font.bold: true
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
-                    }
-
-                    Text {
-                        text: "Adds hl.exec_cmd() to ~/.config/hypr/custom_autostart.lua"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: "Add Application to Autostart"
+                    font.family: root.font
+                    font.pixelSize: Style.px(16)
+                    font.bold: true
+                    color: root.theme.textPrimary
                 }
 
-                Rectangle {
-                    width: 28
-                    height: 28
-                    radius: 14
-                    color: closeAddHover.hovered ? root.theme.bgHover : "transparent"
-
-                    HoverHandler { id: closeAddHover }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.addAppModalOpen = false
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: "Adds hl.exec_cmd() to ~/.config/hypr/custom_autostart.lua"
+                    font.family: root.font
+                    font.pixelSize: Style.px(11)
+                    color: root.theme.textSecondary
                 }
             }
 
             // Search box
-            Rectangle {
+            SettingsSearchField {
                 Layout.fillWidth: true
-                height: 36
-                radius: 7
-                color: root.theme.bgBase
-                border.color: addSearchInput.activeFocus
-                    ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
-                    : root.theme.bgBorder
-                border.width: 1
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-
-                    Text {
-                        text: "󰍉"
-                        font.family: root.font
-                        font.pixelSize: Style.px(13)
-                        color: addSearchInput.activeFocus
-                            ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
-                            : ((root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060")
-                    }
-
-                    TextInput {
-                        id: addSearchInput
-                        Layout.fillWidth: true
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
-                        clip: true
-                        selectByMouse: true
-                        text: root.addAppQuery
-                        onTextChanged: root.addAppQuery = text
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !parent.text && !parent.activeFocus
-                            text: "Search applications..."
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
-                        }
-                    }
-                }
+                theme: root.theme
+                font: root.font
+                placeholderText: "Search applications..."
+                text: root.addAppQuery
+                onTextEdited: (val) => root.addAppQuery = val
             }
 
             // Applications List View Box
@@ -219,7 +161,7 @@ Rectangle {
                                     text: "󰵆"
                                     font.family: root.font
                                     font.pixelSize: Style.px(14)
-                                    color: (root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7"
+                                    color: root.theme.accentPrimary
                                     visible: mIconBox.resIcon === ""
                                 }
                             }
@@ -233,7 +175,7 @@ Rectangle {
                                     font.family: root.font
                                     font.pixelSize: Style.px(12)
                                     font.bold: true
-                                    color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                                    color: root.theme.textPrimary
                                 }
 
                                 Text {
@@ -241,7 +183,7 @@ Rectangle {
                                     text: mAppRow.modelData.comment || mAppRow.modelData.exec || ""
                                     font.family: root.font
                                     font.pixelSize: Style.px(10)
-                                    color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#707070"
+                                    color: root.theme.textMuted
                                     elide: Text.ElideRight
                                 }
                             }
@@ -252,11 +194,26 @@ Rectangle {
                                 font.pixelSize: Style.px(11)
                                 font.bold: true
                                 color: mAppHover.hovered
-                                    ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
-                                    : ((root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0")
+                                    ? root.theme.accentPrimary
+                                    : root.theme.textSecondary
                             }
                         }
                     }
+                }
+            }
+
+            // Dialog Footer
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+
+                Item { Layout.fillWidth: true }
+
+                ActionButton {
+                    label: "Cancel"
+                    btnHeight: 32
+                    onClicked: root.addAppModalOpen = false
                 }
             }
         }

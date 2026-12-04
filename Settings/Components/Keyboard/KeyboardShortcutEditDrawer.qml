@@ -553,7 +553,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: delHover.hovered ? "#ff5555" : root.theme.textSecondary
+                    color: delHover.hovered ? root.theme.accentRed : root.theme.textSecondary
                 }
 
                 MouseArea {
@@ -658,7 +658,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: "#ff6b6b"
+                    color: root.theme.accentRed
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -699,7 +699,7 @@ Rectangle {
                     implicitWidth: yesBtnText.implicitWidth + 20
                     height: 26
                     radius: 6
-                    color: confYesHover.hovered ? "#ee3333" : "#ff5555"
+                    color: confYesHover.hovered ? Qt.darker(root.theme.accentRed, 1.15) : root.theme.accentRed
 
                     Behavior on color { ColorAnimation { duration: 140 } }
 

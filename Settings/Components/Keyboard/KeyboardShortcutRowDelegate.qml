@@ -36,6 +36,14 @@ Item {
 
         Behavior on color { ColorAnimation { duration: 120 } }
 
+        MouseArea {
+            id: shortcutMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.startEditing(modelData)
+        }
+
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 8
@@ -101,45 +109,27 @@ Item {
                 }
 
                 /* Edit Button */
-                Rectangle {
-                    width: 26
-                    height: 24
-                    radius: 6
-                    color: rowItem.isEditing ? root.theme.accentPrimary : (editHoverMouse.containsMouse ? root.theme.bgSelected : root.theme.bgSurface)
-                    border.color: rowItem.isEditing ? root.theme.accentPrimary : root.theme.bgBorder
-                    border.width: 1
+                MiniIconButton {
+                    iconText: "󰏫"
+                    active: rowItem.isEditing
+                    onClicked: root.startEditing(modelData)
+                }
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰏫"
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: rowItem.isEditing ? root.theme.bgBase : root.theme.textPrimary
-                    }
-
-                    MouseArea {
-                        id: editHoverMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        hoverEnabled: true
-                        onClicked: root.startEditing(modelData)
-                    }
+                /* Remove Button */
+                MiniIconButton {
+                    iconText: "󰆴"
+                    dangerHover: true
+                    onClicked: root.deleteKeybind(modelData)
                 }
             }
-        }
-
-        MouseArea {
-            id: shortcutMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.startEditing(modelData)
         }
     }
 
     /* Expandable Edit Drawer (lazy-loaded so 100+ drawers are not instantiated on open) */
     Loader {
         id: editDrawerLoader
+        readonly property var delegateRef: rowItem
+        readonly property var mainRowRef: mainRowRect
         active: rowItem.isEditing || rowItem.implicitHeight > 50.5
         anchors {
             top: mainRowRect.bottom
@@ -149,11 +139,13 @@ Item {
             rightMargin: 8
             topMargin: 2
         }
-        sourceComponent: KeyboardShortcutEditDrawer {
-            root: rowItem.root
-            rowItem: rowItem
-            mainRowRect: mainRowRect
-            modelData: rowItem.modelData
+        sourceComponent: Component {
+            KeyboardShortcutEditDrawer {
+                root: editDrawerLoader.delegateRef.root
+                rowItem: editDrawerLoader.delegateRef
+                mainRowRect: editDrawerLoader.mainRowRef
+                modelData: editDrawerLoader.delegateRef.modelData
+            }
         }
     }
 }

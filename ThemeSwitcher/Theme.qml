@@ -3,6 +3,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../utils"
 import "ThemeColorUtils.js" as ThemeColorUtils
 
 Singleton {
@@ -13,9 +14,14 @@ Singleton {
     property bool wallpaperFeatureEnabled: true
     property bool wallpaperMode: false
     property var wallpaperTheme: ({})
-    property string configFormat: "conf" // "conf" or "lua" - which hyprland.* is active
-    property bool configFormatReady: false
+    readonly property string configFormat: HyprlandEnv.configFormat // "conf" or "lua"
+    readonly property bool configFormatReady: HyprlandEnv.ready
     property bool themesReady: false
+
+    // Shared motion duration tokens
+    readonly property int animFast: 120
+    readonly property int animNormal: 160
+    readonly property int animSlow: 220
 
     function tryLoadTheme() {
         if (root.configFormatReady && root.themesReady)
@@ -579,17 +585,10 @@ Singleton {
 
     // Which hyprland.* is active - hyprland.lua wins exclusively if present, per
     // Hyprland's own startup precedence (see monitor-manager/MonitorService.qml for the twin check).
-    Process {
-        id: configFormatCheck
-        command: ["sh", "-c",
-            "[ -f \"$HOME/.config/hypr/hyprland.lua\" ] && echo lua || echo conf"]
-        running: true
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.configFormat = text.trim() === "lua" ? "lua" : "conf";
-                root.configFormatReady = true;
-                root.tryLoadTheme();
-            }
+    Connections {
+        target: HyprlandEnv
+        function onReadyChanged() {
+            if (HyprlandEnv.ready) root.tryLoadTheme();
         }
     }
 

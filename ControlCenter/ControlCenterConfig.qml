@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../utils"
 import "ControlCenterConfigUtils.js" as ConfigUtils
 
 Singleton {
@@ -875,38 +876,10 @@ Singleton {
         ConfigUtils.resetDefaults(root);
     }
 
-    property bool _loaded: false
-    property string _lastSavedJson: ""
-    property bool _savePending: false
-
-    Timer {
-        id: saveDebounceTimer
-        interval: 150
-        repeat: false
-        onTriggered: root._flushSaveConfig()
-    }
+    readonly property alias _loaded: configStore.loaded
 
     function saveConfig() {
-        if (!root._loaded) return;
-        saveDebounceTimer.restart();
-    }
-
-    function _flushSaveConfig() {
-        if (!root._loaded) return;
-        if (saveProcess.running) {
-            root._savePending = true;
-            return;
-        }
-        root._savePending = false;
-        const jsonStr = JSON.stringify(ConfigUtils.buildConfigData(root), null, 2);
-        root._lastSavedJson = jsonStr;
-        saveProcess.command = [
-            "python3", "-c",
-            "import os, sys; p = sys.argv[1]; tmp = p + '.tmp'; open(tmp, 'w').write(sys.argv[2] + '\\n'); os.replace(tmp, p)",
-            root.configPath,
-            jsonStr
-        ];
-        saveProcess.running = true;
+        configStore.scheduleSave();
     }
 
     function sanitizePanelList(arr, seenMap) {
@@ -917,50 +890,10 @@ Singleton {
         ConfigUtils.applyConfig(root, cfg);
     }
 
-    FileView {
-        id: configFile
+    JsonConfigStore {
+        id: configStore
         path: root.configPath
-        watchChanges: true
-        onFileChanged: configFile.reload()
-        onTextChanged: {
-            const raw = configFile.text();
-            if (!raw) {
-                root._loaded = true;
-                return;
-            }
-            if (root._lastSavedJson !== "" && raw.trim() === root._lastSavedJson.trim()) {
-                root._loaded = true;
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                root.applyConfig(parsed);
-            } catch (e) {
-                console.error("Failed to parse control_center_config.json:", e);
-            } finally {
-                root._loaded = true;
-            }
-        }
-    }
-
-    Process {
-        id: saveProcess
-        running: false
-        onExited: {
-            if (root._savePending) {
-                root._savePending = false;
-                root._flushSaveConfig();
-            }
-        }
-    }
-
-    Component.onCompleted: {
-        const raw = configFile.text();
-        if (raw) {
-            try {
-                root.applyConfig(JSON.parse(raw));
-            } catch (e) {}
-        }
-        root._loaded = true;
+        serializeFn: () => ConfigUtils.buildConfigData(root)
+        onConfigLoaded: (parsed) => root.applyConfig(parsed)
     }
 }

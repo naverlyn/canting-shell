@@ -255,58 +255,50 @@ Item {
     }
 
     /* Main Scrollable View */
-    Flickable {
+    SettingsScrollPage {
         id: soundFlickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 32
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        contentSpacing: 16
+        bottomPadding: 32
         interactive: !(soundInputSectionInst.srcMouseRef && soundInputSectionInst.srcMouseRef.pressed)
 
+        /* Page Title & Subtitle */
         ColumnLayout {
-            id: mainCol
-            width: parent.width
-            spacing: 24
+            Layout.fillWidth: true
+            spacing: 4
 
-            /* Page Title & Subtitle */
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 4
-
-                Text {
-                    text: "Sound"
-                    font.family: root.font
-                    font.pixelSize: Style.px(20)
-                    font.bold: true
-                    color: root.theme.textPrimary
-                }
+            Text {
+                text: "Sound"
+                font.family: root.font
+                font.pixelSize: Style.px(20)
+                font.bold: true
+                color: root.theme.textPrimary
             }
+        }
 
-            // 1. OUTPUT GROUP
-            SoundOutputSection {
-                root: root
-            }
+        // 1. OUTPUT GROUP
+        SoundOutputSection {
+            root: root
+        }
 
-            // 2. INPUT GROUP
-            SoundInputSection {
-                id: soundInputSectionInst
-                root: root
-            }
+        // 2. INPUT GROUP
+        SoundInputSection {
+            id: soundInputSectionInst
+            root: root
+        }
 
-            // 3. VOLUME LEVELS (APPLICATION MIXER)
-            SoundVolumeLevels {
-                root: root
-            }
+        // 3. VOLUME LEVELS (APPLICATION MIXER)
+        SoundVolumeLevels {
+            root: root
+        }
 
-            // 4. SYSTEM SOUNDS & ALERT EFFECTS
-            SoundSystemSounds {
-                root: root
-            }
+        // 4. SYSTEM SOUNDS & ALERT EFFECTS
+        SoundSystemSounds {
+            root: root
+        }
 
-            // 5. ON-SCREEN DISPLAY (OSD) OVERLAY
-            SoundOsdSection {
-                root: root
-            }
+        // 5. ON-SCREEN DISPLAY (OSD) OVERLAY
+        SoundOsdSection {
+            root: root
         }
     }
 }

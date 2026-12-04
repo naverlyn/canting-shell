@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import "../ThemeSwitcher"
+import "../utils"
 import "Components"
 
 Scope {
@@ -15,18 +16,7 @@ Scope {
     property string mode: "workspaces" // "switcher" | "workspaces"
     property int selectedIndex: 0
     property string searchQuery: ""
-    property bool isLua: true
-
-    Process {
-        id: configFormatCheck
-        command: ["sh", "-c", "[ -f \"$HOME/.config/hypr/hyprland.lua\" ] && echo lua || echo conf"]
-        running: true
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.isLua = (text.trim() === "lua");
-            }
-        }
-    }
+    readonly property bool isLua: HyprlandEnv.isLua
 
     readonly property var sortedWorkspaces: {
         if (!root.panelVisible) return [];
@@ -241,7 +231,8 @@ Scope {
 
     Loader {
         active: root.panelVisible
-        sourceComponent: OverviewOverlay {
+        sourceComponent: Component {
+            OverviewOverlay {
             theme: root.theme || Theme
             font: root.font
             mode: root.mode
@@ -258,6 +249,7 @@ Scope {
             onWindowMoved: (t, wsId) => root.moveToplevelToWorkspace(t, wsId)
             onWorkspaceSwitched: (wsId) => root.switchWorkspace(wsId)
             onCloseRequested: root.closeOverview()
+            }
         }
     }
 }

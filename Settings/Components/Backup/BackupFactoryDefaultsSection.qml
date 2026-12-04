@@ -64,7 +64,6 @@ ColumnLayout {
 
                         ActionButton {
                             visible: !isConfirming
-                            iconText: "󰑓"
                             label: modelData.btnLabel
                             minWidth: 104
                             danger: true
@@ -82,7 +81,6 @@ ColumnLayout {
                             }
 
                             ActionButton {
-                                iconText: "󰑓"
                                 label: "Confirm Reset"
                                 danger: true
                                 btnHeight: 28

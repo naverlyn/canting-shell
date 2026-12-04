@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../utils"
 
 Singleton {
     id: root
@@ -206,31 +207,7 @@ Singleton {
     }
 
     function saveConfig() {
-        if (!root._loaded) return;
-        const data = {
-            spotlightWidth: root.spotlightWidth,
-            spotlightHeight: root.spotlightHeight,
-            spotlightPosition: root.spotlightPosition,
-            defaultMode: root.defaultMode,
-            sortMode: root.sortMode,
-            matchGenericName: root.matchGenericName,
-            matchKeywords: root.matchKeywords,
-            matchCategories: root.matchCategories,
-            clearSearchOnClose: root.clearSearchOnClose,
-            gridColumns: root.gridColumns,
-            gridCellSize: root.gridCellSize,
-            appMenuMode: root.appMenuMode,
-            hiddenApps: root.hiddenApps,
-            favoriteApps: root.favoriteApps
-        };
-        const jsonStr = JSON.stringify(data, null, 2);
-        saveProcess.command = [
-            "python3", "-c",
-            "import os, sys; p = sys.argv[1]; tmp = p + '.tmp'; open(tmp, 'w').write(sys.argv[2] + '\\n'); os.replace(tmp, p)",
-            root.configPath,
-            jsonStr
-        ];
-        saveProcess.running = true;
+        configStore.scheduleSave();
     }
 
     function applyConfig(cfg) {
@@ -257,31 +234,31 @@ Singleton {
         if (Array.isArray(cfg.favoriteApps)) root.favoriteApps = cfg.favoriteApps;
     }
 
-    FileView {
-        id: configFile
+    JsonConfigStore {
+        id: configStore
         path: root.configPath
-        watchChanges: true
-        onTextChanged: {
-            const raw = configFile.text();
-            if (!raw) {
-                root._loaded = true;
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                root.applyConfig(parsed);
-                root.configChanged();
-            } catch(e) {
-            } finally {
-                root._loaded = true;
-            }
+        debounceMs: 150
+        serializeFn: () => ({
+            spotlightWidth: root.spotlightWidth,
+            spotlightHeight: root.spotlightHeight,
+            spotlightPosition: root.spotlightPosition,
+            defaultMode: root.defaultMode,
+            sortMode: root.sortMode,
+            matchGenericName: root.matchGenericName,
+            matchKeywords: root.matchKeywords,
+            matchCategories: root.matchCategories,
+            clearSearchOnClose: root.clearSearchOnClose,
+            gridColumns: root.gridColumns,
+            gridCellSize: root.gridCellSize,
+            appMenuMode: root.appMenuMode,
+            hiddenApps: root.hiddenApps,
+            favoriteApps: root.favoriteApps
+        })
+        onConfigLoaded: (parsed) => {
+            root.applyConfig(parsed);
+            root.configChanged();
         }
-    }
-
-    Process {
-        id: saveProcess
-        command: []
-        running: false
+        onLoadedChanged: root._loaded = loaded
     }
 
     Process {
@@ -291,15 +268,5 @@ Singleton {
         onExited: (code) => {
             if (code === 0) root.usageCleared();
         }
-    }
-
-    Component.onCompleted: {
-        try {
-            const text = configFile.text();
-            if (text && text.trim().length > 0) {
-                root.applyConfig(JSON.parse(text));
-            }
-        } catch(e) {}
-        root._loaded = true;
     }
 }

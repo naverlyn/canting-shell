@@ -92,7 +92,7 @@ Item {
         Text {
             text: "Appearance"
             font.family: root.font
-            font.pixelSize: Style.px(18)
+            font.pixelSize: Style.px(20)
             font.bold: true
             color: root.theme.textPrimary
             Layout.fillWidth: true
@@ -137,40 +137,13 @@ Item {
                     spacing: 4
                     Layout.fillWidth: true
 
-                    RowLayout {
-                        spacing: 8
-                        Text {
-                            text: "System Color Scheme"
-                            font.family: root.font
-                            font.pixelSize: Style.px(14)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                        }
-
-                        // Active theme badge
-                        Rectangle {
-                            height: 18
-                            radius: 9
-                            implicitWidth: badgeText.implicitWidth + 12
-                            color: root.theme.bgSurface
-                            border.color: root.theme.accentPrimary
-                            border.width: 1
-
-                            Behavior on border.color { ColorAnimation { duration: 150 } }
-
-                            Text {
-                                id: badgeText
-                                anchors.centerIn: parent
-                                font.family: root.font
-                                font.pixelSize: Style.px(10)
-                                font.bold: true
-                                color: root.theme.accentPrimary
-                                text: root.theme.wallpaperMode
-                                      ? "Wallpaper Palette"
-                                      : ((root.theme.currentFamily || "") + " - " + (root.theme.currentName || ""))
-                            }
-                        }
+                    Text {
+                        text: "System Color Scheme"
+                        font.family: root.font
+                        font.pixelSize: Style.px(14)
+                        font.bold: true
+                        color: root.theme.textPrimary
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
 
                     Text {

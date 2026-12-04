@@ -45,16 +45,16 @@ Rectangle {
 
     HoverHandler { id: actHover }
 
-    Row {
+    RowLayout {
         id: actRow
         anchors.centerIn: parent
         spacing: 6
 
         Text {
             visible: actBtn.iconText !== ""
-            width: 14
+            Layout.preferredWidth: 14
+            Layout.alignment: Qt.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
-            anchors.verticalCenter: parent.verticalCenter
             text: actBtn.iconText
             font.family: Style.font
             font.pixelSize: Style.px(12)
@@ -67,7 +67,7 @@ Rectangle {
 
         Text {
             id: actTxt
-            anchors.verticalCenter: parent.verticalCenter
+            Layout.alignment: Qt.AlignVCenter
             text: actBtn.label
             font.family: Style.font
             font.pixelSize: Style.px(11)

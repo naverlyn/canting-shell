@@ -17,7 +17,6 @@ import ".."
 import "./Notification"
 import "./Bar"
 import "./Common"
-import "../../utils/ColorUtils.js" as ColorUtils
 
 Item {
     id: root
@@ -61,7 +60,7 @@ Item {
     }
 
     function withAlpha(col, alpha) {
-        return ColorUtils.withAlpha(col, alpha);
+        return Style.withAlpha(col, alpha);
     }
 
     function getInspectorLabel(blockId) {

@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../utils"
 
 Singleton {
     id: root
@@ -129,28 +130,7 @@ Singleton {
     }
 
     function saveConfig() {
-        if (!root._loaded) return;
-        const data = {
-            windowWidth: root.windowWidth,
-            windowHeight: root.windowHeight,
-            maxItems: root.maxItems,
-            closeOnCopy: root.closeOnCopy,
-            clearSearchOnClose: root.clearSearchOnClose,
-            autoPasteOnSelect: root.autoPasteOnSelect,
-            generateThumbnails: root.generateThumbnails,
-            detectColors: root.detectColors,
-            detectLinks: root.detectLinks,
-            detectCode: root.detectCode,
-            defaultCategory: root.defaultCategory
-        };
-        const jsonStr = JSON.stringify(data, null, 2);
-        saveProcess.command = [
-            "python3", "-c",
-            "import os, sys; p = sys.argv[1]; tmp = p + '.tmp'; open(tmp, 'w').write(sys.argv[2] + '\\n'); os.replace(tmp, p)",
-            root.configPath,
-            jsonStr
-        ];
-        saveProcess.running = true;
+        configStore.scheduleSave();
     }
 
     function applyConfig(cfg) {
@@ -171,35 +151,29 @@ Singleton {
         }
     }
 
-    FileView {
-        id: configFile
+    JsonConfigStore {
+        id: configStore
         path: root.configPath
-        watchChanges: true
-        onTextChanged: {
-            const raw = configFile.text();
-            if (!raw) {
-                root._loaded = true;
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                root.applyConfig(parsed);
-                root.configChanged();
-            } catch(e) {
-            } finally {
-                root._loaded = true;
-            }
+        debounceMs: 150
+        serializeFn: () => ({
+            windowWidth: root.windowWidth,
+            windowHeight: root.windowHeight,
+            maxItems: root.maxItems,
+            closeOnCopy: root.closeOnCopy,
+            clearSearchOnClose: root.clearSearchOnClose,
+            autoPasteOnSelect: root.autoPasteOnSelect,
+            generateThumbnails: root.generateThumbnails,
+            detectColors: root.detectColors,
+            detectLinks: root.detectLinks,
+            detectCode: root.detectCode,
+            defaultCategory: root.defaultCategory
+        })
+        onConfigLoaded: (parsed) => {
+            root.applyConfig(parsed);
+            root.configChanged();
         }
-    }
-
-    Process {
-        id: saveProcess
-        running: false
-        onExited: root.configChanged()
-    }
-
-    Component.onCompleted: {
-        root._loaded = true;
+        onSaved: root.configChanged()
+        onLoadedChanged: root._loaded = loaded
     }
 }
 

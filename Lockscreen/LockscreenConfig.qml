@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../utils"
 
 Singleton {
     id: root
@@ -291,66 +292,8 @@ Singleton {
         root.configChanged();
     }
 
-    Timer {
-        id: saveDebounceTimer
-        interval: 150
-        repeat: false
-        onTriggered: root.doWriteConfig()
-    }
-
     function saveConfig() {
-        if (!root._loaded) return;
-        saveDebounceTimer.restart();
-    }
-
-    function doWriteConfig() {
-        if (saveProcess.running) {
-            root._savePending = true;
-            return;
-        }
-        root._savePending = false;
-
-        const data = {
-            background_source: root.background_source,
-            background_custom_path: root.background_custom_path,
-            blur_passes: root.blur_passes,
-            blur_size: root.blur_size,
-            contrast: root.contrast,
-            brightness: root.brightness,
-            vibrancy: root.vibrancy,
-            general_immediate_render: root.general_immediate_render,
-            unlock_animation: root.unlock_animation,
-            animation_style: root.animation_style,
-            clock_format: root.clock_format,
-            clock_font_size: root.clock_font_size,
-            show_date: root.show_date,
-            show_user: root.show_user,
-            show_layout: root.show_layout,
-            show_uptime: root.show_uptime,
-            show_weather: root.show_weather,
-            show_media: root.show_media,
-            input_width: root.input_width,
-            input_height: root.input_height,
-            input_outline_thickness: root.input_outline_thickness,
-            input_placeholder: root.input_placeholder,
-            input_pos_x: root.input_pos_x,
-            input_pos_y: root.input_pos_y,
-            input_halign: root.input_halign,
-            input_valign: root.input_valign,
-            input_outer_color: root.input_outer_color,
-            input_inner_color: root.input_inner_color,
-            input_font_color: root.input_font_color,
-            modules: root.modules || root.defaultModules
-        };
-        const jsonStr = JSON.stringify(data, null, 2);
-        root._lastSavedJson = jsonStr;
-        saveProcess.command = [
-            "python3", "-c",
-            "import os, sys; p = sys.argv[1]; tmp = p + '.tmp'; open(tmp, 'w').write(sys.argv[2] + '\\n'); os.replace(tmp, p)",
-            root.configPath,
-            jsonStr
-        ];
-        saveProcess.running = true;
+        configStore.scheduleSave();
     }
 
     function resetDefaults() {
@@ -469,46 +412,46 @@ Singleton {
         root.refreshTrigger++;
     }
 
-    FileView {
-        id: configFile
+    JsonConfigStore {
+        id: configStore
         path: root.configPath
-        watchChanges: true
-        onFileChanged: configFile.reload()
-        onTextChanged: {
-            const raw = configFile.text();
-            if (!raw) {
-                root._loaded = true;
-                return;
-            }
-            if (root._lastSavedJson !== "" && raw.trim() === root._lastSavedJson.trim()) {
-                root._loaded = true;
-                return;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                root.applyConfig(parsed);
-                root.configChanged();
-            } catch(e) {
-                console.error("Failed to parse lockscreen_config.json:", e);
-            } finally {
-                root._loaded = true;
-            }
-        }
-    }
-
-    Process {
-        id: saveProcess
-        running: false
-        onExited: (exitCode) => {
-            if (root._savePending) {
-                root._savePending = false;
-                root.doWriteConfig();
-            }
+        serializeFn: () => ({
+            background_source: root.background_source,
+            background_custom_path: root.background_custom_path,
+            blur_passes: root.blur_passes,
+            blur_size: root.blur_size,
+            contrast: root.contrast,
+            brightness: root.brightness,
+            vibrancy: root.vibrancy,
+            general_immediate_render: root.general_immediate_render,
+            unlock_animation: root.unlock_animation,
+            animation_style: root.animation_style,
+            clock_format: root.clock_format,
+            clock_font_size: root.clock_font_size,
+            show_date: root.show_date,
+            show_user: root.show_user,
+            show_layout: root.show_layout,
+            show_uptime: root.show_uptime,
+            show_weather: root.show_weather,
+            show_media: root.show_media,
+            input_width: root.input_width,
+            input_height: root.input_height,
+            input_outline_thickness: root.input_outline_thickness,
+            input_placeholder: root.input_placeholder,
+            input_pos_x: root.input_pos_x,
+            input_pos_y: root.input_pos_y,
+            input_halign: root.input_halign,
+            input_valign: root.input_valign,
+            input_outer_color: root.input_outer_color,
+            input_inner_color: root.input_inner_color,
+            input_font_color: root.input_font_color,
+            modules: root.modules || root.defaultModules
+        })
+        onConfigLoaded: (parsed) => {
+            root.applyConfig(parsed);
             root.configChanged();
         }
-    }
-
-    Component.onCompleted: {
-        root._loaded = true;
+        onSaved: root.configChanged()
+        onLoadedChanged: root._loaded = loaded
     }
 }

@@ -104,68 +104,19 @@ Rectangle {
     onTriggered: csPill.runScript()
   }
 
-  Item {
+  SharedPopupProvider {
     id: csProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: csPill
-    property var barItem: hostContainer
-    property var hostRoot: csPill.hostRoot
-    property bool hovered: Boolean(BarConfig.customScriptShowPopup) && (csHover.hovered || csMouse.containsMouse) && csPill.outputTooltip !== ""
-    property bool pinned: Boolean(BarConfig.customScriptShowPopup) && csPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === csProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Custom Script"
-    property string icon: csPill.resolvedIcon
-    property color accent: hostContainer.wAccent("customScript", hostRoot.theme.accentCyan)
-    property bool hideHeader: true
-    property int preferredWidth: 264
-    property int preferredHeight: 0
-    property var rows: []
+    target: csPill
+    barItem: hostContainer
+    hostRoot: csPill.hostRoot
+    hovered: Boolean(BarConfig.customScriptShowPopup) && (csHover.hovered || csMouse.containsMouse) && csPill.outputTooltip !== ""
+    pinned: Boolean(BarConfig.customScriptShowPopup) && csPill.isPinned
+    title: "Custom Script"
+    icon: csPill.resolvedIcon
+    accent: hostContainer.wAccent("customScript", hostRoot.theme.accentCyan)
+    preferredWidth: 264
 
-    Timer {
-      id: csCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!csProvider.hovered && !csProvider.isSharedCardHovered) {
-          csProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === csProvider && !csProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== csProvider && hostContainer.activeInfoProvider.pinned) return;
-        csCloseTimer.stop();
-        effectiveHovered = true;
-        hostContainer.activeInfoProvider = csProvider;
-      } else if (!isSharedCardHovered) {
-        csCloseTimer.restart();
-      }
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { csCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) csCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== csProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = csProvider;
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === csProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === csProvider) hostContainer.activeInfoProvider = null;
-    }
-
-    property Component contentComponent: Component {
+    contentComponent: Component {
       ColumnLayout {
         spacing: 8
         readonly property var th: csProvider.theme

@@ -124,7 +124,7 @@ ColumnLayout {
                                 font.family: root.font
                                 font.pixelSize: Style.px(11)
                                 font.bold: true
-                                color: isStreamMuted ? (root.theme.accentRed ?? "#f7768e") : (root.theme.accentPrimary ?? "#7aa2f7")
+                                color: isStreamMuted ? root.theme.accentRed : root.theme.accentPrimary
                             }
                         }
 
@@ -147,7 +147,7 @@ ColumnLayout {
                                 height: parent.height
                                 radius: parent.radius
                                 width: Math.max(0, Math.min(parent.width, parent.width * (streamVolPct / 100)))
-                                color: isStreamMuted ? (root.theme.textSecondary ?? "#666666") : root.theme.accentPrimary
+                                color: isStreamMuted ? root.theme.textSecondary : root.theme.accentPrimary
                             }
 
                             // Outer halo ring
@@ -170,7 +170,7 @@ ColumnLayout {
                                 height: width
                                 radius: width / 2
                                 color: "#ffffff"
-                                border.color: isStreamMuted ? (root.theme.textSecondary ?? "#666666") : root.theme.accentPrimary
+                                border.color: isStreamMuted ? root.theme.textSecondary : root.theme.accentPrimary
                                 border.width: 3
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: Math.max(0, Math.min(appTrack.width - width, (appTrack.width * (streamVolPct / 100)) - (width / 2)))

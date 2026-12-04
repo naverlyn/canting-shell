@@ -141,69 +141,20 @@ Rectangle {
     onTriggered: if (!statusProc.running) statusProc.running = true
   }
 
-  Item {
+  SharedPopupProvider {
     id: hyprProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: hyprPill
-    property var barItem: hostContainer
-    property var hostRoot: hyprPill.hostRoot
-    property bool hovered: hyprHover.hovered || hyprMouse.containsMouse
-    property bool pinned: hyprPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === hyprProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Hyprland Switcher"
-    property string icon: "󰕰"
-    property color accent: hostContainer.wAccent("hyprLayout", hostRoot.theme.accentPrimary)
-    property bool hideHeader: true
-    property int preferredWidth: 264
-    property int preferredHeight: 0
-    property var rows: []
+    target: hyprPill
+    barItem: hostContainer
+    hostRoot: hyprPill.hostRoot
+    hovered: hyprHover.hovered || hyprMouse.containsMouse
+    pinned: hyprPill.isPinned
+    title: "Hyprland Switcher"
+    icon: "󰕰"
+    accent: hostContainer.wAccent("hyprLayout", hostRoot.theme.accentPrimary)
+    preferredWidth: 264
+    onActivated: { if (!statusProc.running) statusProc.running = true; }
 
-    Timer {
-      id: hyprCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!hyprProvider.hovered && !hyprProvider.isSharedCardHovered) {
-          hyprProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === hyprProvider && !hyprProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== hyprProvider && hostContainer.activeInfoProvider.pinned) return;
-        hyprCloseTimer.stop();
-        effectiveHovered = true;
-        hostContainer.activeInfoProvider = hyprProvider;
-        if (!statusProc.running) statusProc.running = true;
-      } else if (!isSharedCardHovered) {
-        hyprCloseTimer.restart();
-      }
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { hyprCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) hyprCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== hyprProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = hyprProvider;
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === hyprProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === hyprProvider) hostContainer.activeInfoProvider = null;
-    }
-
-    property Component contentComponent: Component {
+    contentComponent: Component {
       ColumnLayout {
         spacing: 8
         readonly property var th: hyprProvider.theme

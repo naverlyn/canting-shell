@@ -100,25 +100,13 @@ Rectangle {
         }
 
         // Modern Toggle Switch
-        Rectangle {
+        SwitchToggle {
             width: 48
             height: 26
-            radius: 13
-            color: root.animationsEnabled ? root.theme.accentPrimary : root.theme.bgSelected
-            Layout.alignment: Qt.AlignVCenter
-
-            Behavior on color { ColorAnimation { duration: 160 } }
-
-            Rectangle {
-                width: 20
-                height: 20
-                radius: 10
-                anchors.verticalCenter: parent.verticalCenter
-                x: root.animationsEnabled ? parent.width - width - 3 : 3
-                color: root.animationsEnabled ? "#ffffff" : root.theme.textPrimary
-
-                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-            }
+            implicitWidth: 48
+            implicitHeight: 26
+            checked: root.animationsEnabled
+            interactive: false
         }
     }
 }

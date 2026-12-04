@@ -49,9 +49,12 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: innerCol.implicitHeight + 12 * 2
         radius: 12
+        clip: true
         color: Style.theme.bgSurface
         border.color: Style.theme.bgBorder
         border.width: 1
+
+        Behavior on implicitHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         ColumnLayout {
             id: innerCol
@@ -90,9 +93,16 @@ ColumnLayout {
                         height: 24
                         radius: 12
                         Layout.alignment: Qt.AlignVCenter
-                        color: active ? root.theme.bgSelected : "transparent"
-                        border.color: active ? (root.theme.accentPrimary ?? "#7aa2f7") : root.theme.bgBorder
+                        color: active
+                            ? root.theme.bgSelected
+                            : (pillHover.hovered ? root.theme.bgHover : "transparent")
+                        border.color: active ? root.theme.accentPrimary : root.theme.bgBorder
                         border.width: 1
+
+                        Behavior on color { ColorAnimation { duration: 160 } }
+                        Behavior on border.color { ColorAnimation { duration: 160 } }
+
+                        HoverHandler { id: pillHover }
 
                         Text {
                             id: filterPillText
@@ -102,6 +112,8 @@ ColumnLayout {
                             font.pixelSize: Style.px(10)
                             font.bold: active
                             color: active ? root.theme.accentPrimary : root.theme.textSecondary
+
+                            Behavior on color { ColorAnimation { duration: 160 } }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -116,8 +128,36 @@ ColumnLayout {
 
             // Snapshots List
             ColumnLayout {
+                id: snapshotsListCol
                 Layout.fillWidth: true
                 spacing: 8
+
+                Connections {
+                    target: root
+                    function onActiveFilterChanged() {
+                        filterSwitchAnim.restart();
+                    }
+                }
+
+                ParallelAnimation {
+                    id: filterSwitchAnim
+                    NumberAnimation {
+                        target: snapshotsListCol
+                        property: "opacity"
+                        from: 0.0
+                        to: 1.0
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation {
+                        target: snapshotsListCol
+                        property: "Layout.topMargin"
+                        from: 6
+                        to: 0
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 Repeater {
                     model: root.filteredSnapshots
@@ -137,11 +177,11 @@ ColumnLayout {
                         implicitHeight: snapCol.implicitHeight + 24
                         radius: 10
                         color: isSelectedForRestore
-                            ? Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.10)
-                            : (isConfirmDelete ? Style.withAlpha(root.theme.accentRed ?? "#f7768e", 0.10) : root.theme.bgBase)
+                            ? Style.withAlpha(root.theme.accentPrimary, 0.10)
+                            : (isConfirmDelete ? Style.withAlpha(root.theme.accentRed, 0.10) : root.theme.bgBase)
                         border.color: isSelectedForRestore
-                            ? (root.theme.accentPrimary ?? "#7aa2f7")
-                            : (isConfirmDelete ? (root.theme.accentRed ?? "#f7768e") : root.theme.bgBorder)
+                            ? root.theme.accentPrimary
+                            : (isConfirmDelete ? root.theme.accentRed : root.theme.bgBorder)
                         border.width: 1
 
                         Behavior on implicitHeight { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
@@ -168,8 +208,8 @@ ColumnLayout {
                                     font.family: root.font
                                     font.pixelSize: Style.px(16)
                                     color: snapItemCard.isSafetyBackup
-                                        ? (root.theme.accentOrange ?? "#ff9e64")
-                                        : (snapItemCard.isImported ? (root.theme.accentGreen ?? "#9ece6a") : (root.theme.accentPrimary ?? "#7aa2f7"))
+                                        ? root.theme.accentOrange
+                                        : (snapItemCard.isImported ? root.theme.accentGreen : root.theme.accentPrimary)
                                 }
 
                                 // Name, Badge, Metadata & Description
@@ -199,15 +239,15 @@ ColumnLayout {
                                             radius: 9
                                             Layout.alignment: Qt.AlignVCenter
                                             color: snapItemCard.isSafetyBackup
-                                                ? Style.withAlpha(root.theme.accentOrange ?? "#ff9e64", 0.18)
+                                                ? Style.withAlpha(root.theme.accentOrange, 0.18)
                                                 : (snapItemCard.isImported
-                                                    ? Style.withAlpha(root.theme.accentGreen ?? "#9ece6a", 0.18)
-                                                    : Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.18))
+                                                    ? Style.withAlpha(root.theme.accentGreen, 0.18)
+                                                    : Style.withAlpha(root.theme.accentPrimary, 0.18))
                                             border.color: snapItemCard.isSafetyBackup
-                                                ? (root.theme.accentOrange ?? "#ff9e64")
+                                                ? root.theme.accentOrange
                                                 : (snapItemCard.isImported
-                                                    ? (root.theme.accentGreen ?? "#9ece6a")
-                                                    : (root.theme.accentPrimary ?? "#7aa2f7"))
+                                                    ? root.theme.accentGreen
+                                                    : root.theme.accentPrimary)
                                             border.width: 1
 
                                             Text {
@@ -218,8 +258,8 @@ ColumnLayout {
                                                 font.pixelSize: Style.px(9)
                                                 font.bold: true
                                                 color: snapItemCard.isSafetyBackup
-                                                    ? (root.theme.accentOrange ?? "#ff9e64")
-                                                    : (snapItemCard.isImported ? (root.theme.accentGreen ?? "#9ece6a") : (root.theme.accentPrimary ?? "#7aa2f7"))
+                                                    ? root.theme.accentOrange
+                                                    : (snapItemCard.isImported ? root.theme.accentGreen : root.theme.accentPrimary)
                                             }
                                         }
 
@@ -273,14 +313,12 @@ ColumnLayout {
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
 
                                     ActionButton {
-                                        iconText: snapItemCard.isSelectedForRestore ? "󰅖" : "󰁯"
                                         label: snapItemCard.isSelectedForRestore ? "Close" : "Restore"
                                         btnHeight: 28
                                         onClicked: root.openRestoreTray(snapItemCard.modelData)
                                     }
 
                                     ActionButton {
-                                        iconText: "󰇚"
                                         label: "Export"
                                         btnHeight: 28
                                         onClicked: root.exportSnapshot(snapItemCard.modelData.id)
@@ -307,8 +345,8 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 implicitHeight: restoreOptionsCol.implicitHeight + 20
                                 radius: 8
-                                color: Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.08)
-                                border.color: Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.25)
+                                color: Style.withAlpha(root.theme.accentPrimary, 0.08)
+                                border.color: Style.withAlpha(root.theme.accentPrimary, 0.25)
                                 border.width: 1
 
                                 ColumnLayout {
@@ -324,7 +362,7 @@ ColumnLayout {
                                             font.family: root.font
                                             font.pixelSize: Style.px(11)
                                             font.bold: true
-                                            color: root.theme.accentPrimary ?? "#7aa2f7"
+                                            color: root.theme.accentPrimary
                                             Layout.fillWidth: true
                                         }
 
@@ -334,7 +372,7 @@ ColumnLayout {
                                             text: allChecked ? "Select None" : "Select All"
                                             font.family: root.font
                                             font.pixelSize: Style.px(10)
-                                            color: root.theme.accentPrimary ?? "#7aa2f7"
+                                            color: root.theme.accentPrimary
                                             MouseArea {
                                                 anchors.fill: parent
                                                 cursorShape: Qt.PointingHandCursor
@@ -361,8 +399,8 @@ ColumnLayout {
                                                 implicitWidth: restoreChipRow.implicitWidth + 16
                                                 height: 26
                                                 radius: 13
-                                                color: checked ? Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.22) : root.theme.bgBase
-                                                border.color: checked ? (root.theme.accentPrimary ?? "#7aa2f7") : root.theme.bgBorder
+                                                color: checked ? Style.withAlpha(root.theme.accentPrimary, 0.22) : root.theme.bgBase
+                                                border.color: checked ? root.theme.accentPrimary : root.theme.bgBorder
                                                 border.width: 1
 
                                                 RowLayout {
@@ -416,7 +454,6 @@ ColumnLayout {
                                         }
 
                                         ActionButton {
-                                            iconText: "󰁯"
                                             label: root.restoreSelectedModules.length === snapItemCard.availMods.length
                                                 ? "Restore All"
                                                 : ("Restore (" + root.restoreSelectedModules.length + ")")
@@ -434,8 +471,8 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 implicitHeight: deleteConfirmRow.implicitHeight + 20
                                 radius: 8
-                                color: Style.withAlpha(root.theme.accentRed ?? "#f7768e", 0.08)
-                                border.color: Style.withAlpha(root.theme.accentRed ?? "#f7768e", 0.3)
+                                color: Style.withAlpha(root.theme.accentRed, 0.08)
+                                border.color: Style.withAlpha(root.theme.accentRed, 0.3)
                                 border.width: 1
 
                                 RowLayout {
@@ -449,7 +486,7 @@ ColumnLayout {
                                         font.family: root.font
                                         font.pixelSize: Style.px(11)
                                         font.bold: true
-                                        color: root.theme.accentRed ?? "#f7768e"
+                                        color: root.theme.accentRed
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
                                     }
@@ -461,7 +498,6 @@ ColumnLayout {
                                     }
 
                                     ActionButton {
-                                        iconText: "󰆴"
                                         label: "Delete"
                                         danger: true
                                         btnHeight: 26

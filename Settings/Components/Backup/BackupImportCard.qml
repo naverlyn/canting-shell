@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: importCol.implicitHeight + 24
     radius: 12
     color: root.theme.bgSurface
-    border.color: Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.45)
+    border.color: Style.withAlpha(root.theme.accentPrimary, 0.45)
     border.width: 1
 
     ColumnLayout {
@@ -73,7 +73,6 @@ Rectangle {
             }
 
             ActionButton {
-                iconText: "󰉋"
                 label: "Browse..."
                 btnHeight: 32
                 onClicked: {
@@ -82,7 +81,6 @@ Rectangle {
             }
 
             ActionButton {
-                iconText: "󰋺"
                 label: "Import"
                 btnHeight: 32
                 btnEnabled: root.importFilePath.trim() !== ""

@@ -180,9 +180,9 @@ Rectangle {
                         anchors.leftMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4
-                        Rectangle { width: 5; height: 5; radius: 2.5; color: "#f7768e" }
-                        Rectangle { width: 5; height: 5; radius: 2.5; color: "#e0af68" }
-                        Rectangle { width: 5; height: 5; radius: 2.5; color: "#9ece6a" }
+                        Rectangle { width: 5; height: 5; radius: 2.5; color: root.theme.accentRed }
+                        Rectangle { width: 5; height: 5; radius: 2.5; color: root.theme.accentOrange }
+                        Rectangle { width: 5; height: 5; radius: 2.5; color: root.theme.accentGreen }
                     }
 
                     Text {

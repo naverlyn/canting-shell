@@ -7,6 +7,7 @@ Rectangle {
     property string iconText: ""
     property bool dangerHover: false
     property bool btnEnabled: true
+    property bool active: false
     signal clicked()
 
     readonly property color hoverCol: dangerHover ? Style.theme.accentRed : Style.theme.accentPrimary
@@ -22,9 +23,11 @@ Rectangle {
     scale: btnMouse.pressed ? 0.88 : (btnHover.hovered && miniBtn.btnEnabled ? 1.10 : 1.0)
     color: !btnEnabled
         ? "transparent"
-        : (btnMouse.pressed
-            ? Style.withAlpha(hoverCol, 0.26)
-            : (btnHover.hovered ? Style.withAlpha(hoverCol, 0.16) : "transparent"))
+        : (miniBtn.active
+            ? hoverCol
+            : (btnMouse.pressed
+                ? Style.withAlpha(hoverCol, 0.26)
+                : (btnHover.hovered ? Style.withAlpha(hoverCol, 0.16) : "transparent")))
     border.width: 0
     opacity: btnEnabled ? 1.0 : 0.3
 
@@ -38,9 +41,11 @@ Rectangle {
         text: miniBtn.iconText
         font.family: Style.font
         font.pixelSize: Style.px(12)
-        color: miniBtn.btnEnabled
-            ? (btnHover.hovered ? miniBtn.hoverCol : Style.theme.textMuted)
-            : Style.theme.textMuted
+        color: miniBtn.active
+            ? Style.theme.bgBase
+            : (miniBtn.btnEnabled
+                ? (btnHover.hovered ? miniBtn.hoverCol : Style.theme.textMuted)
+                : Style.theme.textMuted)
 
         Behavior on color { ColorAnimation { duration: 120 } }
     }

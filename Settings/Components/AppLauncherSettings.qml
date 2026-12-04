@@ -83,25 +83,10 @@ Item {
     }
 
     /* ---- Main Scrollable Content ---- */
-    Flickable {
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 28
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: parent.width - 12
-            spacing: 18
+    SettingsScrollPage {
+        showScrollBar: false
+        contentSpacing: 16
+        bottomPadding: 28
 
             /* Top Page Header (Matching HyprlandSettings) */
             RowLayout {
@@ -167,7 +152,6 @@ Item {
                 AppLauncherSearchTab { root: root }
                 AppLauncherAppsTab { root: root }
             }
-        }
     }
 
 }

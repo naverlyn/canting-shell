@@ -95,6 +95,7 @@ function buildSaveData(root) {
     weatherMode: root.weatherMode,
     weatherIntervalMinutes: root.weatherIntervalMinutes,
     showTime: true,
+    use24Hour: root.use24Hour,
     showSeconds: root.showSeconds,
     showDate: root.showDate,
     showYear: root.showYear,
@@ -406,6 +407,7 @@ function applyConfig(root, cfg) {
   if (cfg.showNetDown !== undefined) root.showNetDown = Boolean(cfg.showNetDown);
   if (cfg.showNetUp !== undefined) root.showNetUp = Boolean(cfg.showNetUp);
   if (cfg.netCompact !== undefined) root.netCompact = Boolean(cfg.netCompact);
+  if (cfg.use24Hour !== undefined) root.use24Hour = Boolean(cfg.use24Hour);
   if (cfg.showSeconds !== undefined) root.showSeconds = Boolean(cfg.showSeconds);
   if (cfg.showDate !== undefined) root.showDate = Boolean(cfg.showDate);
   if (cfg.showYear !== undefined) root.showYear = Boolean(cfg.showYear);
@@ -574,6 +576,7 @@ function resetDefaults(root) {
   root.showWorkspaces = true;
   root.showWeather = true;
   root.showTime = true;
+  root.use24Hour = true;
   root.showSeconds = true;
   root.showDate = true;
   root.showYear = true;

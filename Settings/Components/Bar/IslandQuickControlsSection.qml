@@ -149,7 +149,6 @@ Rectangle {
                     }
 
                     ActionButton {
-                        iconText: ""
                         label: "Sync from Control Center"
                         btnHeight: 26
                         onClicked: {

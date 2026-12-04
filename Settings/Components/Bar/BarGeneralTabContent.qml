@@ -115,79 +115,15 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        Rectangle {
-            width: 260
-            height: 32
-            radius: 7
-            color: generalTabContent.root.theme.bgSurface
-            border.color: optionSearchInput.activeFocus ? generalTabContent.root.theme.accentPrimary : generalTabContent.root.theme.bgBorder
-            border.width: 1
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 8
-                spacing: 6
-
-                Text {
-                    text: "󰍉"
-                    font.family: generalTabContent.root.font
-                    font.pixelSize: Style.px(13)
-                    color: optionSearchInput.activeFocus ? generalTabContent.root.theme.accentPrimary : generalTabContent.root.theme.textMuted
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                TextInput {
-                    id: optionSearchInput
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    verticalAlignment: TextInput.AlignVCenter
-                    font.family: generalTabContent.root.font
-                    font.pixelSize: Style.px(12)
-                    color: generalTabContent.root.theme.textPrimary
-                    selectByMouse: true
-                    clip: true
-                    text: generalTabContent.root.optionSearchQuery
-                    onTextChanged: generalTabContent.root.optionSearchQuery = text
-
-                    Text {
-                        visible: parent.text === ""
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Search widget settings..."
-                        font.family: generalTabContent.root.font
-                        font.pixelSize: Style.px(11)
-                        color: generalTabContent.root.theme.textMuted
-                    }
-                }
-
-                Rectangle {
-                    visible: optionSearchInput.text !== ""
-                    width: 18
-                    height: 18
-                    radius: 9
-                    color: clearOptionSearchHover.hovered ? generalTabContent.root.theme.bgHover : "transparent"
-                    Layout.alignment: Qt.AlignVCenter
-
-                    HoverHandler { id: clearOptionSearchHover }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        font.family: generalTabContent.root.font
-                        font.pixelSize: Style.px(10)
-                        color: clearOptionSearchHover.hovered ? generalTabContent.root.theme.textPrimary : generalTabContent.root.theme.textMuted
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            optionSearchInput.text = "";
-                            generalTabContent.root.optionSearchQuery = "";
-                        }
-                    }
-                }
-            }
+        SettingsSearchField {
+            Layout.preferredWidth: 260
+            implicitHeight: 32
+            fillColor: generalTabContent.root.theme.bgSurface
+            theme: generalTabContent.root.theme
+            font: generalTabContent.root.font
+            placeholderText: "Search widget settings..."
+            text: generalTabContent.root.optionSearchQuery
+            onTextEdited: (val) => generalTabContent.root.optionSearchQuery = val
         }
     }
 
@@ -276,7 +212,7 @@ ColumnLayout {
                     active: parent.expanded || parent.visible
                     sourceComponent: modelData.comp
                 }
-                Item { Layout.fillWidth: true; height: 20 }
+                Item { Layout.fillWidth: true; Layout.preferredHeight: 16 }
             }
         }
 
@@ -334,7 +270,7 @@ ColumnLayout {
                     onClicked: generalTabContent.showInactiveWidgets = !generalTabContent.showInactiveWidgets
                 }
             }
-            Item { Layout.fillWidth: true; height: generalTabContent.showInactiveWidgets ? 16 : 0 }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: generalTabContent.showInactiveWidgets ? 16 : 0 }
         }
 
         Repeater {
@@ -350,7 +286,7 @@ ColumnLayout {
                     active: parent.expanded || parent.visible
                     sourceComponent: modelData.comp
                 }
-                Item { Layout.fillWidth: true; height: 20 }
+                Item { Layout.fillWidth: true; Layout.preferredHeight: 16 }
             }
         }
 

@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: formCol.implicitHeight + 28
     radius: 12
     color: root.theme.bgSurface
-    border.color: Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.45)
+    border.color: Style.withAlpha(root.theme.accentPrimary, 0.45)
     border.width: 1
 
     ColumnLayout {
@@ -149,7 +149,7 @@ Rectangle {
                     text: allOn ? "Deselect All" : "Select All"
                     font.family: root.font
                     font.pixelSize: Style.px(11)
-                    color: root.theme.accentPrimary ?? "#7aa2f7"
+                    color: root.theme.accentPrimary
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -176,8 +176,8 @@ Rectangle {
                         implicitWidth: formChipRow.implicitWidth + 20
                         height: 30
                         radius: 15
-                        color: selected ? Style.withAlpha(root.theme.accentPrimary ?? "#7aa2f7", 0.2) : root.theme.bgBase
-                        border.color: selected ? (root.theme.accentPrimary ?? "#7aa2f7") : root.theme.bgBorder
+                        color: selected ? Style.withAlpha(root.theme.accentPrimary, 0.2) : root.theme.bgBase
+                        border.color: selected ? root.theme.accentPrimary : root.theme.bgBorder
                         border.width: 1
 
                         RowLayout {
@@ -222,7 +222,6 @@ Rectangle {
             }
 
             ActionButton {
-                iconText: "󰐕"
                 label: "Save Backup"
                 btnHeight: 32
                 onClicked: root.submitCustomBackup()

@@ -28,7 +28,7 @@ Rectangle {
     Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
     Behavior on Layout.bottomMargin { NumberAnimation { duration: 200 } }
 
-    Column {
+    ColumnLayout {
         id: srcListCol
         anchors {
             top: parent.top
@@ -41,7 +41,8 @@ Rectangle {
         Repeater {
             model: root.audioSources
             delegate: Rectangle {
-                width: parent ? parent.width : 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: 38
                 height: 38
                 radius: root.btnRadius
                 readonly property bool isSelected: Boolean(modelData && root.defaultSource && root.defaultSource.id === modelData.id)
@@ -69,7 +70,7 @@ Rectangle {
                         font.family: root.font
                         font.pixelSize: Style.px(12)
                         font.bold: isSelected
-                        color: isSelected ? (root.theme.accentPrimary ?? "#7aa2f7") : root.theme.textPrimary
+                        color: isSelected ? root.theme.accentPrimary : root.theme.textPrimary
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }

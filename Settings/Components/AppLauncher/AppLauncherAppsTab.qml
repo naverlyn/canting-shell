@@ -77,71 +77,13 @@ ColumnLayout {
                     spacing: 10
 
                     // Search Input Box
-                    Rectangle {
+                    SettingsSearchField {
                         Layout.fillWidth: true
-                        height: 36
-                        radius: 7
-                        color: root.theme.bgBase
-                        border.color: appSearchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
-                            spacing: 8
-
-                            Text {
-                                text: "󰍉"
-                                font.family: root.font
-                                font.pixelSize: Style.px(13)
-                                color: appSearchInput.activeFocus ? root.theme.accentPrimary : root.theme.textMuted
-                            }
-
-                            TextInput {
-                                id: appSearchInput
-                                Layout.fillWidth: true
-                                font.family: root.font
-                                font.pixelSize: Style.px(12)
-                                color: root.theme.textPrimary
-                                clip: true
-                                selectByMouse: true
-                                text: root.appSearchQuery
-                                onTextChanged: root.appSearchQuery = text
-
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    visible: !parent.text && !parent.activeFocus
-                                    text: "Filter applications by name, class, or generic tag..."
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(12)
-                                    color: root.theme.textMuted
-                                }
-                            }
-
-                            Rectangle {
-                                width: 18
-                                height: 18
-                                radius: 9
-                                color: clearSearchHover.hovered ? root.theme.bgHover : "transparent"
-                                visible: appSearchInput.text.length > 0
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "✕"
-                                    font.family: root.font
-                                    font.pixelSize: Style.px(11)
-                                    color: root.theme.textSecondary
-                                }
-
-                                HoverHandler { id: clearSearchHover }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: appSearchInput.text = ""
-                                }
-                            }
-                        }
+                        theme: root.theme
+                        font: root.font
+                        placeholderText: "Filter applications by name, class, or generic tag..."
+                        text: root.appSearchQuery
+                        onTextEdited: (val) => root.appSearchQuery = val
                     }
 
                     // Filter Segmented Track: All / Favorites / Hidden

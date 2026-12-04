@@ -105,10 +105,17 @@ Item {
     return Qt.rgba(baseCol.r, baseCol.g, baseCol.b, alpha);
   }
 
+  property bool _shadowPaintQueued: false
+
   function requestShadowPaint() {
-    if (innerOverlayLoader.item && innerOverlayLoader.item.shadowCanvasRef) {
-      innerOverlayLoader.item.shadowCanvasRef.requestPaint();
-    }
+    if (borderRoot._shadowPaintQueued) return;
+    borderRoot._shadowPaintQueued = true;
+    Qt.callLater(function() {
+      borderRoot._shadowPaintQueued = false;
+      if (innerOverlayLoader.item && innerOverlayLoader.item.shadowCanvasRef) {
+        innerOverlayLoader.item.shadowCanvasRef.requestPaint();
+      }
+    });
   }
 
   onShadowSizeChanged: requestShadowPaint()
@@ -332,6 +339,7 @@ Item {
         anchors.fill: parent
         visible: borderRoot.hasShadow && borderRoot.anyEdgeActive
         antialiasing: true
+        renderStrategy: Canvas.Cooperative
 
         Component.onCompleted: requestPaint()
         onAvailableChanged: if (available) requestPaint()

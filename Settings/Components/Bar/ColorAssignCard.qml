@@ -140,10 +140,9 @@ ColumnLayout {
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: root.theme.bgBorder
+            RowDivider {
+                sideMargin: 0
+                alpha: 1.0
             }
 
             ColumnLayout {
@@ -164,35 +163,15 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
-                        width: 280
-                        height: 30
-                        radius: 7
-                        color: root.theme.bgBase
-                        border.color: themeSearchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-
-                        TextInput {
-                            id: themeSearchInput
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.family: root.font
-                            font.pixelSize: Style.px(11)
-                            color: root.theme.textPrimary
-                            selectByMouse: true
-                            onTextChanged: root.themeSearchQuery = text
-
-                            Text {
-                                visible: parent.text === ""
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "Search (e.g. Night, Mocha, Taiga)..."
-                                font.family: root.font
-                                font.pixelSize: Style.px(10)
-                                color: root.theme.textMuted
-                            }
-                        }
+                    SettingsSearchField {
+                        Layout.preferredWidth: 280
+                        implicitHeight: 30
+                        fontSize: Style.px(11)
+                        theme: root.theme
+                        font: root.font
+                        placeholderText: "Search (e.g. Night, Mocha, Taiga)..."
+                        text: root.themeSearchQuery
+                        onTextEdited: (val) => root.themeSearchQuery = val
                     }
                 }
 

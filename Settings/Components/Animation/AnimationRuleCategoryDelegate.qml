@@ -115,7 +115,7 @@ Rectangle {
                                             id: targetTagText
                                             anchors.centerIn: parent
                                             text: ruleRowCard.ruleItem.target
-                                            font.family: "monospace"
+                                            font.family: Style.monoFont
                                             font.pixelSize: Style.px(10)
                                             color: root.theme.textSecondary
                                         }
@@ -214,34 +214,14 @@ Rectangle {
                             }
 
                             // Standard Animated Toggle Switch (Matches SettingToggleRow)
-                            Rectangle {
+                            SwitchToggle {
                                 id: toggleSwitch
-                                width: 44
-                                height: 24
-                                radius: 12
-                                color: ruleRowCard.ruleItem.enabled ? root.theme.accentPrimary : root.theme.bgSelected
                                 Layout.alignment: Qt.AlignVCenter
-
-                                Behavior on color { ColorAnimation { duration: 160 } }
-
-                                Rectangle {
-                                    width: 18
-                                    height: 18
-                                    radius: 9
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    x: ruleRowCard.ruleItem.enabled ? parent.width - width - 3 : 3
-                                    color: ruleRowCard.ruleItem.enabled ? "#ffffff" : root.theme.textPrimary
-
-                                    Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        root.updateRuleField(ruleRowCard.ruleItem.target, "enabled", !ruleRowCard.ruleItem.enabled);
-                                        root.showStatus(ruleRowCard.ruleItem.title + ": " + (!ruleRowCard.ruleItem.enabled ? "Enabled" : "Disabled"));
-                                    }
+                                checked: ruleRowCard.ruleItem.enabled
+                                autoToggle: false
+                                onToggled: (nextState) => {
+                                    root.updateRuleField(ruleRowCard.ruleItem.target, "enabled", nextState);
+                                    root.showStatus(ruleRowCard.ruleItem.title + ": " + (nextState ? "Enabled" : "Disabled"));
                                 }
                             }
 
@@ -290,10 +270,9 @@ Rectangle {
                         Layout.topMargin: 2
 
                         // Divider
-                        Rectangle {
-                            Layout.fillWidth: true
-                            height: 1
-                            color: root.theme.bgBorder
+                        RowDivider {
+                            sideMargin: 0
+                            alpha: 1.0
                         }
 
                         // 1. Easing Curve Row
@@ -411,10 +390,9 @@ Rectangle {
                         }
 
                         // Divider
-                        Rectangle {
-                            Layout.fillWidth: true
-                            height: 1
-                            color: root.theme.bgBorder
+                        RowDivider {
+                            sideMargin: 0
+                            alpha: 1.0
                         }
 
                         // 2. Speed Factor Row
@@ -539,10 +517,9 @@ Rectangle {
                             spacing: 12
 
                             // Divider
-                            Rectangle {
-                                Layout.fillWidth: true
-                                height: 1
-                                color: root.theme.bgBorder
+                            RowDivider {
+                                sideMargin: 0
+                                alpha: 1.0
                             }
 
                             RowLayout {

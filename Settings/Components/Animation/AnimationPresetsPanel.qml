@@ -35,42 +35,16 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
 
         // Search input
-        Rectangle {
-            width: 180
-            height: 28
-            radius: 14
-            color: root.theme.bgSurface
-            border.color: searchInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-
-            Behavior on border.color { ColorAnimation { duration: 150 } }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 10
-
-                TextInput {
-                    id: searchInput
-                    Layout.fillWidth: true
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    color: root.theme.textPrimary
-                    clip: true
-                    verticalAlignment: TextInput.AlignVCenter
-                    onTextChanged: root.searchQuery = text
-
-                    Text {
-                        anchors.fill: parent
-                        verticalAlignment: Text.AlignVCenter
-                        text: "Search presets..."
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        color: root.theme.textMuted
-                        visible: !searchInput.text && !searchInput.activeFocus
-                    }
-                }
-            }
+        SettingsSearchField {
+            Layout.preferredWidth: 190
+            implicitHeight: 28
+            fontSize: Style.px(11)
+            fillColor: root.theme.bgSurface
+            theme: root.theme
+            font: root.font
+            placeholderText: "Search presets..."
+            text: root.searchQuery
+            onTextEdited: (val) => root.searchQuery = val
         }
     }
 
@@ -272,7 +246,7 @@ ColumnLayout {
                             implicitWidth: delBtnText.implicitWidth + 16
                             radius: 6
                             color: delMouse.containsMouse ? Qt.rgba(0.97, 0.46, 0.56, 0.2) : Qt.rgba(1, 1, 1, 0.05)
-                            border.color: delMouse.containsMouse ? "#f7768e" : Qt.rgba(1, 1, 1, 0.1)
+                            border.color: delMouse.containsMouse ? root.theme.accentRed : Qt.rgba(1, 1, 1, 0.1)
                             border.width: 1
 
                             Behavior on color { ColorAnimation { duration: 120 } }
@@ -285,7 +259,7 @@ ColumnLayout {
                                 font.family: root.font
                                 font.pixelSize: Style.px(10)
                                 font.bold: true
-                                color: delMouse.containsMouse ? "#f7768e" : root.theme.textMuted
+                                color: delMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted
                             }
 
                             MouseArea {

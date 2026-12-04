@@ -14,10 +14,10 @@ Scope {
     property var theme: Theme
     property string font: (root.theme && root.theme.fontFamily) ? root.theme.fontFamily : "Lato Nerd Font"
     
-    // UI state: 0: WiFi, 1: Bluetooth, 2: Sound, 3: Notifications, 4: Power, 5: Mouse, 6: Keyboard, 7: Applications, 8: Display, 9: Appearance, 10: Bar Settings, 11: About, 12: Lock Screen, 13: Animations, 14: Hyprland Settings, 15: Wallpaper, 16: OSD, 17: Control Center, 18: Backup & Restore, 19: App Launcher, 20: Autostart, 21: Clipboard, 22: Fonts
+    // UI state: 0: WiFi, 1: Bluetooth, 2: Sound, 3: Notifications, 4: Power, 5: Mouse, 6: Keyboard, 7: Applications, 8: Display, 9: Appearance, 10: Bar Settings, 11: About, 12: Lock Screen, 13: Animations, 14: Hyprland Settings, 15: Wallpaper, 16: OSD, 17: Control Center, 18: Backup & Restore, 19: App Launcher, 20: Autostart, 21: Clipboard, 22: Fonts, 23: Date & Time
     property int currentTab: 0
-    property var tabs: ["Wi-Fi", "Bluetooth", "Sound", "Notifications", "Power", "Mouse", "Keyboard", "Applications", "Display", "Appearance", "Bar Settings", "About", "Lock Screen", "Animations", "Hyprland Settings", "Wallpaper", "On-Screen Display", "Control Center", "Backup & Restore", "App Launcher", "Autostart", "Clipboard", "Fonts"]
-    property var tabIcons: ["󰖩", "󰂯", "󰕾", "󰂚", "󰐥", "󰍽", "󰌌", "󰵆", "󰍹", "󰏘", "󰮲", "", "󰌾", "󰑈", "", "󰸉", "󰍹", "󰕮", "󰁯", "󰀻", "󰐊", "󰅌", "󰛖"]
+    property var tabs: ["Wi-Fi", "Bluetooth", "Sound", "Notifications", "Power", "Mouse", "Keyboard", "Applications", "Display", "Appearance", "Bar Settings", "About", "Lock Screen", "Animations", "Hyprland Settings", "Wallpaper", "On-Screen Display", "Control Center", "Backup & Restore", "App Launcher", "Autostart", "Clipboard", "Fonts", "Date & Time"]
+    property var tabIcons: ["󰖩", "󰂯", "󰕾", "󰂚", "󰐥", "󰍽", "󰌌", "󰵆", "󰍹", "󰏘", "󰮲", "", "󰌾", "󰑈", "", "󰸉", "󰍹", "󰕮", "󰁯", "󰀻", "󰐊", "󰅌", "󰛖", "󰥔"]
 
     property var sections: [
         {
@@ -26,7 +26,8 @@ Scope {
                 { id: "wifi", name: "Wi-Fi", icon: "󰖩", pageIndex: 0 },
                 { id: "bluetooth", name: "Bluetooth", icon: "󰂯", pageIndex: 1 },
                 { id: "sound", name: "Sound", icon: "󰕾", pageIndex: 2 },
-                { id: "power", name: "Power", icon: "󰐥", pageIndex: 4 }
+                { id: "power", name: "Power", icon: "󰐥", pageIndex: 4 },
+                { id: "datetime", name: "Date & Time", icon: "󰥔", pageIndex: 23 }
             ]
         },
         {
@@ -278,12 +279,12 @@ Scope {
                         z: 99
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.topMargin: 6
-                        anchors.rightMargin: 12
-                        width: 26
-                        height: 26
-                        radius: 13
-                        color: closeMouse.containsMouse ? root.theme.bgHover : "transparent"
+                        anchors.topMargin: 10
+                        anchors.rightMargin: 14
+                        width: 32
+                        height: 32
+                        radius: 16
+                        color: closeMouse.containsMouse ? Style.withAlpha(root.theme.accentRed, 0.14) : "transparent"
 
                         Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -291,7 +292,7 @@ Scope {
                             anchors.centerIn: parent
                             text: "󰅖"
                             font.family: root.font
-                            font.pixelSize: Style.px(12)
+                            font.pixelSize: Style.px(15)
                             color: closeMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted
 
                             Behavior on color { ColorAnimation { duration: 150 } }
@@ -490,6 +491,14 @@ Scope {
                         hostWindow: settingsWindow
                         pageIndex: 22
                         pageComponent: FontSettings { theme: root.theme; font: root.font }
+                    }
+
+                    // 23: Date & Time
+                    SettingsPageContainer {
+                        hostApp: root
+                        hostWindow: settingsWindow
+                        pageIndex: 23
+                        pageComponent: DateTimeSettings { theme: root.theme; font: root.font }
                     }
 
                     Connections {

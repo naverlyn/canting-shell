@@ -125,38 +125,30 @@ Item {
     }
 
     /* Main Scrollable View */
-    Flickable {
+    SettingsScrollPage {
         id: powerFlickable
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + 24
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        showScrollBar: false
+        contentSpacing: 16
         interactive: !powerScreenIdleSleepGroupInst.lockMouseRef.pressed
 
-        ColumnLayout {
-            id: mainCol
-            width: parent.width
-            spacing: 20
+        Text {
+            text: "Power"
+            font.family: root.font
+            font.pixelSize: Style.px(20)
+            font.bold: true
+            color: root.theme.textPrimary
+            Layout.fillWidth: true
+        }
 
-            Text {
-                text: "Power"
-                font.family: root.font
-                font.pixelSize: Style.px(20)
-                font.bold: true
-                color: root.theme.textPrimary
-                Layout.fillWidth: true
-            }
+        /* Screen & Idle Sleep Group */
+        PowerScreenIdleSleepGroup {
+            id: powerScreenIdleSleepGroupInst
+            root: root
+        }
 
-            /* Screen & Idle Sleep Group */
-            PowerScreenIdleSleepGroup {
-                id: powerScreenIdleSleepGroupInst
-                root: root
-            }
-
-            /* System Power Controls Group */
-            PowerSystemPowerControlsGroup {
-                root: root
-            }
+        /* System Power Controls Group */
+        PowerSystemPowerControlsGroup {
+            root: root
         }
     }
 }

@@ -15,6 +15,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import ".."
+import "./Common"
 import "./Mouse"
 
 Item {
@@ -77,12 +78,10 @@ Item {
     }
 
     /* Main Scrollable View */
-    Flickable {
+    SettingsScrollPage {
         id: mouseFlickable
-        anchors.fill: parent
-        contentHeight: mousePageContentInst.implicitHeight + 24
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        showScrollBar: false
+        contentSpacing: 0
         interactive: !mousePageContentInst.speedMouseRef.pressed
 
         MousePageContent {

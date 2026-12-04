@@ -8,10 +8,17 @@ Rectangle {
     required property var root
     id: envModal
     anchors.fill: parent
+    z: 9000
     color: Qt.rgba(0, 0, 0, 0.65)
     visible: root.envModalOpen
     opacity: visible ? 1.0 : 0.0
     Behavior on opacity { NumberAnimation { duration: 160 } }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.envModalOpen
+        onActivated: root.envModalOpen = false
+    }
 
     onVisibleChanged: {
         if (visible) {
@@ -30,7 +37,7 @@ Rectangle {
         width: 460
         height: modalCol.implicitHeight + 36
         radius: 12
-        color: (root.theme && root.theme.bgSurface) ? root.theme.bgSurface : "#1e1e2e"
+        color: root.theme.bgSurface
         border.color: root.theme.bgBorder
         border.width: 1
         anchors.centerIn: parent
@@ -46,49 +53,23 @@ Rectangle {
             spacing: 14
 
             // Header
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
+                spacing: 2
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-
-                    Text {
-                        text: root.editingEnvOldKey ? "Edit Environment Variable" : "Add Environment Variable"
-                        font.family: root.font
-                        font.pixelSize: Style.px(16)
-                        font.bold: true
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
-                    }
-
-                    Text {
-                        text: "Saved in local envs = { ... } inside ~/.config/hypr/Configs/AutoStart.lua"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: root.editingEnvOldKey ? "Edit Environment Variable" : "Add Environment Variable"
+                    font.family: root.font
+                    font.pixelSize: Style.px(16)
+                    font.bold: true
+                    color: root.theme.textPrimary
                 }
 
-                Rectangle {
-                    width: 28
-                    height: 28
-                    radius: 14
-                    color: closeEnvHover.hovered ? root.theme.bgHover : "transparent"
-
-                    HoverHandler { id: closeEnvHover }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.envModalOpen = false
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
-                    }
+                Text {
+                    text: "Saved in local envs = { ... } inside ~/.config/hypr/Configs/AutoStart.lua"
+                    font.family: root.font
+                    font.pixelSize: Style.px(11)
+                    color: root.theme.textSecondary
                 }
             }
 
@@ -102,7 +83,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -111,7 +92,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: keyField.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -119,9 +100,9 @@ Rectangle {
                         id: keyField
                         anchors.fill: parent
                         anchors.margins: 8
-                        font.family: "JetBrains Mono, monospace"
+                        font.family: Style.monoFont
                         font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         onTextChanged: root.envKeyInput = text
@@ -130,9 +111,9 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !parent.text && !parent.activeFocus
                             text: "e.g. XCURSOR_SIZE"
-                            font.family: "JetBrains Mono, monospace"
+                            font.family: Style.monoFont
                             font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }
@@ -148,7 +129,7 @@ Rectangle {
                     font.family: root.font
                     font.pixelSize: Style.px(11)
                     font.bold: true
-                    color: (root.theme && root.theme.textSecondary) ? root.theme.textSecondary : "#a0a0a0"
+                    color: root.theme.textSecondary
                 }
 
                 Rectangle {
@@ -157,7 +138,7 @@ Rectangle {
                     radius: 6
                     color: root.theme.bgBase
                     border.color: valField.activeFocus
-                        ? ((root.theme && root.theme.accentPrimary) ? root.theme.accentPrimary : "#7aa2f7")
+                        ? root.theme.accentPrimary
                         : root.theme.bgBorder
                     border.width: 1
 
@@ -165,9 +146,9 @@ Rectangle {
                         id: valField
                         anchors.fill: parent
                         anchors.margins: 8
-                        font.family: "JetBrains Mono, monospace"
+                        font.family: Style.monoFont
                         font.pixelSize: Style.px(12)
-                        color: (root.theme && root.theme.textPrimary) ? root.theme.textPrimary : "#ffffff"
+                        color: root.theme.textPrimary
                         clip: true
                         selectByMouse: true
                         onTextChanged: root.envValueInput = text
@@ -176,9 +157,9 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !parent.text && !parent.activeFocus
                             text: "e.g. 24"
-                            font.family: "JetBrains Mono, monospace"
+                            font.family: Style.monoFont
                             font.pixelSize: Style.px(12)
-                            color: (root.theme && root.theme.textMuted) ? root.theme.textMuted : "#606060"
+                            color: root.theme.textMuted
                         }
                     }
                 }
@@ -197,8 +178,7 @@ Rectangle {
                 }
 
                 ActionButton {
-                    label: "Save Variable"
-                    iconText: "󰄬"
+                    label: root.editingEnvOldKey ? "Update Variable" : "Save Variable"
                     btnHeight: 32
                     btnEnabled: root.envKeyInput.trim().length > 0
                     onClicked: root.saveEnvVar(root.envKeyInput, root.envValueInput, root.editingEnvOldKey)

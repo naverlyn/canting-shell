@@ -281,73 +281,30 @@ Item {
     }
 
     /* Main Scrollable Content */
-    Flickable {
+    SettingsScrollPage {
         id: pageFlick
-        anchors.fill: parent
-        contentHeight: mainCol.implicitHeight + (root.currentSubTab === 1 ? 6 : 36)
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        ScrollBar.vertical: ScrollBar {
-            id: mainScroll
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: 4
-                radius: 2
-                color: root.theme.bgBorder
-            }
-        }
-
-        ColumnLayout {
-            id: mainCol
-            width: pageFlick.width - (mainScroll.visible ? 12 : 0)
-            spacing: 16
+        showScrollBar: false
+        contentSpacing: 16
+        bottomPadding: root.currentSubTab === 1 ? 6 : 36
 
             // 1. Page Header Row
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
 
-                ColumnLayout {
-                    spacing: 2
-                    Layout.fillWidth: true
-
-                    RowLayout {
-                        spacing: 8
-                        Text {
-                            text: "Fonts & Typography"
-                            font.family: Style.font
-                            font.pixelSize: Style.px(18)
-                            font.bold: Style.boldHeadings
-                            font.letterSpacing: Style.letterSpacing
-                            color: root.theme.textPrimary
-                        }
-
-                        Rectangle {
-                            height: 20
-                            radius: 10
-                            implicitWidth: countBadgeText.implicitWidth + 14
-                            color: Style.withAlpha(root.theme.accentPrimary, 0.14)
-                            border.color: Style.withAlpha(root.theme.accentPrimary, 0.35)
-                            border.width: 1
-
-                            Text {
-                                id: countBadgeText
-                                anchors.centerIn: parent
-                                text: root.allFonts.length + " Families • " + root.nerdFontCount + " Nerd"
-                                font.family: Style.font
-                                font.pixelSize: Style.px(10)
-                                font.bold: true
-                                color: root.theme.accentPrimary
-                            }
-                        }
-                    }
+                Text {
+                    text: "Fonts & Typography"
+                    font.family: Style.font
+                    font.pixelSize: Style.px(20)
+                    font.bold: Style.boldHeadings
+                    font.letterSpacing: Style.letterSpacing
+                    color: root.theme.textPrimary
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 Item { Layout.fillWidth: true }
 
                 ActionButton {
-                    iconText: "󰑐"
                     label: "Refresh"
                     btnEnabled: !root.fontsLoading
                     onClicked: {
@@ -357,7 +314,6 @@ Item {
                 }
 
                 ActionButton {
-                    iconText: "󰦛"
                     label: root.confirmReset ? "Confirm Reset?" : "Reset Defaults"
                     danger: true
                     btnEnabled: root.isCustomized
@@ -434,7 +390,6 @@ Item {
                     root: root
                 }
             }
-        }
     }
 
 }

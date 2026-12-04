@@ -39,7 +39,7 @@ Item {
                 font.family: root.font
                 font.pixelSize: Style.px(11)
                 font.bold: true
-                color: root.isSinkMuted ? (root.theme.accentRed ?? "#f7768e") : (root.theme.accentPrimary ?? "#7aa2f7")
+                color: root.isSinkMuted ? root.theme.accentRed : root.theme.accentPrimary
             }
         }
 
@@ -60,7 +60,7 @@ Item {
                 height: parent.height
                 radius: parent.radius
                 width: Math.max(0, Math.min(parent.width, parent.width * (root.sinkVolumePercent / 100)))
-                color: root.isSinkMuted ? (root.theme.textSecondary ?? "#666666") : root.theme.accentPrimary
+                color: root.isSinkMuted ? root.theme.textSecondary : root.theme.accentPrimary
             }
 
             // Outer halo ring on hover/press
@@ -83,7 +83,7 @@ Item {
                 height: width
                 radius: width / 2
                 color: "#ffffff"
-                border.color: root.isSinkMuted ? (root.theme.textSecondary ?? "#666666") : root.theme.accentPrimary
+                border.color: root.isSinkMuted ? root.theme.textSecondary : root.theme.accentPrimary
                 border.width: 3
                 anchors.verticalCenter: parent.verticalCenter
                 x: Math.max(0, Math.min(sinkSliderTrack.width - width, (sinkSliderTrack.width * (root.sinkVolumePercent / 100)) - (width / 2)))

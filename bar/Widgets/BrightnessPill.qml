@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import "../Components"
+import "../../utils"
 import ".."
 
 Rectangle {
@@ -11,8 +12,8 @@ Rectangle {
   id: brPill
 
   property bool isPinned: false
-  property int currentPct: 75
-  property bool hasBacklight: false
+  readonly property int currentPct: BrightnessService.percent
+  readonly property bool hasBacklight: BrightnessService.hasBacklight
   property bool nightLightOn: false
   readonly property string nightLightScript: Qt.resolvedUrl("../../ControlCenter/scripts/nightlight.sh").toString().replace(/^file:\/\//, "")
 
@@ -44,34 +45,14 @@ Rectangle {
     id: readBrProc
     command: [
       "sh", "-c",
-      "if [ -n \"$(ls -A /sys/class/backlight 2>/dev/null)\" ]; then " +
-      "brightnessctl -c backlight -m 2>/dev/null | head -n1; " +
-      "else echo 'none,none,0,100%,100'; fi; " +
       "bash \"" + brPill.nightLightScript + "\" status 2>/dev/null || echo 'off'"
     ]
     running: true
     stdout: StdioCollector {
       onStreamFinished: {
-        const lines = text.trim().split("\n");
-        if (lines.length >= 1) {
-          const parts = lines[0].split(",");
-          if (parts.length >= 4) {
-            brPill.hasBacklight = (parts[1] === "backlight");
-            const pctStr = parts[3].indexOf("%") !== -1 ? parts[3] : (parts[4] || "100%");
-            const val = parseInt(pctStr.replace("%", "").trim());
-            if (!isNaN(val)) brPill.currentPct = Math.max(1, Math.min(100, val));
-          }
-        }
-        if (lines.length >= 2) {
-          brPill.nightLightOn = (lines[1].trim() === "on");
-        }
+        brPill.nightLightOn = (text.trim() === "on");
       }
     }
-  }
-
-  Process {
-    id: setBrProc
-    running: false
   }
 
   Process {
@@ -81,14 +62,7 @@ Rectangle {
   }
 
   function setBrightness(pct) {
-    const clamped = Math.max(1, Math.min(100, Math.round(pct)));
-    brPill.currentPct = clamped;
-    if (brPill.hasBacklight) {
-      setBrProc.command = ["brightnessctl", "-c", "backlight", "set", clamped + "%"];
-    } else {
-      setBrProc.command = ["brightnessctl", "set", clamped + "%"];
-    }
-    setBrProc.running = true;
+    BrightnessService.setPercent(pct);
   }
 
   function toggleNightLight() {
@@ -103,69 +77,20 @@ Rectangle {
     onTriggered: if (!readBrProc.running) readBrProc.running = true
   }
 
-  Item {
+  SharedPopupProvider {
     id: brProvider
-    visible: false
-    width: 0
-    height: 0
-    property Item target: brPill
-    property var barItem: hostContainer
-    property var hostRoot: brPill.hostRoot
-    property bool hovered: brHover.hovered || brMouse.containsMouse
-    property bool pinned: brPill.isPinned
-    property bool effectiveHovered: false
-    readonly property bool isSharedCardHovered: Boolean(barItem && barItem.activeInfoProvider === brProvider && barItem.sharedInfoPopup && barItem.sharedInfoPopup.cardHovered)
-    readonly property bool isDetailsActive: effectiveHovered || pinned || isSharedCardHovered
-    property var theme: hostRoot.theme
-    property string font: hostRoot.font
-    property string title: "Brightness"
-    property string icon: "󰃠"
-    property color accent: hostContainer.wAccent("brightness", hostRoot.theme.accentOrange)
-    property bool hideHeader: true
-    property int preferredWidth: 264
-    property int preferredHeight: 0
-    property var rows: []
+    target: brPill
+    barItem: hostContainer
+    hostRoot: brPill.hostRoot
+    hovered: brHover.hovered || brMouse.containsMouse
+    pinned: brPill.isPinned
+    title: "Brightness"
+    icon: "󰃠"
+    accent: hostContainer.wAccent("brightness", hostRoot.theme.accentOrange)
+    preferredWidth: 264
+    onActivated: { if (!readBrProc.running) readBrProc.running = true; }
 
-    Timer {
-      id: brCloseTimer
-      interval: 150
-      onTriggered: {
-        if (!brProvider.hovered && !brProvider.isSharedCardHovered) {
-          brProvider.effectiveHovered = false;
-          if (hostContainer.activeInfoProvider === brProvider && !brProvider.pinned)
-            hostContainer.activeInfoProvider = null;
-        }
-      }
-    }
-    onHoveredChanged: {
-      if (hovered) {
-        if (hostContainer && hostContainer.activeInfoProvider && hostContainer.activeInfoProvider !== brProvider && hostContainer.activeInfoProvider.pinned) return;
-        brCloseTimer.stop();
-        effectiveHovered = true;
-        hostContainer.activeInfoProvider = brProvider;
-        if (!readBrProc.running) readBrProc.running = true;
-      } else if (!isSharedCardHovered) {
-        brCloseTimer.restart();
-      }
-    }
-    onIsSharedCardHoveredChanged: {
-      if (isSharedCardHovered) { brCloseTimer.stop(); effectiveHovered = true; }
-      else if (!hovered) brCloseTimer.restart();
-    }
-    onPinnedChanged: {
-      if (pinned) {
-        const o = hostContainer.activeInfoProvider;
-        if (o && o !== brProvider && o.target && o.target.isPinned !== undefined) o.target.isPinned = false;
-        hostContainer.activeInfoProvider = brProvider;
-      } else if (!hovered && !isSharedCardHovered && hostContainer.activeInfoProvider === brProvider) {
-        hostContainer.activeInfoProvider = null;
-      }
-    }
-    Component.onDestruction: {
-      if (hostContainer && hostContainer.activeInfoProvider === brProvider) hostContainer.activeInfoProvider = null;
-    }
-
-    property Component contentComponent: Component {
+    contentComponent: Component {
       ColumnLayout {
         spacing: 8
         readonly property var th: brProvider.theme

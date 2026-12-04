@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import "../utils"
 import "../utils/AppFrecencyUtils.js" as AppFrecencyUtils
 import "LauncherModes.js" as LauncherModes
 import "Components"
@@ -19,9 +20,8 @@ Scope {
   property string commandQuery: ""
   property string copyFeedbackText: ""
 
-  // Stores { "<appId>": { count: Number, lastUsed: Number } }
-  property var appUsage: ({})
-  readonly property string usageCachePath: "$HOME/.cache/qs_app_usage.json"
+  // Shared app launch usage map from AppUsageService
+  readonly property var appUsage: AppUsageService.appUsage
 
   // Stores most-recent shell commands (newest first)
   property var commandHistory: []
@@ -99,7 +99,7 @@ Scope {
       if (!root.panelVisible) {
         root.commandMode = (AppLauncherConfig.defaultMode === "command");
         root.resetSearchIfNeeded();
-        loadUsageProc.running = true;
+        AppUsageService.load();
         loadCmdHistoryProc.running = true;
         root.panelVisible = true;
       } else {
@@ -113,33 +113,8 @@ Scope {
   Connections {
     target: AppLauncherConfig
     function onUsageCleared() {
-      root.appUsage = ({});
+      AppUsageService.clear();
     }
-  }
-
-  // Load saved app usage history on demand
-  Process {
-    id: loadUsageProc
-    command: ["sh", "-c", `cat "${root.usageCachePath}" 2>/dev/null || echo '{}'`]
-    running: false
-    stdout: StdioCollector {
-      onStreamFinished: {
-        try {
-          const parsed = JSON.parse(text.trim() || "{}");
-          if (parsed && typeof parsed === "object") {
-            root.appUsage = parsed;
-          }
-        } catch (e) {
-          root.appUsage = ({});
-        }
-      }
-    }
-  }
-
-  // Save updated app usage history to disk
-  Process {
-    id: saveUsageProc
-    running: false
   }
 
   // Load saved shell command history on demand
@@ -178,15 +153,7 @@ Scope {
     }
   }
 
-  property bool isLua: false
-  Process {
-    id: hyprFmtProc
-    command: ["sh", "-c", "[ -f \"$HOME/.config/hypr/hyprland.lua\" ] && echo lua || echo conf"]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: root.isLua = (text.trim() === "lua")
-    }
-  }
+  readonly property bool isLua: HyprlandEnv.isLua
 
   function getAppKey(entry) {
     return AppFrecencyUtils.getAppKey(entry);
@@ -198,26 +165,7 @@ Scope {
   }
 
   function recordAppLaunch(entry) {
-    const key = getAppKey(entry);
-    if (!key) return;
-
-    const nextUsage = Object.assign({}, root.appUsage);
-    const prev = nextUsage[key] || { count: 0, lastUsed: 0 };
-    nextUsage[key] = {
-      count: (prev.count || 0) + 1,
-      lastUsed: Date.now()
-    };
-
-    // Reassign to trigger filteredApps re-evaluation
-    root.appUsage = nextUsage;
-
-    const jsonPayload = JSON.stringify(nextUsage);
-    saveUsageProc.command = [
-      "python3", "-c",
-      "import os, sys; p = os.path.expanduser('~/.cache/qs_app_usage.json'); open(p, 'w').write(sys.argv[1])",
-      jsonPayload
-    ];
-    saveUsageProc.running = true;
+    AppUsageService.recordAppLaunch(entry);
   }
 
   function recordCommand(cmdText) {
