@@ -1,0 +1,2 @@
+singleton ScreenshotConfig 1.0 ScreenshotConfig.qml
+ScreenshotHUD 1.0 ScreenshotHUD.qml

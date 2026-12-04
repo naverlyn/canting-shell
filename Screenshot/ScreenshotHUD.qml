@@ -10,8 +10,8 @@ Scope {
   property var theme: Theme
   property string font: (root.theme && root.theme.fontFamily) ? root.theme.fontFamily : "Lato Nerd Font"
   property bool panelVisible: false
-  property bool annotateSwappy: false
-  property int delaySeconds: 0
+  property bool annotateSwappy: ScreenshotConfig.autoAnnotate
+  property int delaySeconds: ScreenshotConfig.defaultDelaySeconds
   property int countdownRemaining: 0
   property string pendingMode: ""
   readonly property string captureScript: Qt.resolvedUrl("scripts/capture.sh").toString().replace(/^file:\/\//, "")

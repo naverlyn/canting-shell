@@ -14,20 +14,24 @@ Scope {
     property var theme: Theme
     property string font: (root.theme && root.theme.fontFamily) ? root.theme.fontFamily : "Lato Nerd Font"
     
-    // UI state: 0: WiFi, 1: Bluetooth, 2: Sound, 3: Notifications, 4: Power, 5: Mouse, 6: Keyboard, 7: Applications, 8: Display, 9: Appearance, 10: Bar Settings, 11: About, 12: Lock Screen, 13: Animations, 14: Hyprland Settings, 15: Wallpaper, 16: OSD, 17: Control Center, 18: Backup & Restore, 19: App Launcher, 20: Autostart, 21: Clipboard, 22: Fonts, 23: Date & Time
+    // UI state: 0..23 existing, 24: Storage & Disks, 25: Network & VPN, 26: Users & Profile, 27: System Updates, 28: Screenshots & Recording
     property int currentTab: 0
-    property var tabs: ["Wi-Fi", "Bluetooth", "Sound", "Notifications", "Power", "Mouse", "Keyboard", "Applications", "Display", "Appearance", "Bar Settings", "About", "Lock Screen", "Animations", "Hyprland Settings", "Wallpaper", "On-Screen Display", "Control Center", "Backup & Restore", "App Launcher", "Autostart", "Clipboard", "Fonts", "Date & Time"]
-    property var tabIcons: ["󰖩", "󰂯", "󰕾", "󰂚", "󰐥", "󰍽", "󰌌", "󰵆", "󰍹", "󰏘", "󰮲", "", "󰌾", "󰑈", "", "󰸉", "󰍹", "󰕮", "󰁯", "󰀻", "󰐊", "󰅌", "󰛖", "󰥔"]
+    property var tabs: ["Wi-Fi", "Bluetooth", "Sound", "Notifications", "Power", "Mouse", "Keyboard", "Applications", "Display", "Appearance", "Bar Settings", "About", "Lock Screen", "Animations", "Hyprland Settings", "Wallpaper", "On-Screen Display", "Control Center", "Backup & Restore", "App Launcher", "Autostart", "Clipboard", "Fonts", "Date & Time", "Storage & Disks", "Network & VPN", "Users & Profile", "System Updates", "Screenshots & Recording"]
+    property var tabIcons: ["󰖩", "󰂯", "󰕾", "󰂚", "󰐥", "󰍽", "󰌌", "󰵆", "󰍹", "󰏘", "󰮲", "", "󰌾", "󰑈", "", "󰸉", "󰍹", "󰕮", "󰁯", "󰀻", "󰐊", "󰅌", "󰛖", "󰥔", "󰋊", "󰈀", "󰀄", "󰚰", "󰄄"]
 
     property var sections: [
         {
             category: "System",
             items: [
                 { id: "wifi", name: "Wi-Fi", icon: "󰖩", pageIndex: 0 },
+                { id: "network", name: "Network & VPN", icon: "󰈀", pageIndex: 25 },
                 { id: "bluetooth", name: "Bluetooth", icon: "󰂯", pageIndex: 1 },
                 { id: "sound", name: "Sound", icon: "󰕾", pageIndex: 2 },
                 { id: "power", name: "Power", icon: "󰐥", pageIndex: 4 },
-                { id: "datetime", name: "Date & Time", icon: "󰥔", pageIndex: 23 }
+                { id: "storage", name: "Storage & Disks", icon: "󰋊", pageIndex: 24 },
+                { id: "datetime", name: "Date & Time", icon: "󰥔", pageIndex: 23 },
+                { id: "users", name: "Users & Profile", icon: "󰀄", pageIndex: 26 },
+                { id: "updates", name: "System Updates", icon: "󰚰", pageIndex: 27 }
             ]
         },
         {
@@ -60,6 +64,7 @@ Scope {
                 { id: "wallpaper", name: "Wallpaper", icon: "󰸉", pageIndex: 15 },
                 { id: "notifications", name: "Notifications", icon: "󰂚", pageIndex: 3 },
                 { id: "osd", name: "On-Screen Display", icon: "󰍹", pageIndex: 16 },
+                { id: "screenshots", name: "Screenshots & Recording", icon: "󰄄", pageIndex: 28 },
                 { id: "backup", name: "Backup & Restore", icon: "󰁯", pageIndex: 18 }
             ]
         },
@@ -499,6 +504,46 @@ Scope {
                         hostWindow: settingsWindow
                         pageIndex: 23
                         pageComponent: DateTimeSettings { theme: root.theme; font: root.font }
+                    }
+
+                    // 24: Storage & Disks
+                    SettingsPageContainer {
+                        hostApp: root
+                        hostWindow: settingsWindow
+                        pageIndex: 24
+                        pageComponent: StorageSettings { theme: root.theme; font: root.font }
+                    }
+
+                    // 25: Network & VPN
+                    SettingsPageContainer {
+                        hostApp: root
+                        hostWindow: settingsWindow
+                        pageIndex: 25
+                        pageComponent: NetworkSettings { theme: root.theme; font: root.font }
+                    }
+
+                    // 26: Users & Profile
+                    SettingsPageContainer {
+                        hostApp: root
+                        hostWindow: settingsWindow
+                        pageIndex: 26
+                        pageComponent: UserSettings { theme: root.theme; font: root.font }
+                    }
+
+                    // 27: System Updates
+                    SettingsPageContainer {
+                        hostApp: root
+                        hostWindow: settingsWindow
+                        pageIndex: 27
+                        pageComponent: UpdatesSettings { theme: root.theme; font: root.font }
+                    }
+
+                    // 28: Screenshots & Recording
+                    SettingsPageContainer {
+                        hostApp: root
+                        hostWindow: settingsWindow
+                        pageIndex: 28
+                        pageComponent: ScreenshotSettings { theme: root.theme; font: root.font }
                     }
 
                     Connections {
