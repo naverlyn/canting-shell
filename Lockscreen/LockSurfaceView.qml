@@ -326,7 +326,7 @@ FocusScope {
     Component.onCompleted: {
         forceActiveFocus();
         authBox.focusInput();
-        startEntranceAnimation();
+        Qt.callLater(() => startEntranceAnimation());
     }
 
     function calculateX(halign, posX, itemWidth) {
@@ -538,12 +538,16 @@ FocusScope {
                 modItem.staggerSlideProgress = 1.0;
                 modItem.staggerOpacity = 0.0;
                 modItem.staggerScale = 0.86;
-                modStaggerEnterAnim.start();
+                modStaggerEnterAnim.restart();
             }
 
             Component.onCompleted: {
                 if (surfaceViewRoot.animEnabled && surfaceViewRoot.animStyle === "staggered" && surfaceViewRoot.staggeredEntered && !_hasPlayedStaggerEnter) {
-                    playStaggerEnter();
+                    Qt.callLater(() => {
+                        if (!_hasPlayedStaggerEnter && surfaceViewRoot.staggeredEntered) {
+                            modItem.playStaggerEnter();
+                        }
+                    });
                 }
             }
 
