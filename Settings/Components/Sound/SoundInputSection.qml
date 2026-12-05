@@ -77,46 +77,14 @@ ColumnLayout {
                         }
                     }
 
-                    /* Standardized Expand / Change Button */
-                    Rectangle {
+                    ActionButton {
                         id: srcChangeBtn
-                        implicitWidth: root.actionBtnWidth
-                        implicitHeight: root.btnHeight
-                        Layout.preferredWidth: root.actionBtnWidth
-                        Layout.preferredHeight: root.btnHeight
-                        width: root.actionBtnWidth
-                        height: root.btnHeight
-                        radius: root.btnRadius
-                        color: root.inputDropdownOpen 
-                            ? root.theme.bgSelected 
-                            : (srcChangeHover.hovered ? root.theme.bgHover : root.theme.bgBase)
-                        border.color: root.inputDropdownOpen 
-                            ? root.theme.accentPrimary 
-                            : (srcChangeHover.hovered ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.4) : root.theme.bgBorder)
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: srcChangeHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: root.inputDropdownOpen ? "Done" : "Change"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.inputDropdownOpen ? root.theme.accentPrimary : root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (!root.inputDropdownOpen) root.outputDropdownOpen = false;
-                                root.inputDropdownOpen = !root.inputDropdownOpen;
-                            }
+                        label: root.inputDropdownOpen ? "Done" : "Change"
+                        primary: root.inputDropdownOpen
+                        minWidth: root.actionBtnWidth
+                        onClicked: {
+                            if (!root.inputDropdownOpen) root.outputDropdownOpen = false;
+                            root.inputDropdownOpen = !root.inputDropdownOpen;
                         }
                     }
                 }
@@ -236,43 +204,11 @@ ColumnLayout {
                         }
                     }
 
-                    /* Standardized Text Mute Pill Button */
-                    Rectangle {
-                        implicitWidth: root.actionBtnWidth
-                        implicitHeight: root.btnHeight
-                        Layout.preferredWidth: root.actionBtnWidth
-                        Layout.preferredHeight: root.btnHeight
-                        width: root.actionBtnWidth
-                        height: root.btnHeight
-                        radius: root.btnRadius
-                        color: root.isSourceMuted 
-                            ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.18) 
-                            : (srcMuteHover.hovered ? root.theme.bgHover : root.theme.bgBase)
-                        border.color: root.isSourceMuted 
-                            ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.4) 
-                            : (srcMuteHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder)
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: srcMuteHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: root.isSourceMuted ? "Muted" : "Mute"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.isSourceMuted ? root.theme.accentRed : root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.toggleSourceMute()
-                        }
+                    ActionButton {
+                        label: root.isSourceMuted ? "Muted" : "Mute"
+                        danger: root.isSourceMuted
+                        minWidth: root.actionBtnWidth
+                        onClicked: root.toggleSourceMute()
                     }
                 }
             }

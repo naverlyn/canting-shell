@@ -63,42 +63,16 @@ ColumnLayout {
 
             Item { Layout.fillWidth: true }
 
-            /* Add Keybind Toggle Button (Text-only, no icon) */
-            Rectangle {
-                implicitWidth: addBtnText.implicitWidth + 24
-                height: 30
-                radius: 7
-                color: addBtnHover.hovered
-                    ? root.theme.bgHover
-                    : (root.isAddingKeybind ? root.theme.bgSelected : root.theme.bgSurface)
-                border.color: root.isAddingKeybind || addBtnHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                HoverHandler { id: addBtnHover }
-
-                Text {
-                    id: addBtnText
-                    anchors.centerIn: parent
-                    text: root.isAddingKeybind ? "Close Form" : "Add Keybind"
-                    font.family: root.font
-                    font.pixelSize: Style.px(12)
-                    font.bold: true
-                    color: root.isAddingKeybind || addBtnHover.hovered ? root.theme.accentPrimary : root.theme.textPrimary
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.isAddingKeybind = !root.isAddingKeybind;
-                        if (root.isAddingKeybind) {
-                            root.editingItem = null;
-                        }
-                        root.isCapturingAddKey = false;
-                    }
+            /* Add Keybind Button */
+            ActionButton {
+                iconText: "󰐕"
+                label: "Add Keybind"
+                btnHeight: 32
+                onClicked: {
+                    root.editingUid = -1;
+                    root.editingItem = null;
+                    root.isCapturingAddKey = false;
+                    root.isAddingKeybind = true;
                 }
             }
         }
@@ -120,11 +94,6 @@ ColumnLayout {
                     margins: 8
                 }
                 spacing: 0
-
-                /* Add Keybind Form Drawer */
-                KeyboardAddKeybindFormDrawer {
-                    root: mainCol.root
-                }
 
                 /* Search Bar Row */
                 Item {

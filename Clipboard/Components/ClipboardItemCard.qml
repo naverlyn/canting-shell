@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../Settings/Components/Common"
 
 Rectangle {
   id: itemCard
@@ -18,7 +19,9 @@ Rectangle {
   readonly property string category: modelData.category || "text"
   readonly property bool isImage: modelData.isBinary || category === "image"
   readonly property bool isColor: category === "color"
-  readonly property bool isHovered: cardMouse.containsMouse || copyBtnMouse.containsMouse || delBtnMouse.containsMouse
+  readonly property bool isHovered: cardHover.hovered || cardMouse.containsMouse
+
+  HoverHandler { id: cardHover }
 
   height: isImage ? 76 : (isColor ? 54 : (previewTextItem.lineCount > 1 ? 64 : 52))
   radius: 8
@@ -139,71 +142,20 @@ Rectangle {
 
     // Right Action Buttons
     RowLayout {
-      spacing: 6
+      spacing: 4
       opacity: (itemCard.isHovered || itemCard.isSelected) ? 1.0 : 0.0
       Behavior on opacity { NumberAnimation { duration: 120 } }
       Layout.alignment: Qt.AlignVCenter
 
-      Rectangle {
-        implicitWidth: copyBtnLabel.implicitWidth + 16
-        height: 26
-        radius: 5
-        scale: copyBtnMouse.pressed ? 0.93 : 1.0
-        color: copyBtnMouse.containsMouse
-          ? itemCard.theme.accentPrimary
-          : Qt.rgba(itemCard.theme.accentPrimary.r, itemCard.theme.accentPrimary.g, itemCard.theme.accentPrimary.b, 0.22)
-        border.color: itemCard.theme.accentPrimary
-        border.width: 1
-        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
-
-        Text {
-          id: copyBtnLabel
-          anchors.centerIn: parent
-          text: "Copy"
-          font.family: itemCard.font
-          font.pixelSize: 10
-          font.bold: true
-          color: copyBtnMouse.containsMouse ? itemCard.theme.bgBase : itemCard.theme.accentPrimary
-        }
-
-        MouseArea {
-          id: copyBtnMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: itemCard.copyClicked(itemCard.modelData)
-        }
+      MiniIconButton {
+        iconText: "󰆏"
+        onClicked: itemCard.copyClicked(itemCard.modelData)
       }
 
-      Rectangle {
-        implicitWidth: delBtnLabel.implicitWidth + 14
-        height: 26
-        radius: 5
-        scale: delBtnMouse.pressed ? 0.93 : 1.0
-        color: delBtnMouse.containsMouse ? (itemCard.theme.accentRed ?? "#e05252") : Qt.rgba(1, 1, 1, 0.08)
-        border.color: delBtnMouse.containsMouse ? itemCard.theme.accentRed : itemCard.theme.bgBorder
-        border.width: 1
-        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
-
-        Text {
-          id: delBtnLabel
-          anchors.centerIn: parent
-          text: "Delete"
-          font.family: itemCard.font
-          font.pixelSize: 10
-          font.bold: true
-          color: delBtnMouse.containsMouse ? "#ffffff" : itemCard.theme.textMuted
-        }
-
-        MouseArea {
-          id: delBtnMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: itemCard.deleteClicked(itemCard.modelData)
-        }
+      MiniIconButton {
+        iconText: "󰆴"
+        dangerHover: true
+        onClicked: itemCard.deleteClicked(itemCard.modelData)
       }
     }
   }
@@ -211,7 +163,7 @@ Rectangle {
   MouseArea {
     id: cardMouse
     anchors.fill: parent
-    anchors.rightMargin: 130
+    anchors.rightMargin: 64
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: itemCard.cardClicked(itemCard.index, itemCard.modelData)

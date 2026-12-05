@@ -46,8 +46,13 @@ Item {
             anchors.fill: parent
             color: Style.withAlpha("#000000", 0.55)
 
+            HoverHandler {
+                blocking: true
+            }
+
             MouseArea {
                 anchors.fill: parent
+                hoverEnabled: true
                 onClicked: {
                     if (modalRoot.dismissOnBackdrop) modalRoot.close();
                 }
@@ -69,9 +74,10 @@ Item {
 
             Behavior on scale { NumberAnimation { duration: Style.animNormal; easing.type: Easing.OutCubic } }
 
-            // Swallow clicks inside the card so they don't dismiss the backdrop
+            // Swallow clicks and hover inside the card so they don't bleed through to background
             MouseArea {
                 anchors.fill: parent
+                hoverEnabled: true
                 onClicked: {}
             }
 

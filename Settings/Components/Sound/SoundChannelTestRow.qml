@@ -42,72 +42,16 @@ Item {
             spacing: 8
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
 
-            /* Standardized Test Left Button */
-            Rectangle {
-                implicitWidth: root.dualBtnWidth
-                implicitHeight: root.btnHeight
-                Layout.preferredWidth: root.dualBtnWidth
-                Layout.preferredHeight: root.btnHeight
-                width: root.dualBtnWidth
-                height: root.btnHeight
-                radius: root.btnRadius
-                color: leftTestHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                border.color: leftTestHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                HoverHandler { id: leftTestHover }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Test Left"
-                    font.family: root.font
-                    font.pixelSize: Style.px(12)
-                    font.bold: true
-                    color: root.theme.textPrimary
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.playSound("audio-channel-front-left")
-                }
+            ActionButton {
+                label: "Test Left"
+                minWidth: root.dualBtnWidth
+                onClicked: root.playSound("audio-channel-front-left")
             }
 
-            /* Standardized Test Right Button */
-            Rectangle {
-                implicitWidth: root.dualBtnWidth
-                implicitHeight: root.btnHeight
-                Layout.preferredWidth: root.dualBtnWidth
-                Layout.preferredHeight: root.btnHeight
-                width: root.dualBtnWidth
-                height: root.btnHeight
-                radius: root.btnRadius
-                color: rightTestHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                border.color: rightTestHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                HoverHandler { id: rightTestHover }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Test Right"
-                    font.family: root.font
-                    font.pixelSize: Style.px(12)
-                    font.bold: true
-                    color: root.theme.textPrimary
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.playSound("audio-channel-front-right")
-                }
+            ActionButton {
+                label: "Test Right"
+                minWidth: root.dualBtnWidth
+                onClicked: root.playSound("audio-channel-front-right")
             }
         }
     }

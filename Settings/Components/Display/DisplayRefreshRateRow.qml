@@ -49,13 +49,22 @@ Item {
             currentValue: {
                 if (!root.selectedMonitor) return "";
                 const rates = root.availableRatesForCurrentRes || [];
-                const curRate = parseFloat(root.currentRateString);
                 for (let i = 0; i < rates.length; i++) {
-                    if (root.selectedMonitor.selectedMode === rates[i].mode || Math.abs(curRate - rates[i].rateNum) < 0.35) {
+                    if (root.selectedMonitor.selectedMode === rates[i].mode) {
                         return rates[i].mode;
                     }
                 }
-                return root.selectedMonitor.selectedMode || "";
+                const curRate = parseFloat(root.currentRateString);
+                let bestMode = root.selectedMonitor.selectedMode || "";
+                let bestDiff = 0.05;
+                for (let i = 0; i < rates.length; i++) {
+                    const diff = Math.abs(curRate - rates[i].rateNum);
+                    if (diff < bestDiff) {
+                        bestDiff = diff;
+                        bestMode = rates[i].mode;
+                    }
+                }
+                return bestMode;
             }
             onSelected: (val) => root.selectMode(val)
         }

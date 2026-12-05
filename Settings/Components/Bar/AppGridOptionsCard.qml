@@ -354,9 +354,8 @@ ColumnLayout {
                     }
                 }
 
-                ActionButton {
-                    label: "Reset"
-                    btnHeight: 32
+                MiniIconButton {
+                    iconText: "󰜉"
                     btnEnabled: (BarConfig.appGridIcon || "󰀻") !== "󰀻"
                     onClicked: {
                         BarConfig.appGridIcon = "󰀻";
@@ -491,9 +490,8 @@ ColumnLayout {
                     onClicked: appGridIconInput.applyIcon()
                 }
 
-                ActionButton {
-                    label: "Reset"
-                    btnHeight: 32
+                MiniIconButton {
+                    iconText: "󰜉"
                     btnEnabled: (BarConfig.appGridIcon || "󰀻") !== "󰀻"
                     onClicked: {
                         BarConfig.appGridIcon = "󰀻";
@@ -592,15 +590,15 @@ ColumnLayout {
                     onClicked: pngPickerModal.openPicker()
                 }
 
-                ActionButton {
+                MiniIconButton {
                     visible: pngRow.isImageActive
-                    label: "Clear"
-                    btnHeight: 32
+                    iconText: "󰆴"
+                    dangerHover: true
                     onClicked: {
                         BarConfig.appGridIcon = "󰀻";
                         appGridIconInput.text = "󰀻";
                         BarConfig.saveConfig();
-                        root.showToast("Custom PNG cleared; reverted to default glyph (󰀻)");
+                        root.showToast("Custom PNG cleared, reverted to default glyph (󰀻)");
                     }
                 }
             }

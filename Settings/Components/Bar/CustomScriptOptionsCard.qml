@@ -420,9 +420,8 @@ ColumnLayout {
                             onClicked: csIconInput.applyIcon()
                         }
 
-                        ActionButton {
-                            label: "Reset"
-                            btnHeight: 32
+                        MiniIconButton {
+                            iconText: "󰜉"
                             btnEnabled: (BarConfig.customScriptIcon || "󰆍") !== "󰆍"
                             onClicked: {
                                 BarConfig.customScriptIcon = "󰆍";
@@ -518,16 +517,16 @@ ColumnLayout {
                             onClicked: csPngPickerModal.openPicker()
                         }
 
-                        ActionButton {
+                        MiniIconButton {
                             visible: self.isImageActive
-                            label: "Clear"
-                            btnHeight: 32
+                            iconText: "󰆴"
+                            dangerHover: true
                             onClicked: {
                                 BarConfig.customScriptIcon = "󰆍";
                                 csIconInput.text = "󰆍";
                                 BarConfig.customScriptRevision++;
                                 BarConfig.saveConfig();
-                                root.showToast("Custom PNG cleared; reverted to default glyph (󰆍)");
+                                root.showToast("Custom PNG cleared, reverted to default glyph (󰆍)");
                             }
                         }
                     }

@@ -117,43 +117,11 @@ Item {
             }
         }
 
-        /* Standardized Text Mute Pill Button */
-        Rectangle {
-            implicitWidth: root.actionBtnWidth
-            implicitHeight: root.btnHeight
-            Layout.preferredWidth: root.actionBtnWidth
-            Layout.preferredHeight: root.btnHeight
-            width: root.actionBtnWidth
-            height: root.btnHeight
-            radius: root.btnRadius
-            color: root.isSinkMuted 
-                ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.18) 
-                : (muteHover.hovered ? root.theme.bgHover : root.theme.bgBase)
-            border.color: root.isSinkMuted 
-                ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.4) 
-                : (muteHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder)
-            border.width: 1
-            Layout.alignment: Qt.AlignVCenter
-
-            Behavior on color { ColorAnimation { duration: 140 } }
-            Behavior on border.color { ColorAnimation { duration: 140 } }
-
-            HoverHandler { id: muteHover }
-
-            Text {
-                anchors.centerIn: parent
-                text: root.isSinkMuted ? "Muted" : "Mute"
-                font.family: root.font
-                font.pixelSize: Style.px(12)
-                font.bold: true
-                color: root.isSinkMuted ? root.theme.accentRed : root.theme.textPrimary
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggleSinkMute()
-            }
+        ActionButton {
+            label: root.isSinkMuted ? "Muted" : "Mute"
+            danger: root.isSinkMuted
+            minWidth: root.actionBtnWidth
+            onClicked: root.toggleSinkMute()
         }
     }
 }

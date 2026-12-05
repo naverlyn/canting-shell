@@ -23,13 +23,14 @@ import "../../Lockscreen"
 import "Lockscreen"
 import "../../Lockscreen/Modules"
 import "LockscreenEditor"
+import "./Common"
 import "../../ThemeSwitcher"
 
 Rectangle {
     id: stageRoot
 
     property var theme: Theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
     property var textBlocks: []
     property int selectedIndex: -1
     property bool hasUnsavedMoves: false

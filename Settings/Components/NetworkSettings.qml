@@ -10,6 +10,7 @@ Item {
     property var theme: Style.theme
     property string font: Style.font
 
+    property bool ethernetEnabled: true
     property var interfaces: []
     property var vpns: []
     property var tailscale: ({ installed: false, running: false, state: "Stopped", ip: "", hostname: "", peers: 0 })
@@ -32,6 +33,51 @@ Item {
         actionProc.running = true;
     }
 
+    function importVpn(vpnType, filePath, customName) {
+        if (actionProc.running) return;
+        root.busy = true;
+        const cmd = ["python3", root.scriptPath, "import-vpn", vpnType, filePath];
+        if (customName && customName.trim() !== "") cmd.push(customName.trim());
+        actionProc.command = cmd;
+        actionProc.running = true;
+    }
+
+    function deleteVpn(uuid) {
+        if (actionProc.running) return;
+        root.busy = true;
+        actionProc.command = ["python3", root.scriptPath, "delete-vpn", uuid];
+        actionProc.running = true;
+    }
+
+    function setEthernetEnabled(enabled) {
+        if (actionProc.running) return;
+        root.busy = true;
+        actionProc.command = ["python3", root.scriptPath, "set-eth-enabled", enabled ? "on" : "off"];
+        actionProc.running = true;
+    }
+
+    function toggleEthernet(deviceName, action) {
+        if (actionProc.running) return;
+        root.busy = true;
+        actionProc.command = ["python3", root.scriptPath, "toggle-eth", deviceName, action];
+        actionProc.running = true;
+    }
+
+    function saveEthernetConfig(payload) {
+        if (actionProc.running) return;
+        root.busy = true;
+        actionProc.command = ["python3", root.scriptPath, "config-eth", JSON.stringify(payload)];
+        actionProc.running = true;
+    }
+
+    function openEthernetModal(iface) {
+        ethConfigModal.openForInterface(iface);
+    }
+
+    function openImportModal() {
+        importVpnModal.openFresh();
+    }
+
     function toggleTailscale(action) {
         if (actionProc.running) return;
         root.busy = true;
@@ -45,6 +91,13 @@ Item {
 
     Component.onCompleted: refresh()
 
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.visible && !root.busy
+        onTriggered: root.refresh()
+    }
+
     Process {
         id: statusProc
         stdout: StdioCollector {
@@ -53,6 +106,7 @@ Item {
                 try {
                     const data = JSON.parse(text.trim() || "{}");
                     if (data.ok) {
+                        if (data.ethernet_enabled !== undefined) root.ethernetEnabled = Boolean(data.ethernet_enabled);
                         root.interfaces = data.interfaces || [];
                         root.vpns = data.vpns || [];
                         root.tailscale = data.tailscale || root.tailscale;
@@ -86,7 +140,7 @@ Item {
             spacing: 10
 
             Text {
-                text: "Network & VPN"
+                text: "Ethernet & VPN"
                 font.family: Style.font
                 font.pixelSize: Style.px(20)
                 font.bold: Style.boldHeadings
@@ -96,15 +150,36 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            ActionButton {
-                label: root.loading ? "Refreshing..." : "Refresh"
-                btnHeight: 30
-                btnEnabled: !root.loading
-                onClicked: root.refresh()
+            SwitchToggle {
+                checked: root.ethernetEnabled
+                autoToggle: false
+                invertThumb: true
+                enabled: !root.busy && root.interfaces.length > 0
+                onToggled: (nextState) => root.setEthernetEnabled(nextState)
             }
         }
 
         NetworkInterfacesCard { pageRoot: root }
         NetworkVpnCard { pageRoot: root }
+    }
+
+    NetworkEthernetModal {
+        id: ethConfigModal
+        onConfigSaved: (payload) => root.saveEthernetConfig(payload)
+    }
+
+    NetworkImportVpnModal {
+        id: importVpnModal
+        onBrowseRequested: vpnFilePicker.openPicker("")
+        onImportConfirmed: (vpnType, filePath, profileName) => root.importVpn(vpnType, filePath, profileName)
+    }
+
+    FilePickerModal {
+        id: vpnFilePicker
+        root: root
+        title: "Select VPN Config File"
+        extensions: [".conf", ".ovpn"]
+        showThumbnails: false
+        onFileSelected: (path) => importVpnModal.setSelectedFile(path)
     }
 }

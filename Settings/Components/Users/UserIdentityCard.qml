@@ -141,7 +141,7 @@ ColumnLayout {
 
                 ActionButton {
                     label: "Change Password"
-                    btnHeight: 30
+                    btnHeight: 32
                     onClicked: pageRoot.changePassword()
                 }
             }

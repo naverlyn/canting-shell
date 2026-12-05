@@ -216,7 +216,7 @@ SettingsModal {
 
         ActionButton {
             label: "Reset"
-            btnHeight: 30
+            btnHeight: 32
             onClicked: {
                 cropModal.zoom = 1.0;
                 cropModal.panX = 0.0;
@@ -228,13 +228,13 @@ SettingsModal {
 
         ActionButton {
             label: "Cancel"
-            btnHeight: 30
+            btnHeight: 32
             onClicked: cropModal.close()
         }
 
         ActionButton {
             label: "Apply Avatar"
-            btnHeight: 30
+            btnHeight: 32
             primary: true
             onClicked: {
                 const cx = cropModal.dispW > 0 ? (0.5 - cropModal.panX / cropModal.dispW) : 0.5;

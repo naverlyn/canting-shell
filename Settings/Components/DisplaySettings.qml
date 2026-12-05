@@ -29,12 +29,16 @@ Item {
     id: root
     property alias dispFlickableRef: dispFlickable
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     /* Monitor editing state synced with MonitorService */
     property var editState: []
     property int selectedIndex: 0
     property bool isApplying: false
+    property bool isReverting: false
+    property bool pendingConfirm: false
+    property int confirmSecondsLeft: 10
+    property var previousMonitorsSnapshot: []
     property string applyError: ""
 
     /* Inline dropdown expansion states */
@@ -244,7 +248,7 @@ Item {
         return list;
     }
 
-    /* Available refresh rates for the currently selected resolution (sorted descending & deduplicated by label) */
+    /* Available refresh rates for the currently selected resolution (sorted descending, exact fractional rates preserved) */
     readonly property var availableRatesForCurrentRes: {
         const resKey = root.currentResString;
         const allRes = root.availableResolutions;
@@ -254,37 +258,26 @@ Item {
         const rawList = [];
         for (let i = 0; i < found.modes.length; i++) {
             const m = found.modes[i];
-            const diffFromInt = Math.abs(m.rateNum - Math.round(m.rateNum));
-            const isNearInt = diffFromInt < 0.35;
-            const label = isNearInt
+            const isExactInt = Math.abs(m.rateNum - Math.round(m.rateNum)) < 0.005;
+            const label = isExactInt
                 ? (Math.round(m.rateNum) + " Hz")
-                : (m.rateNum.toFixed(1) + " Hz");
+                : (m.rateNum.toFixed(2) + " Hz");
             rawList.push({
                 mode: m.mode,
                 rate: m.rate,
                 rateNum: m.rateNum,
-                label: label,
-                isNearInt: isNearInt
+                label: label
             });
         }
         rawList.sort((a, b) => b.rateNum - a.rateNum);
 
-        const byLabel = {};
+        const seen = {};
         const result = [];
-        const activeMode = root.selectedMonitor ? root.selectedMonitor.selectedMode : "";
         for (let i = 0; i < rawList.length; i++) {
             const item = rawList[i];
-            if (!byLabel[item.label]) {
-                byLabel[item.label] = item;
+            if (!seen[item.mode]) {
+                seen[item.mode] = true;
                 result.push(item);
-            } else if (item.mode === activeMode) {
-                const idx = result.indexOf(byLabel[item.label]);
-                if (idx !== -1) result[idx] = item;
-                byLabel[item.label] = item;
-            } else if (!byLabel[item.label].isNearInt && item.isNearInt) {
-                const idx = result.indexOf(byLabel[item.label]);
-                if (idx !== -1) result[idx] = item;
-                byLabel[item.label] = item;
             }
         }
         return result;
@@ -435,12 +428,53 @@ Item {
             return;
         }
         if (root.hasOverlap) {
-            root.applyError = "Displays are overlapping on the canvas — drag them apart before applying.";
+            root.applyError = "Displays are overlapping on the canvas, drag them apart before applying.";
             return;
         }
         root.applyError = "";
+        root.previousMonitorsSnapshot = (MonitorService.monitors || []).map(m => Object.assign({}, m));
+        root.isReverting = false;
         root.isApplying = true;
         MonitorService.apply(root.editState);
+    }
+
+    function keepAppliedChanges() {
+        if (!root.pendingConfirm) return;
+        confirmCountdownTimer.stop();
+        root.pendingConfirm = false;
+        confirmDisplayModal.close();
+        MonitorService.persistToFile(MonitorService._lastEdits);
+        root.previousMonitorsSnapshot = [];
+        root.syncFromService();
+        root.showStatus("Display configuration applied & saved");
+    }
+
+    function revertAppliedChanges() {
+        if (!root.pendingConfirm) return;
+        confirmCountdownTimer.stop();
+        root.pendingConfirm = false;
+        confirmDisplayModal.close();
+        if (root.previousMonitorsSnapshot && root.previousMonitorsSnapshot.length > 0) {
+            root.isReverting = true;
+            root.isApplying = true;
+            MonitorService.apply(root.previousMonitorsSnapshot);
+        } else {
+            root.syncFromService();
+        }
+    }
+
+    Timer {
+        id: confirmCountdownTimer
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            if (root.confirmSecondsLeft > 1) {
+                root.confirmSecondsLeft -= 1;
+            } else {
+                root.confirmSecondsLeft = 0;
+                root.revertAppliedChanges();
+            }
+        }
     }
 
     function revertDisplayChanges() {
@@ -463,12 +497,26 @@ Item {
         function onApplyDone(hasErrors, errorText) {
             if (!root.isApplying) return;
             root.isApplying = false;
+            if (root.isReverting) {
+                root.isReverting = false;
+                root.previousMonitorsSnapshot = [];
+                root.syncFromService();
+                if (hasErrors) {
+                    root.applyError = "Revert failed: " + errorText;
+                } else {
+                    root.showStatus("Reverted to previous display configuration");
+                }
+                return;
+            }
             if (hasErrors) {
+                root.previousMonitorsSnapshot = [];
                 root.applyError = errorText;
             } else {
-                MonitorService.persistToFile(MonitorService._lastEdits);
                 root.syncFromService();
-                root.showStatus("Display configuration applied & saved");
+                root.confirmSecondsLeft = 10;
+                root.pendingConfirm = true;
+                confirmCountdownTimer.restart();
+                confirmDisplayModal.open();
             }
         }
     }
@@ -582,6 +630,9 @@ Item {
             queryTearingProc.running = true;
         } else {
             root.closeAllDropdowns();
+            if (root.pendingConfirm) {
+                root.revertAppliedChanges();
+            }
         }
     }
 
@@ -625,9 +676,8 @@ Item {
                 Item { Layout.fillWidth: true }
 
                 /* Refresh Displays Button */
-                ActionButton {
-                    label: "Refresh"
-                    btnHeight: 30
+                MiniIconButton {
+                    iconText: "󰑐"
                     onClicked: {
                         MonitorService.refresh();
                         brightProc.running = true;
@@ -661,6 +711,77 @@ Item {
             DisplayPowerOptions {
                 root: root
             }
+    }
+
+    /* 10-second Keep / Revert Safety Confirmation Modal */
+    SettingsModal {
+        id: confirmDisplayModal
+        modalWidth: 420
+        dismissOnBackdrop: false
+        cardBorderColor: root.theme.accentPrimary
+        onClosed: {
+            if (root.pendingConfirm) {
+                root.revertAppliedChanges();
+            }
+        }
+
+        Text {
+            text: "Keep these display settings?"
+            font.family: root.font
+            font.pixelSize: Style.px(16)
+            font.bold: true
+            color: root.theme.textPrimary
+            Layout.fillWidth: true
+        }
+
+        Text {
+            text: "If your display went blank or looks wrong, settings will automatically revert in " + root.confirmSecondsLeft + "s."
+            font.family: root.font
+            font.pixelSize: Style.px(12)
+            color: root.theme.textSecondary
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            height: 4
+            radius: 2
+            color: root.theme.bgBase
+            clip: true
+
+            Rectangle {
+                height: parent.height
+                width: parent.width * Math.max(0, Math.min(1, root.confirmSecondsLeft / 10.0))
+                radius: 2
+                color: root.theme.accentPrimary
+
+                Behavior on width {
+                    NumberAnimation { duration: 950; easing.type: Easing.Linear }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            spacing: 10
+
+            Item { Layout.fillWidth: true }
+
+            ActionButton {
+                label: "Revert Now"
+                btnHeight: 32
+                onClicked: root.revertAppliedChanges()
+            }
+
+            ActionButton {
+                label: "Keep Changes"
+                primary: true
+                btnHeight: 32
+                onClicked: root.keepAppliedChanges()
+            }
+        }
     }
 
 }

@@ -53,7 +53,7 @@ SettingsCard {
 
             ActionButton {
                 label: pageRoot.checking ? "Checking..." : "Check Now"
-                btnHeight: 30
+                btnHeight: 32
                 btnEnabled: !pageRoot.checking
                 onClicked: pageRoot.checkUpdates()
             }
@@ -61,7 +61,7 @@ SettingsCard {
             ActionButton {
                 visible: pageRoot.totalCount > 0
                 label: "Update in Terminal"
-                btnHeight: 30
+                btnHeight: 32
                 primary: true
                 onClicked: pageRoot.launchTerminalUpdate()
             }

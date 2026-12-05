@@ -36,14 +36,14 @@ Item {
 
             ActionButton {
                 label: "Open HUD"
-                btnHeight: 30
+                btnHeight: 32
                 primary: true
                 onClicked: Quickshell.execDetached(["qs", "ipc", "call", "screenshot", "toggle"])
             }
 
-            ActionButton {
-                label: "Reset"
-                btnHeight: 30
+            MiniIconButton {
+                iconText: "󰜉"
+                dangerHover: true
                 onClicked: {
                     ScreenshotConfig.resetDefaults();
                     Style.notify("Screenshot settings reset to defaults");

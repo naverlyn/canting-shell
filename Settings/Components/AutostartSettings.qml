@@ -20,7 +20,7 @@ Item {
     id: root
 
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     /* Sub-tabs: 0: Startup Commands, 1: Environment Variables */
     property int currentSubTab: 0

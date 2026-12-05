@@ -22,7 +22,7 @@ PanelWindow {
     id: root
 
     property var theme: Theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
     property string currentSelected: ""
 
     signal wallpaperSelected(string path)
@@ -154,41 +154,11 @@ PanelWindow {
                     onTextEdited: (val) => root.searchText = val
                 }
 
-                // Rescan Button (Modern secondary action button)
-                Rectangle {
+                // Rescan Button
+                MiniIconButton {
                     id: rescanBtn
-                    Layout.preferredWidth: rescanText.implicitWidth + 24
-                    Layout.preferredHeight: 32
-                    Layout.alignment: Qt.AlignVCenter
-                    radius: 6
-                    color: rescanHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                    border.color: rescanHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                    border.width: 1
-                    scale: rescanMouse.pressed ? 0.96 : 1.0
-
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                    Behavior on border.color { ColorAnimation { duration: 140 } }
-                    Behavior on scale { NumberAnimation { duration: 80 } }
-
-                    HoverHandler { id: rescanHover }
-
-                    Text {
-                        id: rescanText
-                        anchors.centerIn: parent
-                        text: "Rescan"
-                        font.family: root.font
-                        font.pixelSize: Style.px(12)
-                        font.bold: true
-                        color: root.theme.textPrimary
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: rescanMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: WallpaperService.rescan()
-                    }
+                    iconText: "󰑐"
+                    onClicked: WallpaperService.rescan()
                 }
 
                 // Close Button (Modern secondary action button)

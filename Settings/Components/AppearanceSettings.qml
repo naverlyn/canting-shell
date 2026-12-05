@@ -18,7 +18,7 @@ Item {
     property string selectedFamily: "All"
     property string hoveredAccentName: ""
 
-    readonly property var families: ["All", "GenAI", "Tokyo Night", "Catppuccin", "MonkeyType"]
+    readonly property var families: ["All", "Custom", "GenAI", "Tokyo Night", "Catppuccin", "MonkeyType"]
 
     function isColorMatch(c1, c2) {
         if (!c1 || !c2) return false;
@@ -42,12 +42,19 @@ Item {
     ]
 
     function hasActiveCustomAccent() {
-        if (!root.theme || !root.theme.customAccent) return false;
-        for (var i = 0; i < root.accentSwatches.length; i++) {
-            if (isColorMatch(root.theme.customAccent, root.accentSwatches[i].color))
-                return true;
-        }
-        return false;
+        return Boolean(root.theme && root.theme.customAccent && root.theme.customAccent !== "");
+    }
+
+    function openCustomAccentPicker() {
+        customAccentModal.openPicker();
+    }
+
+    function openNewThemeModal() {
+        customThemeModal.openForCreate();
+    }
+
+    function openEditThemeModal(themeObj) {
+        customThemeModal.openForEdit(themeObj);
     }
 
     readonly property var filteredThemes: {
@@ -88,14 +95,25 @@ Item {
         anchors.bottomMargin: 14
         spacing: 10
 
-        // Page title
-        Text {
-            text: "Appearance"
-            font.family: root.font
-            font.pixelSize: Style.px(20)
-            font.bold: true
-            color: root.theme.textPrimary
+        // Page title & New Custom Theme button
+        RowLayout {
             Layout.fillWidth: true
+            spacing: 10
+
+            Text {
+                text: "Appearance"
+                font.family: root.font
+                font.pixelSize: Style.px(20)
+                font.bold: true
+                color: root.theme.textPrimary
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            MiniIconButton {
+                iconText: "󰐕"
+                onClicked: root.openNewThemeModal()
+            }
         }
 
         // 1. Current Theme Preview & System Color Scheme Card
@@ -182,5 +200,15 @@ Item {
         id: wpProc
         command: ["qs", "ipc", "call", "wallpaper", "toggle"]
         running: false
+    }
+
+    AppearanceCustomAccentModal {
+        id: customAccentModal
+        root: root
+    }
+
+    AppearanceCustomThemeModal {
+        id: customThemeModal
+        root: root
     }
 }

@@ -188,134 +188,35 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 8
 
-                // Forget button
-                Rectangle {
+                ActionButton {
                     visible: deviceRow.isPaired || deviceRow.isConnected
-                    width: 76
-                    height: 32
-                    radius: 7
-                    color: forgetMouse.containsMouse
-                        ? Qt.rgba(deviceRow.theme.accentRed.r, deviceRow.theme.accentRed.g, deviceRow.theme.accentRed.b, 0.14)
-                        : "transparent"
-                    border.color: Qt.rgba(deviceRow.theme.textPrimary.r, deviceRow.theme.textPrimary.g, deviceRow.theme.textPrimary.b, 0.14)
-                    border.width: 1
-                    opacity: deviceRow.busy ? 0.6 : 1.0
-                    Behavior on color { ColorAnimation { duration: 120 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Forget"
-                        color: forgetMouse.containsMouse ? deviceRow.theme.accentRed : deviceRow.theme.textSecondary
-                        font.family: deviceRow.font
-                        font.pixelSize: Style.px(12)
-                    }
-
-                    MouseArea {
-                        id: forgetMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: deviceRow.busy ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        enabled: !deviceRow.busy
-                        onClicked: deviceRow.forgetRequested(deviceRow.deviceData.mac)
-                    }
+                    label: "Forget"
+                    danger: true
+                    btnEnabled: !deviceRow.busy
+                    onClicked: deviceRow.forgetRequested(deviceRow.deviceData.mac)
                 }
 
                 Item { Layout.fillWidth: true }
 
-                // Cancel button
-                Rectangle {
-                    width: 76
-                    height: 32
-                    radius: 7
-                    color: cancelMouse.containsMouse
-                        ? Qt.rgba(deviceRow.theme.textPrimary.r, deviceRow.theme.textPrimary.g, deviceRow.theme.textPrimary.b, 0.10)
-                        : Qt.rgba(deviceRow.theme.textPrimary.r, deviceRow.theme.textPrimary.g, deviceRow.theme.textPrimary.b, 0.05)
-                    border.color: deviceRow.theme.bgBorder
-                    border.width: 1
-                    Behavior on color { ColorAnimation { duration: 120 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Cancel"
-                        color: deviceRow.theme.textPrimary
-                        font.family: deviceRow.font
-                        font.pixelSize: Style.px(12)
-                    }
-
-                    MouseArea {
-                        id: cancelMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: deviceRow.collapseRequested()
-                    }
+                ActionButton {
+                    label: "Cancel"
+                    onClicked: deviceRow.collapseRequested()
                 }
 
-                // Connect button
-                Rectangle {
+                ActionButton {
                     visible: !deviceRow.isConnected
-                    width: deviceRow.busy ? 104 : 88
-                    height: 32
-                    radius: 7
-                    color: connectMouse.containsMouse
-                        ? Qt.lighter(deviceRow.theme.accentPrimary, 1.12)
-                        : deviceRow.theme.accentPrimary
-                    opacity: deviceRow.busy ? 0.6 : 1.0
-                    Behavior on color { ColorAnimation { duration: 140 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: deviceRow.busy ? "Connecting..." : "Connect"
-                        color: deviceRow.theme.bgBase
-                        font.family: deviceRow.font
-                        font.pixelSize: Style.px(12)
-                        font.bold: true
-                    }
-
-                    MouseArea {
-                        id: connectMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: deviceRow.busy ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        enabled: !deviceRow.busy
-                        onClicked: deviceRow.connectRequested(deviceRow.deviceData.mac)
-                    }
+                    label: deviceRow.busy ? "Connecting..." : "Connect"
+                    primary: true
+                    btnEnabled: !deviceRow.busy
+                    onClicked: deviceRow.connectRequested(deviceRow.deviceData.mac)
                 }
 
-                // Disconnect button
-                Rectangle {
+                ActionButton {
                     visible: deviceRow.isConnected
-                    width: 96
-                    height: 32
-                    radius: 7
-                    color: disconnectMouse.containsMouse
-                        ? deviceRow.theme.accentRed
-                        : Qt.rgba(deviceRow.theme.accentRed.r, deviceRow.theme.accentRed.g, deviceRow.theme.accentRed.b, 0.15)
-                    border.color: deviceRow.theme.accentRed
-                    border.width: 1
-                    opacity: deviceRow.busy ? 0.6 : 1.0
-                    Behavior on color { ColorAnimation { duration: 140 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: deviceRow.busy ? "Working..." : "Disconnect"
-                        color: disconnectMouse.containsMouse
-                            ? deviceRow.theme.bgBase
-                            : deviceRow.theme.accentRed
-                        font.family: deviceRow.font
-                        font.pixelSize: Style.px(12)
-                        font.bold: true
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: disconnectMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: deviceRow.busy ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        enabled: !deviceRow.busy
-                        onClicked: deviceRow.disconnectRequested(deviceRow.deviceData.mac)
-                    }
+                    label: deviceRow.busy ? "Working..." : "Disconnect"
+                    danger: true
+                    btnEnabled: !deviceRow.busy
+                    onClicked: deviceRow.disconnectRequested(deviceRow.deviceData.mac)
                 }
             }
         }

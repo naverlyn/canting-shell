@@ -16,6 +16,18 @@ Scope {
   property string previewPath: ""
   property bool browsingFolders: false
   property bool panelVisible: false
+  property var pinnedTopWallpapers: []
+
+  function snapshotPinnedWallpapers() {
+    const tops = [];
+    const curA = WallpaperService.wallpaperA;
+    const curB = WallpaperService.wallpaperB;
+    const curMain = WallpaperService.currentWallpaper;
+    if (curA) tops.push(curA);
+    if (curB && !tops.includes(curB)) tops.push(curB);
+    if (curMain && !tops.includes(curMain)) tops.push(curMain);
+    root.pinnedTopWallpapers = tops;
+  }
 
   IpcHandler {
     target: "wallpaper"
@@ -26,6 +38,7 @@ Scope {
         root.searchText = "";
         root.previewPath = "";
         root.browsingFolders = false;
+        root.snapshotPinnedWallpapers();
         if (WallpaperService.wallpapers.length === 0) WallpaperService.rescan();
       } else {
         WallpaperService.browseEntries = [];
@@ -56,13 +69,7 @@ Scope {
         return name.includes(q);
       });
     }
-    const curA = WallpaperService.wallpaperA;
-    const curB = WallpaperService.wallpaperB;
-    const curMain = WallpaperService.currentWallpaper;
-    const tops = [];
-    if (curA && list.includes(curA)) tops.push(curA);
-    if (curB && list.includes(curB) && !tops.includes(curB)) tops.push(curB);
-    if (curMain && list.includes(curMain) && !tops.includes(curMain)) tops.push(curMain);
+    const tops = (root.pinnedTopWallpapers || []).filter(p => list.includes(p));
     if (tops.length > 0) {
       list = tops.concat(list.filter(p => !tops.includes(p)));
     }
@@ -173,17 +180,24 @@ Scope {
           searchInputRef: pickerGridSection.searchInput
         }
 
-        /* View 1: Folder browser */
-        WallpaperFolderBrowser {
-          hostRoot: root
-          hostPanel: wallpaperPanel
-        }
+        // Animated view stack (Wallpaper Grid <-> Folder Browser)
+        Item {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          clip: true
 
-        /* View 2: Wallpaper picker grid */
-        WallpaperPickerGrid {
-          id: pickerGridSection
-          hostRoot: root
-          hostPanel: wallpaperPanel
+          /* View 1: Folder browser */
+          WallpaperFolderBrowser {
+            hostRoot: root
+            hostPanel: wallpaperPanel
+          }
+
+          /* View 2: Wallpaper picker grid */
+          WallpaperPickerGrid {
+            id: pickerGridSection
+            hostRoot: root
+            hostPanel: wallpaperPanel
+          }
         }
 
         // Footer

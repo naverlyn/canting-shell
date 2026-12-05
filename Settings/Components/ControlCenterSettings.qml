@@ -21,7 +21,7 @@ import "./ControlCenter"
 Item {
     id: root
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     property int currentSubTab: 0
     property alias subTabContentAnimation: subTabContentAnim

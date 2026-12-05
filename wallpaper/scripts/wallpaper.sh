@@ -101,7 +101,7 @@ case "$subcmd" in
         path="$(apply_eff "$origPath" "$effect" "$cacheDir/wallpaper_modified_${safeTarget:-all}.png")"
         send_to_daemon "$path" "$target" "$mode" "$filter"
         if [ "$syncFlag" = "syncTheme" ] && [ -f "$setSh" ]; then
-            env WALLPAPER_THEME_TOOL=wallust sh "$setSh" "$path" 2>/dev/null || true
+            env WALLPAPER_THEME_TOOL=wallust sh "$setSh" "$path" "${target:-all}" "$origPath" 2>/dev/null || true
         fi
         ;;
 

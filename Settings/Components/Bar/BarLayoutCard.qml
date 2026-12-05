@@ -447,7 +447,7 @@ ColumnLayout {
                     ActionButton {
                         Layout.alignment: Qt.AlignHCenter
                         label: "Switch to Custom Layout"
-                        btnHeight: 30
+                        btnHeight: 32
                         onClicked: BarConfig.updateBarProp("secondaryMode", "custom")
                     }
                 }
@@ -496,7 +496,7 @@ ColumnLayout {
                     ActionButton {
                         Layout.alignment: Qt.AlignHCenter
                         label: "Customize Secondary Layout Independently"
-                        btnHeight: 30
+                        btnHeight: 32
                         onClicked: BarConfig.updateBarProp("secondaryMode", "custom")
                     }
                 }

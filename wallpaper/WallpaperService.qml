@@ -39,37 +39,60 @@ Singleton {
     { id: "zoomed",          label: "Zoomed (1:1)",       desc: "Centered 1:1 aspect crop" }
   ]
 
-  // Active connected displays detection
+  // Active connected displays detection (ordered with (0, 0) primary first, then left-to-right)
   readonly property var activeScreens: {
     if (Quickshell.screens) void Quickshell.screens.length;
+    const hyprMons = (Hyprland.monitors && Hyprland.monitors.values) ? Hyprland.monitors.values : [];
+    const posByName = {};
+    for (let i = 0; i < hyprMons.length; i++) {
+      const hm = hyprMons[i];
+      if (hm && hm.name) {
+        posByName[String(hm.name)] = { x: Number(hm.x) || 0, y: Number(hm.y) || 0 };
+      }
+    }
+
+    const sortByLayout = arr => arr.slice().sort((a, b) => {
+      const aOrigin = (a.x === 0 && a.y === 0);
+      const bOrigin = (b.x === 0 && b.y === 0);
+      if (aOrigin !== bOrigin) return aOrigin ? -1 : 1;
+      if (a.x !== b.x) return a.x - b.x;
+      return a.y - b.y;
+    });
+
     const qs = Quickshell.screens || [];
     const list = [];
     for (let i = 0; i < qs.length; i++) {
       const s = qs[i];
       if (s && s.name) {
+        const name = String(s.name);
+        const pos = posByName[name];
         list.push({
-          name: String(s.name),
+          name: name,
           model: String(s.model || s.description || "").trim(),
           width: s.width || 0,
-          height: s.height || 0
+          height: s.height || 0,
+          x: pos ? pos.x : (Number(s.x) || 0),
+          y: pos ? pos.y : (Number(s.y) || 0)
         });
       }
     }
-    if (list.length > 0) return list;
+    if (list.length > 0) return sortByLayout(list);
 
     if (typeof MonitorService !== "undefined" && MonitorService.monitors && MonitorService.monitors.length > 0) {
       const ms = MonitorService.monitors.filter(m => !m.disabled);
       if (ms.length > 0) {
-        return ms.map((m, idx) => ({
+        return sortByLayout(ms.map((m, idx) => ({
           name: String(m.name || ("Display " + (idx + 1))),
           model: String(m.description || m.model || "").trim(),
           width: m.width || 0,
-          height: m.height || 0
-        }));
+          height: m.height || 0,
+          x: Number(m.x) || 0,
+          y: Number(m.y) || 0
+        })));
       }
     }
 
-    return [{ name: "HDMI-A-1", model: "", width: 1920, height: 1080 }];
+    return [{ name: "HDMI-A-1", model: "", width: 1920, height: 1080, x: 0, y: 0 }];
   }
 
   readonly property int monitorCount: activeScreens.length

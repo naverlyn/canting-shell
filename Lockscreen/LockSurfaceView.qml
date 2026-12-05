@@ -55,6 +55,7 @@ FocusScope {
     signal submitPassword(string password)
     signal staggeredEnterTriggered()
     signal staggeredExitTriggered()
+    property bool staggeredEntered: false
 
     opacity: surfaceOpacity
     focus: true
@@ -261,6 +262,7 @@ FocusScope {
         surfaceViewRoot.portalInnerOpacity = 0.0;
         surfaceViewRoot.modulesBlur = 0.0;
         surfaceViewRoot.blurMultiplier = 1.0;
+        surfaceViewRoot.staggeredEntered = false;
 
         if (!surfaceViewRoot.animEnabled) {
             surfaceViewRoot.surfaceOpacity = 1.0;
@@ -274,6 +276,7 @@ FocusScope {
         if (style === "staggered") {
             surfaceViewRoot.modulesOpacity = 1.0;
             surfaceViewRoot.modulesScale = 1.0;
+            surfaceViewRoot.staggeredEntered = true;
             surfaceViewRoot.staggeredEnterTriggered();
             enterStaggeredAnim.start();
         } else if (style === "curtain") {
@@ -298,6 +301,7 @@ FocusScope {
         stopAllAnimations();
         const style = surfaceViewRoot.animStyle;
         if (style === "staggered") {
+            surfaceViewRoot.staggeredEntered = false;
             surfaceViewRoot.staggeredExitTriggered();
             unlockStaggeredAnim.start();
         } else if (style === "curtain") {
@@ -526,14 +530,27 @@ FocusScope {
                 }
             }
 
+            property bool _hasPlayedStaggerEnter: false
+
+            function playStaggerEnter() {
+                _hasPlayedStaggerEnter = true;
+                modStaggerExitAnim.stop();
+                modItem.staggerSlideProgress = 1.0;
+                modItem.staggerOpacity = 0.0;
+                modItem.staggerScale = 0.86;
+                modStaggerEnterAnim.start();
+            }
+
+            Component.onCompleted: {
+                if (surfaceViewRoot.animEnabled && surfaceViewRoot.animStyle === "staggered" && surfaceViewRoot.staggeredEntered && !_hasPlayedStaggerEnter) {
+                    playStaggerEnter();
+                }
+            }
+
             Connections {
                 target: surfaceViewRoot
                 function onStaggeredEnterTriggered() {
-                    modStaggerExitAnim.stop();
-                    modItem.staggerSlideProgress = 1.0;
-                    modItem.staggerOpacity = 0.0;
-                    modItem.staggerScale = 0.86;
-                    modStaggerEnterAnim.start();
+                    modItem.playStaggerEnter();
                 }
                 function onStaggeredExitTriggered() {
                     modStaggerEnterAnim.stop();

@@ -66,35 +66,10 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
+                    ActionButton {
                         id: testBtn
-                        width: root.actionBtnWidth
-                        height: root.btnHeight
-                        radius: root.btnRadius
-                        color: testHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: testHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: testHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Test OSD"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: OSDService.testOSD()
-                        }
+                        label: "Test OSD"
+                        onClicked: OSDService.testOSD()
                     }
                 }
             }
@@ -127,42 +102,18 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
+                    MiniIconButton {
                         id: resetBtn
-                        width: root.actionBtnWidth
-                        height: root.btnHeight
-                        radius: root.btnRadius
-                        opacity: root.isCustomized ? 1.0 : 0.4
-                        color: resetHover.hovered && root.isCustomized ? root.theme.bgHover : root.theme.bgBase
-                        border.color: resetHover.hovered && root.isCustomized ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: resetHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Reset"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: root.isCustomized ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onClicked: {
-                                if (root.isCustomized) {
-                                    OSDService.setPosition("right");
-                                    OSDService.setOrientation("auto");
-                                    OSDService.setMarginX(16);
-                                    OSDService.setMarginY(0);
-                                    OSDService.setTimeoutMs(1500);
-                                }
+                        iconText: "󰜉"
+                        dangerHover: true
+                        btnEnabled: root.isCustomized
+                        onClicked: {
+                            if (root.isCustomized) {
+                                OSDService.setPosition("right");
+                                OSDService.setOrientation("auto");
+                                OSDService.setMarginX(16);
+                                OSDService.setMarginY(0);
+                                OSDService.setTimeoutMs(1500);
                             }
                         }
                     }

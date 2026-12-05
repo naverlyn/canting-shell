@@ -14,9 +14,9 @@ Scope {
     property var theme: Theme
     property string font: (root.theme && root.theme.fontFamily) ? root.theme.fontFamily : "Lato Nerd Font"
     
-    // UI state: 0..23 existing, 24: Storage & Disks, 25: Network & VPN, 26: Users & Profile, 27: System Updates, 28: Screenshots & Recording
+    // UI state: 0..23 existing, 24: Storage & Disks, 25: Ethernet & VPN, 26: Users & Profile, 27: System Updates, 28: Screenshots & Recording
     property int currentTab: 0
-    property var tabs: ["Wi-Fi", "Bluetooth", "Sound", "Notifications", "Power", "Mouse", "Keyboard", "Applications", "Display", "Appearance", "Bar Settings", "About", "Lock Screen", "Animations", "Hyprland Settings", "Wallpaper", "On-Screen Display", "Control Center", "Backup & Restore", "App Launcher", "Autostart", "Clipboard", "Fonts", "Date & Time", "Storage & Disks", "Network & VPN", "Users & Profile", "System Updates", "Screenshots & Recording"]
+    property var tabs: ["Wi-Fi", "Bluetooth", "Sound", "Notifications", "Power", "Mouse", "Keyboard", "Applications", "Display", "Appearance", "Bar Settings", "About", "Lock Screen", "Animations", "Hyprland Settings", "Wallpaper", "On-Screen Display", "Control Center", "Backup & Restore", "App Launcher", "Autostart", "Clipboard", "Fonts", "Date & Time", "Storage & Disks", "Ethernet & VPN", "Users & Profile", "System Updates", "Screenshots & Recording"]
     property var tabIcons: ["󰖩", "󰂯", "󰕾", "󰂚", "󰐥", "󰍽", "󰌌", "󰵆", "󰍹", "󰏘", "󰮲", "", "󰌾", "󰑈", "", "󰸉", "󰍹", "󰕮", "󰁯", "󰀻", "󰐊", "󰅌", "󰛖", "󰥔", "󰋊", "󰈀", "󰀄", "󰚰", "󰄄"]
 
     property var sections: [
@@ -24,7 +24,7 @@ Scope {
             category: "System",
             items: [
                 { id: "wifi", name: "Wi-Fi", icon: "󰖩", pageIndex: 0 },
-                { id: "network", name: "Network & VPN", icon: "󰈀", pageIndex: 25 },
+                { id: "network", name: "Ethernet & VPN", icon: "󰈀", pageIndex: 25 },
                 { id: "bluetooth", name: "Bluetooth", icon: "󰂯", pageIndex: 1 },
                 { id: "sound", name: "Sound", icon: "󰕾", pageIndex: 2 },
                 { id: "power", name: "Power", icon: "󰐥", pageIndex: 4 },
@@ -514,7 +514,7 @@ Scope {
                         pageComponent: StorageSettings { theme: root.theme; font: root.font }
                     }
 
-                    // 25: Network & VPN
+                    // 25: Ethernet & VPN
                     SettingsPageContainer {
                         hostApp: root
                         hostWindow: settingsWindow

@@ -103,26 +103,9 @@ Item {
                 Item { Layout.fillWidth: true }
 
                 // Close Button
-                Rectangle {
-                    width: 26
-                    height: 26
-                    radius: 13
-                    color: closeHover.hovered ? modalRoot.theme.bgHover : "transparent"
-                    HoverHandler { id: closeHover }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        font.family: modalRoot.font
-                        font.pixelSize: Style.px(11)
-                        color: modalRoot.theme.textSecondary
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: modalRoot.visible = false
-                    }
+                MiniIconButton {
+                    iconText: "󰅖"
+                    onClicked: modalRoot.visible = false
                 }
             }
 

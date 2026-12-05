@@ -2,18 +2,126 @@ import Quickshell
 import ".."
 import QtQuick
 import QtQuick.Layouts
+import "../../Settings/Components/Common"
 
 Rectangle {
   id: previewRoot
   required property var hostRoot
+
+  readonly property bool isOpen: hostRoot.previewPath !== ""
+  readonly property var wallpaperList: hostRoot.filteredWallpapers || []
+  readonly property int currentIndex: isOpen ? wallpaperList.indexOf(hostRoot.previewPath) : -1
+  readonly property bool canNavigate: wallpaperList.length > 1 && currentIndex !== -1
+
+  function stepPreview(delta) {
+    if (!canNavigate) return;
+    const len = wallpaperList.length;
+    const next = (currentIndex + delta + len) % len;
+    hostRoot.previewPath = wallpaperList[next];
+  }
+
   anchors.fill: parent
   color: Qt.rgba(0, 0, 0, 0.88)
-  visible: hostRoot.previewPath !== ""
+  visible: isOpen
   z: 99
+
+  Shortcut {
+    sequence: "Left"
+    enabled: previewRoot.isOpen
+    onActivated: previewRoot.stepPreview(-1)
+  }
+
+  Shortcut {
+    sequence: "Right"
+    enabled: previewRoot.isOpen
+    onActivated: previewRoot.stepPreview(1)
+  }
+
+  Shortcut {
+    sequence: "Escape"
+    enabled: previewRoot.isOpen
+    onActivated: hostRoot.previewPath = ""
+  }
 
   MouseArea {
     anchors.fill: parent
     onClicked: hostRoot.previewPath = ""
+  }
+
+  // Left navigation button
+  Rectangle {
+    visible: previewRoot.canNavigate
+    anchors.left: parent.left
+    anchors.leftMargin: 24
+    anchors.verticalCenter: parent.verticalCenter
+    width: 42
+    height: 42
+    radius: 21
+    z: 2
+    color: prevMouse.pressed
+      ? Style.withAlpha(Style.theme.textPrimary, 0.24)
+      : (prevHover.hovered ? Style.withAlpha(Style.theme.textPrimary, 0.16) : Style.withAlpha(Style.theme.bgSurface, 0.78))
+    border.width: 0
+    scale: prevMouse.pressed ? 0.92 : (prevHover.hovered ? 1.06 : 1.0)
+
+    Behavior on color { ColorAnimation { duration: 140 } }
+    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+    HoverHandler { id: prevHover }
+
+    Text {
+      anchors.centerIn: parent
+      text: "󰅁"
+      font.family: Style.font
+      font.pixelSize: Style.px(22)
+      color: prevHover.hovered ? Style.theme.accentPrimary : Style.theme.textPrimary
+      Behavior on color { ColorAnimation { duration: 140 } }
+    }
+
+    MouseArea {
+      id: prevMouse
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      onClicked: previewRoot.stepPreview(-1)
+    }
+  }
+
+  // Right navigation button
+  Rectangle {
+    visible: previewRoot.canNavigate
+    anchors.right: parent.right
+    anchors.rightMargin: 24
+    anchors.verticalCenter: parent.verticalCenter
+    width: 42
+    height: 42
+    radius: 21
+    z: 2
+    color: nextMouse.pressed
+      ? Style.withAlpha(Style.theme.textPrimary, 0.24)
+      : (nextHover.hovered ? Style.withAlpha(Style.theme.textPrimary, 0.16) : Style.withAlpha(Style.theme.bgSurface, 0.78))
+    border.width: 0
+    scale: nextMouse.pressed ? 0.92 : (nextHover.hovered ? 1.06 : 1.0)
+
+    Behavior on color { ColorAnimation { duration: 140 } }
+    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+    HoverHandler { id: nextHover }
+
+    Text {
+      anchors.centerIn: parent
+      text: "󰅂"
+      font.family: Style.font
+      font.pixelSize: Style.px(22)
+      color: nextHover.hovered ? Style.theme.accentPrimary : Style.theme.textPrimary
+      Behavior on color { ColorAnimation { duration: 140 } }
+    }
+
+    MouseArea {
+      id: nextMouse
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      onClicked: previewRoot.stepPreview(1)
+    }
   }
 
   ColumnLayout {
@@ -165,140 +273,42 @@ Rectangle {
           RowLayout {
             spacing: 8
 
-            // Close
-            Rectangle {
-              implicitWidth: closeText.implicitWidth + 24
-              height: 32
-              radius: 8
-              color: closeHov.hovered ? (hostRoot.theme.bgHover ?? Qt.rgba(1, 1, 1, 0.15)) : (hostRoot.theme.bgBase ?? Qt.rgba(1, 1, 1, 0.08))
-              border.color: hostRoot.theme.bgBorder ?? Qt.rgba(1, 1, 1, 0.15)
-              border.width: 1
-              scale: closeHov.hovered ? 1.03 : 1.0
-              HoverHandler { id: closeHov }
+            ActionButton {
+              label: "Close"
+              btnHeight: 32
+              onClicked: hostRoot.previewPath = ""
+            }
 
-              Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-              Behavior on color { ColorAnimation { duration: 150 } }
-
-              Text {
-                id: closeText
-                anchors.centerIn: parent
-                text: "Close"
-                font.family: hostRoot.font
-                font.pixelSize: 11
-                font.bold: true
-                color: hostRoot.theme.textPrimary ?? "#ffffff"
-              }
-
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: hostRoot.previewPath = ""
+            ActionButton {
+              label: WallpaperService.hasMultipleMonitors
+                ? "Set Primary (" + WallpaperService.displayAName + ")"
+                : "Apply Wallpaper"
+              primary: !WallpaperService.hasMultipleMonitors
+              btnHeight: 32
+              onClicked: {
+                WallpaperService.setWallpaper(hostRoot.previewPath, WallpaperService.hasMultipleMonitors ? "primary" : "all", WallpaperService.resizeMode);
+                hostRoot.previewPath = "";
               }
             }
 
-            // Set Primary / Apply Wallpaper
-            Rectangle {
-              implicitWidth: setAText.implicitWidth + 24
-              height: 32
-              radius: 8
-              color: !WallpaperService.hasMultipleMonitors
-                ? (setAHov.hovered ? (hostRoot.theme.accentCyan ?? hostRoot.theme.accentPrimary) : hostRoot.theme.accentPrimary)
-                : (setAHov.hovered ? (hostRoot.theme.bgHover ?? Qt.rgba(1, 1, 1, 0.15)) : (hostRoot.theme.bgBase ?? Qt.rgba(1, 1, 1, 0.08)))
-              border.color: hostRoot.theme.accentPrimary
-              border.width: 1
-              scale: setAHov.hovered ? 1.03 : 1.0
-              HoverHandler { id: setAHov }
-
-              Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-              Behavior on color { ColorAnimation { duration: 150 } }
-
-              Text {
-                id: setAText
-                anchors.centerIn: parent
-                text: WallpaperService.hasMultipleMonitors
-                  ? "Set Primary (" + WallpaperService.displayAName + ")"
-                  : "Apply Wallpaper"
-                font.family: hostRoot.font
-                font.pixelSize: 11
-                font.bold: true
-                color: !WallpaperService.hasMultipleMonitors ? hostRoot.theme.bgBase : (hostRoot.theme.textPrimary ?? "#ffffff")
-              }
-
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                  WallpaperService.setWallpaper(hostRoot.previewPath, WallpaperService.hasMultipleMonitors ? "primary" : "all", WallpaperService.resizeMode);
-                  hostRoot.previewPath = "";
-                }
-              }
-            }
-
-            // Set Secondary
-            Rectangle {
+            ActionButton {
               visible: WallpaperService.hasMultipleMonitors
-              implicitWidth: setBText.implicitWidth + 24
-              height: 32
-              radius: 8
-              color: setBHov.hovered ? (hostRoot.theme.bgHover ?? Qt.rgba(1, 1, 1, 0.15)) : (hostRoot.theme.bgBase ?? Qt.rgba(1, 1, 1, 0.08))
-              border.color: hostRoot.theme.accentCyan ?? hostRoot.theme.accentPrimary
-              border.width: 1
-              scale: setBHov.hovered ? 1.03 : 1.0
-              HoverHandler { id: setBHov }
-
-              Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-              Behavior on color { ColorAnimation { duration: 150 } }
-
-              Text {
-                id: setBText
-                anchors.centerIn: parent
-                text: "Set Secondary (" + WallpaperService.displayBName + ")"
-                font.family: hostRoot.font
-                font.pixelSize: 11
-                font.bold: true
-                color: hostRoot.theme.textPrimary ?? "#ffffff"
-              }
-
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                  WallpaperService.setWallpaper(hostRoot.previewPath, "secondary", WallpaperService.resizeMode);
-                  hostRoot.previewPath = "";
-                }
+              label: "Set Secondary (" + WallpaperService.displayBName + ")"
+              btnHeight: 32
+              onClicked: {
+                WallpaperService.setWallpaper(hostRoot.previewPath, "secondary", WallpaperService.resizeMode);
+                hostRoot.previewPath = "";
               }
             }
 
-            // Apply to All
-            Rectangle {
+            ActionButton {
               visible: WallpaperService.hasMultipleMonitors
-              implicitWidth: applyBothText.implicitWidth + 26
-              height: 32
-              radius: 8
-              color: applyBothHov.hovered ? (hostRoot.theme.accentCyan ?? hostRoot.theme.accentPrimary) : hostRoot.theme.accentPrimary
-              scale: applyBothHov.hovered ? 1.03 : 1.0
-              HoverHandler { id: applyBothHov }
-
-              Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-              Behavior on color { ColorAnimation { duration: 150 } }
-
-              Text {
-                id: applyBothText
-                anchors.centerIn: parent
-                text: "Apply to All Displays"
-                font.family: hostRoot.font
-                font.pixelSize: 11
-                font.bold: true
-                color: hostRoot.theme.bgBase
-              }
-
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                  WallpaperService.setWallpaper(hostRoot.previewPath, "all", WallpaperService.resizeMode);
-                  hostRoot.previewPath = "";
-                }
+              label: "Apply to All Displays"
+              primary: true
+              btnHeight: 32
+              onClicked: {
+                WallpaperService.setWallpaper(hostRoot.previewPath, "all", WallpaperService.resizeMode);
+                hostRoot.previewPath = "";
               }
             }
           }

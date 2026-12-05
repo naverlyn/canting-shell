@@ -293,7 +293,8 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         label: "Wipe History"
                         danger: true
-                        btnHeight: 30
+                        btnHeight: 32
+                        minWidth: 112
                         onClicked: root.wipeHistory()
                     }
                 }
@@ -338,7 +339,8 @@ ColumnLayout {
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         label: "Reset Defaults"
-                        btnHeight: 30
+                        btnHeight: 32
+                        minWidth: 112
                         onClicked: {
                             ClipboardConfig.resetDefaults();
                             root.showToast("Clipboard preferences reset to defaults");

@@ -36,11 +36,16 @@ Rectangle {
     implicitHeight: 34
     radius: fieldRadius
     color: fillColor
-    border.color: searchInput.activeFocus ? theme.accentPrimary : theme.bgBorder
-    border.width: 1
+    border.color: searchInput.activeFocus
+        ? theme.accentPrimary
+        : (fieldHover.hovered ? Style.withAlpha(theme.accentPrimary, 0.45) : theme.bgBorder)
+    border.width: searchInput.activeFocus ? 2 : 1
 
-    Behavior on border.color { ColorAnimation { duration: 150 } }
+    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    Behavior on border.width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
     Behavior on color { ColorAnimation { duration: 150 } }
+
+    HoverHandler { id: fieldHover }
 
     RowLayout {
         anchors.fill: parent
@@ -92,38 +97,19 @@ Rectangle {
                 font.pixelSize: fieldRoot.fontSize
                 color: fieldRoot.theme.textMuted
                 elide: Text.ElideRight
-                visible: searchInput.text.length === 0
+                opacity: searchInput.text.length === 0 ? (searchInput.activeFocus ? 0.45 : 0.75) : 0.0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 140 } }
             }
         }
 
-        Rectangle {
+        MiniIconButton {
             id: clearBtn
-            visible: searchInput.text.length > 0
-            width: 22
-            height: 22
-            radius: 6
-            Layout.alignment: Qt.AlignVCenter
-            color: clearHover.hovered ? Style.withAlpha(fieldRoot.theme.textPrimary, 0.08) : "transparent"
-
-            Behavior on color { ColorAnimation { duration: 120 } }
-
-            HoverHandler { id: clearHover }
-
-            Text {
-                anchors.centerIn: parent
-                text: "󰅖"
-                font.family: fieldRoot.font
-                font.pixelSize: Style.px(10)
-                color: clearHover.hovered ? fieldRoot.theme.textPrimary : fieldRoot.theme.textMuted
-
-                Behavior on color { ColorAnimation { duration: 120 } }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: fieldRoot.clearText()
-            }
+            iconText: "󰅖"
+            opacity: searchInput.text.length > 0 ? 1.0 : 0.0
+            visible: opacity > 0.01
+            Behavior on opacity { NumberAnimation { duration: 140 } }
+            onClicked: fieldRoot.clearText()
         }
     }
 }

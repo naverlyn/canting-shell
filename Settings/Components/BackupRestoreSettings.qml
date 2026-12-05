@@ -314,42 +314,10 @@ Item {
                     }
 
                     // Refresh Button
-                    Rectangle {
-                        id: headerRefreshBtn
-                        implicitWidth: 32
-                        implicitHeight: 32
-                        Layout.preferredWidth: 32
-                        Layout.preferredHeight: 32
-                        Layout.alignment: Qt.AlignVCenter
-                        radius: 8
-                        scale: headerRefreshMouse.pressed ? 0.95 : (headerRefreshHover.hovered ? 1.02 : 1.0)
-                        color: headerRefreshMouse.pressed
-                            ? Style.theme.bgSelected
-                            : (headerRefreshHover.hovered ? Style.withAlpha(Style.theme.accentPrimary, 0.14) : Style.theme.bgBase)
-                        border.color: headerRefreshHover.hovered ? Style.withAlpha(Style.theme.accentPrimary, 0.5) : Style.theme.bgBorder
-                        border.width: 1
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                        HoverHandler { id: headerRefreshHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "󰑓"
-                            font.family: root.font
-                            font.pixelSize: Style.px(13)
-                            color: headerRefreshHover.hovered ? Style.theme.accentPrimary : Style.theme.textSecondary
-                            Behavior on color { ColorAnimation { duration: 140 } }
-                        }
-
-                        MouseArea {
-                            id: headerRefreshMouse
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.refreshSnapshots()
-                        }
+                    MiniIconButton {
+                        iconText: "󰑐"
+                        btnEnabled: !root.loading
+                        onClicked: root.refreshSnapshots()
                     }
                 }
             }

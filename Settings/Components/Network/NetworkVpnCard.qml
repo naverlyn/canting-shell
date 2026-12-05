@@ -23,6 +23,12 @@ ColumnLayout {
         }
 
         Item { Layout.fillWidth: true }
+
+        MiniIconButton {
+            iconText: "󰐕"
+            btnEnabled: !pageRoot.busy
+            onClicked: pageRoot.openImportModal()
+        }
     }
 
     SettingsCard {
@@ -68,10 +74,9 @@ ColumnLayout {
 
                 Item { Layout.fillWidth: true }
 
-                ActionButton {
+                MiniIconButton {
                     visible: pageRoot.tailscale.running && pageRoot.tailscale.ip !== ""
-                    label: "Copy IP"
-                    btnHeight: 28
+                    iconText: "󰆏"
                     onClicked: {
                         Quickshell.execDetached(["wl-copy", pageRoot.tailscale.ip]);
                         Style.notify("Copied Tailscale IP " + pageRoot.tailscale.ip);
@@ -98,11 +103,54 @@ ColumnLayout {
 
                 RowDivider { visible: vpnItem.index > 0 || Boolean(pageRoot.tailscale && pageRoot.tailscale.installed) }
 
-                SettingToggleRow {
-                    title: vpnItem.modelData.name
-                    desc: vpnItem.modelData.type + (vpnItem.modelData.active ? "  ·  Connected" : "  ·  Disconnected")
-                    checked: Boolean(vpnItem.modelData.active)
-                    onToggled: (nextState) => pageRoot.toggleVpn(vpnItem.modelData.uuid, nextState ? "up" : "down")
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: 56
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 16
+                        spacing: 12
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+
+                            Text {
+                                text: vpnItem.modelData.name
+                                font.family: Style.font
+                                font.pixelSize: Style.px(13)
+                                font.bold: Style.boldHeadings
+                                color: Style.theme.textPrimary
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+
+                            Text {
+                                text: vpnItem.modelData.type + (vpnItem.modelData.active ? "  ·  Connected" : "  ·  Disconnected")
+                                font.family: Style.font
+                                font.pixelSize: Style.px(10)
+                                color: vpnItem.modelData.active ? Style.theme.accentGreen : Style.theme.textSecondary
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        MiniIconButton {
+                            iconText: "󰆴"
+                            dangerHover: true
+                            btnEnabled: !pageRoot.busy
+                            onClicked: pageRoot.deleteVpn(vpnItem.modelData.uuid)
+                        }
+
+                        SwitchToggle {
+                            checked: Boolean(vpnItem.modelData.active)
+                            autoToggle: false
+                            enabled: !pageRoot.busy
+                            onToggled: (nextState) => pageRoot.toggleVpn(vpnItem.modelData.uuid, nextState ? "up" : "down")
+                        }
+                    }
                 }
             }
         }

@@ -90,39 +90,10 @@ ColumnLayout {
                     }
 
                     /* Standardized Play Alert Button */
-                    Rectangle {
-                        implicitWidth: root.actionBtnWidth
-                        implicitHeight: root.btnHeight
-                        Layout.preferredWidth: root.actionBtnWidth
-                        Layout.preferredHeight: root.btnHeight
-                        width: root.actionBtnWidth
-                        height: root.btnHeight
-                        radius: root.btnRadius
-                        color: playAlertHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: playAlertHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: playAlertHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Play"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            preventStealing: true
-                            onClicked: root.playSound(root.selectedAlertSound)
-                        }
+                    ActionButton {
+                        label: "Play"
+                        minWidth: root.actionBtnWidth
+                        onClicked: root.playSound(root.selectedAlertSound)
                     }
                 }
             }

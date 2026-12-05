@@ -10,101 +10,75 @@ import ".."
 ColumnLayout {
     id: windowRulesRoot
     required property var root
+    property bool showOpacityPresets: false
     visible: root.currentSubTab === 2
     Layout.fillWidth: true
-    spacing: 16
+    spacing: 14
 
-    // 1. QUICK CATEGORY OPACITY OVERRIDES CARD
-    HyprlandCategoryOpacityCard {
-        root: windowRulesRoot.root
-    }
-
-    // 2. QUICK SPECIAL & FLOATING BEHAVIORS CARD
+    // 1. COLLAPSIBLE QUICK OPACITY PRESETS
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.leftMargin: 4
-            Layout.rightMargin: 4
-            spacing: 8
-            Text {
-                text: "Special Window & Layer Behaviors"
-                font.family: Style.font
-                font.pixelSize: Style.px(13)
-                font.bold: Style.boldHeadings
-                font.letterSpacing: Style.letterSpacing
-                font.hintingPreference: Style.fontHintingEnum
-                antialiasing: Style.fontAntialiasing
-                renderType: Style.fontRenderTypeEnum
-                color: Style.theme.textSecondary
-                Layout.minimumWidth: implicitWidth
-                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-            }
-            Item { Layout.fillWidth: true }
-        }
-
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: innerCol.implicitHeight + 8 * 2
-            radius: 12
-            color: Style.theme.bgSurface
-            border.color: Style.theme.bgBorder
+            height: 40
+            radius: 10
+            color: opToggleHover.hovered ? root.theme.bgHover : root.theme.bgSurface
+            border.color: root.theme.bgBorder
             border.width: 1
+            Behavior on color { ColorAnimation { duration: 140 } }
 
-            ColumnLayout {
-                id: innerCol
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    margins: 8
+            HoverHandler { id: opToggleHover }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                spacing: 8
+
+                Text {
+                    text: "Quick Category Opacity Presets"
+                    font.family: root.font
+                    font.pixelSize: Style.px(12)
+                    font.bold: true
+                    color: root.theme.textPrimary
                 }
-                spacing: 0
-                Repeater {
-                    model: [
-                        { ruleName: "Picture-in-Picture",        title: "Picture-in-Picture Floating Pin",    desc: "Float, pin, keep aspect ratio, and position PiP video in top-right corner" },
-                        { ruleName: "override-multimedia-video", title: "Solid Video Playback (mpv / VLC)",   desc: "Disable background blur and force 100% opacity on video players" },
-                        { ruleName: "override-games",            title: "Gaming Performance Override",        desc: "Disable blur and optimize fullscreen state for Steam & Gamescope" },
-                        { ruleName: "idle-inhibit-fullscreen",   title: "Fullscreen Idle Inhibitor",          desc: "Prevent screen sleep / hypridle while any window is fullscreen" },
-                        { ruleName: "float-settings-tag",        title: "Float Settings & Utility Windows",   desc: "Automatically float and center tagged settings apps (70%x70%)" },
-                        { ruleName: "float-viewer-tag",          title: "Float System & Document Viewers",    desc: "Automatically float and center system monitor, Evince, and image viewers" },
-                        { ruleName: "xwayland-video-bridge-fixes", title: "XWayland Video Bridge Hide Fix",   desc: "Hide and suppress focus/blur on xwaylandvideobridge helper window" },
-                        { ruleName: "layer-qs-overview",         title: "Quickshell Overview Layer Blur",     desc: "Apply background blur and ignore_alpha 0.5 to quickshell:overview" }
-                    ]
 
-                    delegate: ColumnLayout {
-                        id: specToggleDelegate
-                        required property var modelData
-                        required property int index
-                        Layout.fillWidth: true
-                        spacing: 0
+                Item { Layout.fillWidth: true }
 
-                        readonly property var ruleObj: root.findRuleByName(modelData.ruleName)
-                        readonly property bool isRuleEnabled: ruleObj ? ruleObj.enabled : true
-
-                        RowDivider {
-                            visible: specToggleDelegate.index > 0
-                            sideMargin: 0
-                            alpha: 1.0
-                        }
-
-                        SettingToggleRow {
-                            announce: false
-                            title: specToggleDelegate.modelData.title
-                            checked: specToggleDelegate.isRuleEnabled
-                            onToggled: (val) => {
-                                root.toggleWindowRule(specToggleDelegate.modelData.ruleName, val);
-                            }
-                        }
-                    }
+                Text {
+                    text: windowRulesRoot.showOpacityPresets ? "Hide" : "Expand"
+                    font.family: root.font
+                    font.pixelSize: Style.px(11)
+                    color: root.theme.textMuted
                 }
+
+                Text {
+                    text: windowRulesRoot.showOpacityPresets ? "󰅃" : "󰅀"
+                    font.family: root.font
+                    font.pixelSize: Style.px(13)
+                    color: root.theme.textSecondary
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: windowRulesRoot.showOpacityPresets = !windowRulesRoot.showOpacityPresets
+            }
+        }
+
+        AnimatedSection {
+            expanded: windowRulesRoot.showOpacityPresets
+
+            HyprlandCategoryOpacityCard {
+                root: windowRulesRoot.root
             }
         }
     }
 
-    // 3. INTERACTIVE LUA WINDOW & LAYER RULES STUDIO
+    // 2. INTERACTIVE LUA WINDOW & LAYER RULES STUDIO
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
@@ -132,47 +106,12 @@ ColumnLayout {
 
             Item { Layout.fillWidth: true }
 
-            /* Add Rule Toggle Button */
-            Rectangle {
-                implicitWidth: addRuleBtnText.implicitWidth + 24
-                height: 30
-                radius: 7
-                scale: addRuleMouse.pressed ? 0.96 : 1.0
-                color: addRuleBtnHover.hovered
-                    ? root.theme.bgHover
-                    : (root.isAddingRule ? root.theme.bgSelected : root.theme.bgSurface)
-                border.color: root.isAddingRule || addRuleBtnHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 150 } }
-                Behavior on border.color { ColorAnimation { duration: 150 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
-
-                HoverHandler { id: addRuleBtnHover }
-
-                Text {
-                    id: addRuleBtnText
-                    anchors.centerIn: parent
-                    text: root.isAddingRule ? "Close Rule Form" : "+ Add Lua Rule"
-                    font.family: root.font
-                    font.pixelSize: Style.px(12)
-                    font.bold: true
-                    color: root.isAddingRule || addRuleBtnHover.hovered ? root.theme.accentPrimary : root.theme.textPrimary
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                }
-
-                MouseArea {
-                    id: addRuleMouse
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (root.isAddingRule) {
-                            root.isAddingRule = false;
-                        } else {
-                            root.startAddingRule();
-                        }
-                    }
-                }
+            /* Add Rule Button */
+            ActionButton {
+                iconText: "󰐕"
+                label: "Add Lua Rule"
+                btnHeight: 32
+                onClicked: root.startAddingRule()
             }
         }
 
@@ -194,11 +133,6 @@ ColumnLayout {
                 }
                 spacing: 8
 
-                // ADD / EDIT RULE DRAWER
-                HyprlandRuleFormDrawer {
-                    root: windowRulesRoot.root
-                }
-
                 // FILTER SEGMENTED TRACK & SEARCH BAR
                 RowLayout {
                     Layout.fillWidth: true
@@ -209,7 +143,7 @@ ColumnLayout {
                         id: filterSegmentTrack
                         Layout.fillWidth: true
                         height: 32
-                        radius: 7
+                        radius: 8
                         color: root.theme.bgBase
                         border.color: root.theme.bgBorder
                         border.width: 1
@@ -224,7 +158,7 @@ ColumnLayout {
                             height: parent.height - 6
                             width: filterSegmentTrack.cellWidth
                             x: 3 + filterSegmentTrack.activeIdx * (filterSegmentTrack.cellWidth + 3)
-                            radius: 5
+                            radius: 6
                             color: root.theme.bgSelected
                             border.color: root.theme.accentPrimary
                             border.width: 1
@@ -254,7 +188,7 @@ ColumnLayout {
 
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
-                                    radius: 5
+                                    radius: 6
                                     color: !isCatSel && catHover.hovered ? root.theme.bgHover : "transparent"
                                     Behavior on color { ColorAnimation { duration: 140 } }
 

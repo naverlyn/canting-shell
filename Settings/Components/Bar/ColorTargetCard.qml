@@ -84,21 +84,21 @@ ColumnLayout {
                             : (BarConfig.barColor || "")
                         readonly property color barCol: root.resolveThemeSpec(barSpec, root.theme.bgBase)
 
-                        implicitWidth: barTargetRow.implicitWidth + 20
+                        implicitWidth: barTargetRow.implicitWidth + 18
                         implicitHeight: 28
                         width: implicitWidth
                         height: implicitHeight
                         radius: 6
-                        scale: barTargetMouse.pressed ? 0.94 : (barTargetHover.hovered ? 1.04 : 1.0)
+                        scale: barTargetMouse.pressed ? 0.95 : 1.0
                         color: isTarget
                             ? root.theme.bgSelected
-                            : (barTargetHover.hovered ? root.theme.bgHover : root.theme.bgSurface)
-                        border.color: isTarget ? root.theme.accentPrimary : (barTargetHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder)
-                        border.width: isTarget ? 1.5 : 1
+                            : (barTargetHover.hovered ? root.theme.bgHover : "transparent")
+                        border.color: isTarget ? root.theme.accentPrimary : "transparent"
+                        border.width: isTarget ? 1 : 0
 
-                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
+                        Behavior on scale { NumberAnimation { duration: 100 } }
+                        Behavior on color { ColorAnimation { duration: 130 } }
+                        Behavior on border.color { ColorAnimation { duration: 130 } }
 
                         HoverHandler { id: barTargetHover }
 
@@ -160,21 +160,21 @@ ColumnLayout {
                             readonly property string pSpec: root.getPanelColorSpec(index)
                             readonly property color pCol: root.resolveThemeSpec(pSpec, root.theme.accentPrimary)
 
-                            implicitWidth: panelTargetTxt.implicitWidth + 18
+                            implicitWidth: panelTargetTxt.implicitWidth + 16
                             implicitHeight: 28
                             width: implicitWidth
                             height: implicitHeight
                             radius: 6
-                            scale: panelTargetMouse.pressed ? 0.94 : (pTargetHover.hovered ? 1.04 : 1.0)
+                            scale: panelTargetMouse.pressed ? 0.95 : 1.0
                             color: isTarget
                                 ? root.theme.bgSelected
-                                : (pTargetHover.hovered ? root.theme.bgHover : root.theme.bgSurface)
-                            border.color: isTarget ? pCol : (pTargetHover.hovered ? root.withAlpha(pCol, 0.45) : root.theme.bgBorder)
-                            border.width: isTarget ? 1.5 : 1
+                                : (pTargetHover.hovered ? root.theme.bgHover : "transparent")
+                            border.color: isTarget ? pCol : "transparent"
+                            border.width: isTarget ? 1 : 0
 
-                            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                            Behavior on color { ColorAnimation { duration: 140 } }
-                            Behavior on border.color { ColorAnimation { duration: 140 } }
+                            Behavior on scale { NumberAnimation { duration: 100 } }
+                            Behavior on color { ColorAnimation { duration: 130 } }
+                            Behavior on border.color { ColorAnimation { duration: 130 } }
 
                             HoverHandler { id: pTargetHover }
 

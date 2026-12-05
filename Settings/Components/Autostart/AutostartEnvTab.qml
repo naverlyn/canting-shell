@@ -67,7 +67,7 @@ ColumnLayout {
             // Add Variable Button
             ActionButton {
                 label: "Add Variable"
-                btnHeight: 34
+                btnHeight: 32
                 onClicked: root.openAddEnvModal()
             }
         }

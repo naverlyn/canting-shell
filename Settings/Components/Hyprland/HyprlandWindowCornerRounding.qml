@@ -161,9 +161,10 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0 }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode }
 
                 SettingToggleRow {
+                    visible: root.advancedMode
                     announce: true
                     title: "Dim Inactive Windows"
                     checked: root.decorDimInactive
@@ -173,11 +174,11 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.decorDimInactive }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorDimInactive }
 
                 SettingSliderRow {
                     announce: true
-                    visible: root.decorDimInactive
+                    visible: root.advancedMode && root.decorDimInactive
                     title: "Dim Strength"
                     value: root.decorDimStrength
                     minVal: 0.05
@@ -271,11 +272,11 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.decorBlurEnabled }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
 
                 SettingSliderRow {
                     announce: true
-                    visible: root.decorBlurEnabled
+                    visible: root.advancedMode && root.decorBlurEnabled
                     title: "Blur Passes"
                     value: root.decorBlurPasses
                     minVal: 1
@@ -292,11 +293,11 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.decorBlurEnabled }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
 
                 SettingToggleRow {
                     announce: true
-                    visible: root.decorBlurEnabled
+                    visible: root.advancedMode && root.decorBlurEnabled
                     title: "Blur Popups & Menus"
                     checked: root.decorBlurPopups
                     onToggled: (val) => {
@@ -305,11 +306,11 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.decorBlurEnabled }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
 
                 SettingToggleRow {
                     announce: true
-                    visible: root.decorBlurEnabled
+                    visible: root.advancedMode && root.decorBlurEnabled
                     title: "X-Ray Mode"
                     checked: root.decorBlurXray
                     onToggled: (val) => {
@@ -374,11 +375,11 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.decorShadowEnabled }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorShadowEnabled }
 
                 SettingSliderRow {
                     announce: true
-                    visible: root.decorShadowEnabled
+                    visible: root.advancedMode && root.decorShadowEnabled
                     title: "Shadow Range"
                     value: root.decorShadowRange
                     minVal: 1

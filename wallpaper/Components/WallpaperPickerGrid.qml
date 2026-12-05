@@ -9,10 +9,16 @@ import QtQuick.Layouts
   required property var hostRoot
   required property var hostPanel
   property alias searchInput: searchInput
-          Layout.fillWidth: true
-          Layout.fillHeight: true
+          anchors.fill: parent
           spacing: 12
-          visible: !hostRoot.browsingFolders
+          opacity: hostRoot.browsingFolders ? 0.0 : 1.0
+          visible: opacity > 0.01
+          enabled: !hostRoot.browsingFolders
+          transform: Translate {
+            x: hostRoot.browsingFolders ? -20 : 0
+            Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+          }
+          Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
           // Search bar
           Rectangle {

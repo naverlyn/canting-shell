@@ -49,46 +49,6 @@ Rectangle {
                     font.bold: true
                     color: root.theme.textPrimary
                 }
-
-                Rectangle {
-                    height: 18
-                    implicitWidth: globalBadgeText.implicitWidth + 12
-                    radius: 9
-                    color: Qt.rgba(1, 1, 1, 0.08)
-                    border.color: Style.theme.bgBorder
-                    border.width: 1
-
-                    Text {
-                        id: globalBadgeText
-                        anchors.centerIn: parent
-                        text: "Global Scope"
-                        font.family: root.font
-                        font.pixelSize: Style.px(10)
-                        font.bold: true
-                        color: root.theme.textSecondary
-                    }
-                }
-
-                Rectangle {
-                    height: 18
-                    implicitWidth: statusBadgeText.implicitWidth + 12
-                    radius: 9
-                    color: root.animationsEnabled
-                        ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.15)
-                        : Qt.rgba(1, 1, 1, 0.06)
-                    border.color: root.animationsEnabled ? root.theme.accentPrimary : Qt.rgba(1, 1, 1, 0.15)
-                    border.width: 1
-
-                    Text {
-                        id: statusBadgeText
-                        anchors.centerIn: parent
-                        text: root.animationsEnabled ? "Active" : "Disabled"
-                        font.family: root.font
-                        font.pixelSize: Style.px(10)
-                        font.bold: true
-                        color: root.animationsEnabled ? root.theme.accentPrimary : root.theme.textMuted
-                    }
-                }
             }
 
             Text {

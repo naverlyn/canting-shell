@@ -22,15 +22,22 @@ Singleton {
   signal applyDone(bool hasErrors, string errorText)
 
   function findCurrentMode(m) {
-    const target      = `${m.width}x${m.height}`;
-    const rateRounded = Math.round(m.refreshRate);
-    return m.availableModes.find(mode => {
-      const match = mode.match(/^(\d+x\d+)@([\d.]+)Hz$/);
-      return match
-        && match[1] === target
-        && Math.round(parseFloat(match[2])) === rateRounded;
-    }) ?? m.availableModes[0]
-      ?? `${m.width}x${m.height}@${m.refreshRate.toFixed(2)}Hz`;
+    const target = `${m.width}x${m.height}`;
+    const liveRate = Number(m.refreshRate) || 60.0;
+    let bestMode = "";
+    let bestDiff = 0.5;
+    const modes = m.availableModes || [];
+    for (let i = 0; i < modes.length; i++) {
+      const match = modes[i].match(/^(\d+x\d+)@([\d.]+)Hz$/);
+      if (!match || match[1] !== target) continue;
+      const diff = Math.abs(parseFloat(match[2]) - liveRate);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestMode = modes[i];
+      }
+    }
+    if (bestMode !== "") return bestMode;
+    return `${m.width}x${m.height}@${liveRate.toFixed(2)}Hz`;
   }
 
   // Shared core: builds one monitor line with a caller-supplied prefix
@@ -121,8 +128,15 @@ Singleton {
       }
       if (live.disabled !== edit.disabled)
         mismatches.push(`${edit.name}: enabled state did not apply`);
-      if (!edit.disabled && edit.selectedMode && live.selectedMode !== edit.selectedMode)
-        mismatches.push(`${edit.name}: mode ${edit.selectedMode} → got ${live.selectedMode}`);
+      if (!edit.disabled && edit.selectedMode && live.selectedMode !== edit.selectedMode) {
+        const ep = MonitorUtils.parseMode(edit.selectedMode);
+        const lp = MonitorUtils.parseMode(live.selectedMode);
+        const sameMode = ep && lp
+          && ep.w === lp.w && ep.h === lp.h
+          && Math.abs(parseFloat(ep.rate) - parseFloat(lp.rate)) <= 0.15;
+        if (!sameMode)
+          mismatches.push(`${edit.name}: mode ${edit.selectedMode} → got ${live.selectedMode}`);
+      }
       if (!edit.disabled && edit.scale !== undefined && Math.abs(Number(live.scale) - Number(edit.scale)) > 0.02)
         mismatches.push(`${edit.name}: scale ${edit.scale} → got ${live.scale}`);
     }

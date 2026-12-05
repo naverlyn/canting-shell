@@ -113,17 +113,16 @@ SettingsCard {
 
             ActionButton {
                 label: "Change Avatar"
-                btnHeight: 30
+                btnHeight: 32
                 primary: true
                 btnEnabled: !pageRoot.busy
                 onClicked: pageRoot.openAvatarPicker()
             }
 
-            ActionButton {
+            MiniIconButton {
                 visible: pageRoot.avatarPath !== ""
-                label: "Remove"
-                btnHeight: 30
-                danger: true
+                iconText: "󰆴"
+                dangerHover: true
                 btnEnabled: !pageRoot.busy
                 onClicked: pageRoot.removeAvatar()
             }

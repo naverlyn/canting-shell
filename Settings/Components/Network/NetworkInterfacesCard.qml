@@ -15,7 +15,7 @@ ColumnLayout {
         Layout.rightMargin: 4
 
         Text {
-            text: "Network Interfaces"
+            text: "Ethernet"
             font.family: Style.font
             font.pixelSize: Style.px(13)
             font.bold: Style.boldHeadings
@@ -23,13 +23,6 @@ ColumnLayout {
         }
 
         Item { Layout.fillWidth: true }
-
-        Text {
-            text: pageRoot.interfaces.length + (pageRoot.interfaces.length === 1 ? " interface" : " interfaces")
-            font.family: Style.font
-            font.pixelSize: Style.px(11)
-            color: Style.theme.textMuted
-        }
     }
 
     SettingsCard {
@@ -49,21 +42,22 @@ ColumnLayout {
 
                 Item {
                     Layout.fillWidth: true
-                    implicitHeight: ifaceItem.modelData.connected ? 68 : 50
+                    implicitHeight: ifaceItem.modelData.connected ? 68 : 56
 
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 16
                         anchors.rightMargin: 16
-                        spacing: 12
+                        spacing: 10
 
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
 
                             Text {
-                                text: (ifaceItem.modelData.connection !== "" ? ifaceItem.modelData.connection : ifaceItem.modelData.device)
-                                    + "  (" + ifaceItem.modelData.device + ")"
+                                text: (ifaceItem.modelData.connection !== "" && ifaceItem.modelData.connection !== ifaceItem.modelData.device)
+                                    ? (ifaceItem.modelData.connection + "  (" + ifaceItem.modelData.device + ")")
+                                    : ifaceItem.modelData.device
                                 font.family: Style.font
                                 font.pixelSize: Style.px(13)
                                 font.bold: Style.boldHeadings
@@ -75,9 +69,14 @@ ColumnLayout {
                             Text {
                                 text: ifaceItem.modelData.connected
                                     ? ("IP: " + (ifaceItem.modelData.ip || "—")
+                                        + (ifaceItem.modelData.speed !== "" ? ("  ·  " + ifaceItem.modelData.speed) : "")
                                         + (ifaceItem.modelData.gateway !== "" ? ("  ·  GW: " + ifaceItem.modelData.gateway) : "")
                                         + (ifaceItem.modelData.dns !== "" ? ("  ·  DNS: " + ifaceItem.modelData.dns) : ""))
-                                    : (ifaceItem.modelData.type.toUpperCase() + "  ·  " + ifaceItem.modelData.state)
+                                    : ((ifaceItem.modelData.state === "unmanaged"
+                                            ? "Disabled"
+                                            : (ifaceItem.modelData.state === "unavailable" ? "Cable unplugged" : ifaceItem.modelData.state))
+                                        + (ifaceItem.modelData.ipv4_method === "manual" ? "  ·  Static IPv4" : "  ·  DHCP")
+                                        + (ifaceItem.modelData.ipv4_dns !== "" ? ("  ·  DNS: " + ifaceItem.modelData.ipv4_dns) : ""))
                                 font.family: Style.font
                                 font.pixelSize: Style.px(10)
                                 color: Style.theme.textMuted
@@ -86,7 +85,7 @@ ColumnLayout {
                             }
 
                             Text {
-                                visible: ifaceItem.modelData.connected && ifaceItem.modelData.mac !== ""
+                                visible: ifaceItem.modelData.mac !== ""
                                 text: "MAC: " + ifaceItem.modelData.mac
                                 font.family: Style.font
                                 font.pixelSize: Style.px(10)
@@ -96,16 +95,19 @@ ColumnLayout {
                             }
                         }
 
-                        Item { Layout.fillWidth: true }
-
-                        ActionButton {
+                        MiniIconButton {
                             visible: ifaceItem.modelData.connected && ifaceItem.modelData.ip !== ""
-                            label: "Copy IP"
-                            btnHeight: 28
+                            iconText: "󰆏"
                             onClicked: {
                                 Quickshell.execDetached(["wl-copy", ifaceItem.modelData.ip]);
                                 Style.notify("Copied " + ifaceItem.modelData.ip);
                             }
+                        }
+
+                        MiniIconButton {
+                            iconText: "󰒓"
+                            btnEnabled: !pageRoot.busy
+                            onClicked: pageRoot.openEthernetModal(ifaceItem.modelData)
                         }
                     }
                 }
@@ -118,7 +120,7 @@ ColumnLayout {
             height: 54
             Text {
                 anchors.centerIn: parent
-                text: pageRoot.loading ? "Inspecting network interfaces..." : "No network interfaces found."
+                text: pageRoot.loading ? "Inspecting Ethernet adapters..." : "No Ethernet adapters found."
                 font.family: Style.font
                 font.pixelSize: Style.px(12)
                 color: Style.theme.textMuted

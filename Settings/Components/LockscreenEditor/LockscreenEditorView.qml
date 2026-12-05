@@ -47,120 +47,29 @@ ColumnLayout {
             running: false
         }
 
-        // Backup & Restore Button
-        Rectangle {
+        ActionButton {
             id: backupBtn
             visible: root.showHeaderActions
-            implicitWidth: backupText.implicitWidth + 24
-            height: 32
-            radius: 6
-            color: backupHover.hovered ? root.theme.bgHover : root.theme.bgBase
-            border.color: backupHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-            scale: backupMouse.pressed ? 0.95 : 1.0
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-            Behavior on color { ColorAnimation { duration: 140 } }
-            Behavior on border.color { ColorAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 100 } }
-
-            HoverHandler { id: backupHover }
-
-            Text {
-                id: backupText
-                anchors.centerIn: parent
-                text: "Backup & Restore"
-                font.family: root.font
-                font.pixelSize: Style.px(12)
-                font.bold: true
-                color: root.theme.textPrimary
-                Behavior on color { ColorAnimation { duration: 140 } }
-            }
-
-            MouseArea {
-                id: backupMouse
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: openBackupProc.running = true
-            }
+            label: "Backup & Restore"
+            onClicked: openBackupProc.running = true
         }
 
-        // Restore Defaults Button
-        Rectangle {
+        ActionButton {
             id: restoreBtn
             visible: root.showHeaderActions
-            implicitWidth: restoreText.implicitWidth + 24
-            height: 32
-            radius: 6
-            color: restoreHover.hovered ? root.theme.bgHover : root.theme.bgBase
-            border.color: restoreHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-            scale: restoreMouse.pressed ? 0.95 : 1.0
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-            Behavior on color { ColorAnimation { duration: 140 } }
-            Behavior on border.color { ColorAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 100 } }
-
-            HoverHandler { id: restoreHover }
-
-            Text {
-                id: restoreText
-                anchors.centerIn: parent
-                text: "Restore Defaults"
-                font.family: root.font
-                font.pixelSize: Style.px(12)
-                font.bold: true
-                color: root.theme.textPrimary
-                Behavior on color { ColorAnimation { duration: 140 } }
-            }
-
-            MouseArea {
-                id: restoreMouse
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.restoreDefaults()
-            }
+            label: "Restore Defaults"
+            danger: true
+            onClicked: root.restoreDefaults()
         }
 
-        // Test Lock Button
-        Rectangle {
+        ActionButton {
             id: testLockBtn
             visible: root.showHeaderActions
-            implicitWidth: testLockText.implicitWidth + 24
-            height: 32
-            radius: 6
-            color: testLockHover.hovered ? root.theme.bgHover : root.theme.bgBase
-            border.color: testLockHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-            scale: testLockMouse.pressed ? 0.95 : 1.0
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-            Behavior on color { ColorAnimation { duration: 140 } }
-            Behavior on border.color { ColorAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 100 } }
-
-            HoverHandler { id: testLockHover }
-
-            Text {
-                id: testLockText
-                anchors.centerIn: parent
-                text: "Test Lock"
-                font.family: root.font
-                font.pixelSize: Style.px(12)
-                font.bold: true
-                color: root.theme.textPrimary
-                Behavior on color { ColorAnimation { duration: 140 } }
-            }
-
-            MouseArea {
-                id: testLockMouse
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.forceActiveFocus();
-                    root.testLockProcRef.running = true;
-                }
+            label: "Test Lock"
+            primary: true
+            onClicked: {
+                root.forceActiveFocus();
+                root.testLockProcRef.running = true;
             }
         }
     }
@@ -466,40 +375,10 @@ ColumnLayout {
                         title: "Custom Wallpaper"
                         subtitle: root.backgroundCustomPath !== "" ? root.backgroundCustomPath.split("/").pop() : "No custom wallpaper chosen"
 
-                        Rectangle {
-                            implicitWidth: customWpText.implicitWidth + 24
-                            height: 32
-                            radius: 6
-                            color: customWpHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                            border.color: customWpHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                            border.width: 1
-                            scale: customWpMouse.pressed ? 0.95 : 1.0
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-                            Behavior on scale { NumberAnimation { duration: 100 } }
-                            Behavior on color { ColorAnimation { duration: 140 } }
-                            Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                            HoverHandler { id: customWpHover }
-
-                            Text {
-                                id: customWpText
-                                anchors.centerIn: parent
-                                text: root.backgroundCustomPath !== "" ? "Change Wallpaper..." : "Choose Wallpaper..."
-                                font.family: root.font
-                                font.pixelSize: Style.px(12)
-                                font.bold: true
-                                color: root.theme.textPrimary
-                                Behavior on color { ColorAnimation { duration: 140 } }
-                            }
-
-                            MouseArea {
-                                id: customWpMouse
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (root.wallpaperModalRef) root.wallpaperModalRef.visible = true;
-                                }
+                        ActionButton {
+                            label: root.backgroundCustomPath !== "" ? "Change Wallpaper..." : "Choose Wallpaper..."
+                            onClicked: {
+                                if (root.wallpaperModalRef) root.wallpaperModalRef.visible = true;
                             }
                         }
                     }

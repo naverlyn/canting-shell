@@ -150,7 +150,7 @@ Rectangle {
 
                     ActionButton {
                         label: "Sync from Control Center"
-                        btnHeight: 26
+                        btnHeight: 28
                         onClicked: {
                             BarConfig.updateBarProp("islandControlTiles", qcCard.getDefaultControlCenterTileIds());
                             qcCard.rootRef.showToast("Copied tiles from Control Center");

@@ -104,9 +104,8 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            ActionButton {
-                label: root.loading ? "Scanning..." : "Refresh"
-                btnHeight: 30
+            MiniIconButton {
+                iconText: "󰑐"
                 btnEnabled: !root.loading
                 onClicked: root.refresh()
             }

@@ -14,7 +14,7 @@ Item {
     id: root
     readonly property var settingsRoot: root
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
     property bool showHeaderActions: true
 
     property int currentSubTab: 0

@@ -64,7 +64,7 @@ ColumnLayout {
                             spacing: 2
 
                             Text {
-                                text: rmItem.modelData.name + (rmItem.modelData.model !== "" ? (" — " + rmItem.modelData.model) : "")
+                                text: rmItem.modelData.name + (rmItem.modelData.model !== "" ? (" (" + rmItem.modelData.model + ")") : "")
                                 font.family: Style.font
                                 font.pixelSize: Style.px(13)
                                 font.bold: Style.boldHeadings

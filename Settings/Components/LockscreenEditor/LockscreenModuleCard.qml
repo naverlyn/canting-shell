@@ -178,47 +178,13 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            // Expand / Collapse Edit Button Only
-            Rectangle {
-                implicitWidth: 64
-                Layout.preferredWidth: 64
-                height: 30
-                radius: 6
-                Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                color: cardRoot.isExpanded
-                    ? cardRoot.theme.bgSelected
-                    : (editBtnHover.hovered ? cardRoot.theme.bgHover : cardRoot.theme.bgBase)
-                border.color: cardRoot.isExpanded || editBtnHover.hovered
-                    ? cardRoot.theme.accentPrimary
-                    : cardRoot.theme.bgBorder
-                border.width: 1
-                scale: editBtnMouse.pressed ? 0.95 : 1.0
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
-
-                HoverHandler { id: editBtnHover }
-
-                Text {
-                    id: editBtnText
-                    anchors.centerIn: parent
-                    text: cardRoot.isExpanded ? "Close" : "Edit"
-                    font.family: cardRoot.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: cardRoot.isExpanded ? cardRoot.theme.accentPrimary : cardRoot.theme.textPrimary
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                }
-
-                MouseArea {
-                    id: editBtnMouse
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        cardRoot.expandedToggled(!cardRoot.isExpanded);
-                    }
-                }
+            // Expand / Collapse Edit Button
+            ActionButton {
+                label: cardRoot.isExpanded ? "Close" : "Edit"
+                primary: cardRoot.isExpanded
+                btnHeight: 28
+                minWidth: 68
+                onClicked: cardRoot.expandedToggled(!cardRoot.isExpanded)
             }
         }
 
@@ -462,38 +428,11 @@ Rectangle {
                 Layout.bottomMargin: 4
                 Item { Layout.fillWidth: true }
 
-                Rectangle {
-                    implicitWidth: delTxt.implicitWidth + 24
-                    height: 30
-                    radius: 6
-                    color: delHover.hovered ? Qt.rgba(cardRoot.theme.accentRed.r, cardRoot.theme.accentRed.g, cardRoot.theme.accentRed.b, 0.18) : cardRoot.theme.bgBase
-                    border.color: delHover.hovered ? cardRoot.theme.accentRed : cardRoot.theme.bgBorder
-                    border.width: 1
-                    scale: delMouse.pressed ? 0.95 : 1.0
-
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                    Behavior on border.color { ColorAnimation { duration: 140 } }
-                    Behavior on scale { NumberAnimation { duration: 100 } }
-
-                    HoverHandler { id: delHover }
-
-                    Text {
-                        id: delTxt
-                        anchors.centerIn: parent
-                        text: "Delete Module"
-                        font.family: cardRoot.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: delHover.hovered ? cardRoot.theme.accentRed : cardRoot.theme.textPrimary
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: delMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: cardRoot.moduleDeleted(cardRoot.moduleIndex)
-                    }
+                ActionButton {
+                    label: "Delete Module"
+                    danger: true
+                    btnHeight: 28
+                    onClicked: cardRoot.moduleDeleted(cardRoot.moduleIndex)
                 }
             }
         }

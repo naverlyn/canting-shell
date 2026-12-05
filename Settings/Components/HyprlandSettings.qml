@@ -23,10 +23,16 @@ import "./Hyprland"
 Item {
     id: root
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     /* Sub-tabs: 0: General & Layout, 1: Window Decoration, 2: Window Rules, 3: Gestures & Touchpad, 4: Misc & Compositor */
     property int currentSubTab: 0
+    property bool advancedMode: false
+    onAdvancedModeChanged: {
+        if (!advancedMode && currentSubTab > 1) {
+            currentSubTab = 0;
+        }
+    }
 
     /* Loading & Script path */
     property bool isLoading: true
@@ -99,10 +105,15 @@ Item {
     property bool formEffectNoFocus: false
     property string formEffectOpacity: ""
     property string formEffectSize: ""
+    property string formEffectMove: ""
     property string formEffectWorkspace: ""
     property string formEffectTag: ""
     property bool formLayerBlur: true
     property string formLayerIgnoreAlpha: ""
+    property var formExtraMatch: ({})
+    property var formExtraEffects: ({})
+    property bool formLuaMode: false
+    property string formRawLua: ""
 
     readonly property var filteredWindowRules: {
         if (!root.windowRules || root.windowRules.length === 0) return [];
@@ -173,10 +184,15 @@ Item {
         root.formEffectNoFocus = false;
         root.formEffectOpacity = "";
         root.formEffectSize = "";
+        root.formEffectMove = "";
         root.formEffectWorkspace = "";
         root.formEffectTag = "";
         root.formLayerBlur = true;
         root.formLayerIgnoreAlpha = "";
+        root.formExtraMatch = {};
+        root.formExtraEffects = {};
+        root.formLuaMode = false;
+        root.formRawLua = "";
         root.isAddingRule = true;
     }
 
@@ -205,18 +221,109 @@ Item {
         root.formEffectNoFocus = Boolean(eff.no_focus);
         root.formEffectOpacity = eff.opacity !== undefined ? String(eff.opacity) : "";
         root.formEffectSize = eff.size !== undefined ? String(eff.size) : "";
+        root.formEffectMove = eff.move !== undefined ? String(eff.move) : "";
         root.formEffectWorkspace = eff.workspace !== undefined ? String(eff.workspace) : "";
         root.formEffectTag = eff.tag !== undefined ? String(eff.tag) : "";
         root.formLayerBlur = eff.blur !== undefined ? Boolean(eff.blur) : true;
         root.formLayerIgnoreAlpha = eff.ignore_alpha !== undefined ? String(eff.ignore_alpha) : "";
+
+        // Preserve any extra Lua match/effect keys not represented by form inputs
+        const handledMatch = { "class": 1, "title": 1, "tag": 1, "namespace": 1 };
+        const extraM = {};
+        const mKeys = Object.keys(m);
+        for (let i = 0; i < mKeys.length; i++) {
+            if (!handledMatch[mKeys[i]]) extraM[mKeys[i]] = m[mKeys[i]];
+        }
+        root.formExtraMatch = extraM;
+
+        const handledEff = {
+            "name": 1, "float": 1, "center": 1, "pin": 1, "no_blur": 1, "no_anim": 1,
+            "no_focus": 1, "opacity": 1, "size": 1, "move": 1, "workspace": 1, "tag": 1,
+            "blur": 1, "ignore_alpha": 1
+        };
+        const extraE = {};
+        const eKeys = Object.keys(eff);
+        for (let i = 0; i < eKeys.length; i++) {
+            if (!handledEff[eKeys[i]]) extraE[eKeys[i]] = eff[eKeys[i]];
+        }
+        root.formExtraEffects = extraE;
+        root.formLuaMode = false;
+        root.formRawLua = ruleItem.rawLua ? String(ruleItem.rawLua) : root.buildLuaFromForm();
+    }
+
+    function _fmtLuaVal(v) {
+        if (typeof v === "boolean") return v ? "true" : "false";
+        if (typeof v === "number") return String(v);
+        const s = String(v).trim();
+        if (s === "true" || s === "false") return s;
+        if (/^-?\d+(\.\d+)?$/.test(s)) return s;
+        return '"' + s.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+    }
+
+    function buildLuaFromForm() {
+        const rName = root.formRuleName.trim() || "custom-rule";
+        const rType = root.formRuleType === "layer_rule" ? "layer_rule" : "window_rule";
+        let matchObj = Object.assign({}, root.formExtraMatch || {});
+        let effObj = Object.assign({}, root.formExtraEffects || {});
+        if (rType === "layer_rule") {
+            matchObj.namespace = root.formMatchNamespace.trim() || "rofi";
+            if (root.formLayerBlur) effObj.blur = true;
+            if (root.formLayerIgnoreAlpha.trim() !== "") effObj.ignore_alpha = parseFloat(root.formLayerIgnoreAlpha.trim()) || 0.5;
+        } else {
+            if (root.formMatchClass.trim() !== "") matchObj.class = root.formMatchClass.trim();
+            if (root.formMatchTitle.trim() !== "") matchObj.title = root.formMatchTitle.trim();
+            if (root.formMatchTag.trim() !== "") matchObj.tag = root.formMatchTag.trim();
+            if (Object.keys(matchObj).length === 0) matchObj.class = ".*";
+            if (root.formEffectFloat) effObj.float = true;
+            if (root.formEffectCenter) effObj.center = true;
+            if (root.formEffectPin) effObj.pin = true;
+            if (root.formEffectNoBlur) effObj.no_blur = true;
+            if (root.formEffectNoAnim) effObj.no_anim = true;
+            if (root.formEffectNoFocus) effObj.no_focus = true;
+            if (root.formEffectOpacity.trim() !== "") effObj.opacity = root.formEffectOpacity.trim();
+            if (root.formEffectSize.trim() !== "") effObj.size = root.formEffectSize.trim();
+            if (root.formEffectMove.trim() !== "") effObj.move = root.formEffectMove.trim();
+            if (root.formEffectWorkspace.trim() !== "") effObj.workspace = root.formEffectWorkspace.trim();
+            if (root.formEffectTag.trim() !== "") effObj.tag = root.formEffectTag.trim();
+        }
+        const mParts = Object.keys(matchObj).map(k => k + " = " + root._fmtLuaVal(matchObj[k]));
+        const lines = [
+            "hl." + rType + "({",
+            '    name  = ' + root._fmtLuaVal(rName) + ",",
+            "    match = { " + mParts.join(", ") + " },"
+        ];
+        const eKeys = Object.keys(effObj);
+        for (let i = 0; i < eKeys.length; i++) {
+            const k = eKeys[i];
+            if (k === "name") continue;
+            lines.push("    " + k + " = " + root._fmtLuaVal(effObj[k]) + ",");
+        }
+        lines.push("})");
+        return lines.join("\n");
     }
 
     function saveRuleForm() {
+        if (root.formLuaMode) {
+            const raw = root.formRawLua.trim();
+            if (!raw) return;
+            const payload = {
+                originalName: root.editingRuleName,
+                name: root.formRuleName.trim(),
+                enabled: true,
+                rawLua: raw
+            };
+            ruleMutationProc.command = ["python3", root.rulesScriptPath, "save", JSON.stringify(payload)];
+            ruleMutationProc.running = true;
+            root.isAddingRule = false;
+            root.editingRuleName = "";
+            root.showToast("Saved Lua rule");
+            return;
+        }
         const rName = root.formRuleName.trim();
         if (!rName) return;
 
-        let matchObj = {};
-        let effectsObj = {};
+        let matchObj = Object.assign({}, root.formExtraMatch || {});
+        let effectsObj = Object.assign({}, root.formExtraEffects || {});
 
         if (root.formRuleType === "layer_rule") {
             matchObj.namespace = root.formMatchNamespace.trim() || "rofi";
@@ -238,6 +345,7 @@ Item {
             if (root.formEffectNoFocus) effectsObj.no_focus = true;
             if (root.formEffectOpacity.trim() !== "") effectsObj.opacity = root.formEffectOpacity.trim();
             if (root.formEffectSize.trim() !== "") effectsObj.size = root.formEffectSize.trim();
+            if (root.formEffectMove.trim() !== "") effectsObj.move = root.formEffectMove.trim();
             if (root.formEffectWorkspace.trim() !== "") effectsObj.workspace = root.formEffectWorkspace.trim();
             if (root.formEffectTag.trim() !== "") effectsObj.tag = root.formEffectTag.trim();
         }
@@ -430,4 +538,8 @@ Item {
         }
     }
 
+    /* ---- Add / Edit Lua Rule Modal (always centered in viewport) ---- */
+    HyprlandRuleFormDrawer {
+        root: root
+    }
 }

@@ -134,39 +134,10 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
-                        implicitWidth: root.actionBtnWidth
-                        implicitHeight: root.btnHeight
-                        Layout.preferredWidth: root.actionBtnWidth
-                        Layout.preferredHeight: root.btnHeight
-                        width: root.actionBtnWidth
-                        height: root.btnHeight
-                        radius: root.btnRadius
-                        color: testOsdHoverSound.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: testOsdHoverSound.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: testOsdHoverSound }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Test"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            preventStealing: true
-                            onClicked: OSDService.testOSD()
-                        }
+                    ActionButton {
+                        label: "Test"
+                        minWidth: root.actionBtnWidth
+                        onClicked: OSDService.testOSD()
                     }
                 }
             }

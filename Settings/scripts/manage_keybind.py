@@ -622,6 +622,61 @@ def cmd_add(mods, key, disp, arg, desc):
     print("add_ok")
 
 
+def cmd_save_lua(old_mods, old_key, raw_lua):
+    raw_lua = (raw_lua or "").strip()
+    if not raw_lua:
+        print("save_lua_error: empty")
+        return
+
+    if old_key:
+        old_bind_str = format_bind(old_mods, old_key)
+        old_lua_key = format_lua_key(old_mods, old_key)
+        if os.path.isfile(os.path.join(HYPR_DIR, "hyprland.lua")):
+            run_hyprctl(["eval", f'pcall(function() hl.unbind("{old_lua_key}") end)'])
+        for _ in range(3):
+            run_hyprctl(["keyword", "unbind", old_bind_str])
+
+    target = find_config_target()
+    if target:
+        ensure_config_target(target)
+        is_lua = target.endswith(".lua")
+        try:
+            with open(target, "r", encoding="utf-8") as f:
+                content = f.read()
+
+            if old_key and is_lua:
+                old_lua_key = format_lua_key(old_mods, old_key)
+                def norm_key(k):
+                    return re.sub(r'[\s+"\'.]', "", k).lower()
+                want = norm_key(old_lua_key)
+                def _drop_matching(m):
+                    blk = m.group(0)
+                    for km in re.finditer(r'hl\.(?:bind|unbind)\(\s*["\']([^"\']+)["\']', blk):
+                        if norm_key(km.group(1)) == want:
+                            return "\n"
+                    return blk
+                content = re.sub(
+                    r"\n*-- <qs_[^>\n]*>.*?-- </qs_[^>\n]*>\n*",
+                    _drop_matching,
+                    content,
+                    flags=re.DOTALL,
+                )
+
+            tag = sanitize_tag("rawlua", raw_lua[:48], old_key or "")
+            if is_lua:
+                run_hyprctl(["eval", raw_lua])
+                unbind_line = f'pcall(function() hl.unbind("{format_lua_key(old_mods, old_key)}") end)\n' if old_key else ""
+                block = f"\n-- <{tag}>\n{unbind_line}{raw_lua}\n-- </{tag}>\n"
+            else:
+                block = f"\n# <{tag}>\n{raw_lua}\n# </{tag}>\n"
+
+            with open(target, "w", encoding="utf-8") as f:
+                f.write(content.rstrip() + "\n" + block)
+        except Exception:
+            pass
+    print("save_lua_ok")
+
+
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else ""
     args = sys.argv[2:]
@@ -636,6 +691,8 @@ def main():
         cmd_rebind(*(args + [""] * 9)[:9])
     elif action == "add":
         cmd_add(*(args + [""] * 5)[:5])
+    elif action == "save_lua":
+        cmd_save_lua(*(args + [""] * 3)[:3])
     else:
         sys.exit(1)
 

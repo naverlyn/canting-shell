@@ -150,13 +150,13 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                 }
 
-                ActionButton {
-                    label: "Copy Info"
+                MiniIconButton {
+                    iconText: "󰆏"
                     onClicked: root.copyAllInfo()
                 }
 
-                ActionButton {
-                    label: "Refresh"
+                MiniIconButton {
+                    iconText: "󰑐"
                     onClicked: {
                         sysInfoProc.running = false;
                         sysInfoProc.running = true;

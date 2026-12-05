@@ -14,6 +14,8 @@ Singleton {
     property bool wallpaperFeatureEnabled: true
     property bool wallpaperMode: false
     property var wallpaperTheme: ({})
+    property var wallpaperThemes: ({})
+    property string activeWallpaperKey: ""
     readonly property string configFormat: HyprlandEnv.configFormat // "conf" or "lua"
     readonly property bool configFormatReady: HyprlandEnv.ready
     property bool themesReady: false
@@ -534,26 +536,52 @@ Singleton {
 
     function setTheme(index) {
         if (index >= 0 && index < themes.length) {
+            const target = themes[index];
+            if (target && target.family === "Wallpaper") {
+                setWallpaperTheme(target.display || target.key || "");
+                return;
+            }
             wallpaperMode = false;
             customAccent = "";
             previewAccent = "";
             currentIndex = index;
             saveProc.command = ["sh", "-c", 'printf "%s" "$1" > "$2"', "sh", String(index), root.themeConfPath];
             saveProc.running = true;
-            applyTheme(themes[index]);
+            applyTheme(target);
         }
     }
 
-    function setWallpaperMode() {
+    function setWallpaperTheme(key) {
         if (!wallpaperFeatureEnabled)
             return;
+        const map = root.wallpaperThemes || {};
+        const k = String(key || "").trim();
+        let chosen = (k !== "" && map[k] && map[k].bgBase) ? map[k] : null;
+        let resolvedKey = k;
+        if (!chosen) {
+            const keys = Object.keys(map);
+            if (keys.length > 0 && map[keys[0]] && map[keys[0]].bgBase) {
+                resolvedKey = keys[0];
+                chosen = map[resolvedKey];
+            } else if (root.wallpaperTheme && root.wallpaperTheme.bgBase) {
+                resolvedKey = root.wallpaperTheme.display || "";
+                chosen = root.wallpaperTheme;
+            }
+        }
         wallpaperMode = true;
+        activeWallpaperKey = resolvedKey;
+        if (chosen) wallpaperTheme = chosen;
         customAccent = "";
         previewAccent = "";
-        saveProc.command = ["sh", "-c", 'printf "%s" wallpaper > "$1"', "sh", root.themeConfPath];
+        const persisted = resolvedKey !== "" ? ("wallpaper:" + resolvedKey) : "wallpaper";
+        saveProc.command = ["sh", "-c", 'printf "%s" "$1" > "$2"', "sh", persisted, root.themeConfPath];
         saveProc.running = true;
         if (wallpaperTheme && wallpaperTheme.bgBase)
             applyTheme(wallpaperTheme);
+    }
+
+    function setWallpaperMode() {
+        setWallpaperTheme(root.activeWallpaperKey || (root.wallpaperTheme && root.wallpaperTheme.display) || "");
     }
 
     // Regenerate the wallpaper palette from a given image, then switch to wallpaper
@@ -599,15 +627,23 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const raw = text.trim();
-                if (raw === "wallpaper" && root.wallpaperFeatureEnabled) {
+                const isWallpaperConf = (raw === "wallpaper" || raw.indexOf("wallpaper:") === 0);
+                if (isWallpaperConf && root.wallpaperFeatureEnabled) {
+                    const wpKey = raw.indexOf("wallpaper:") === 0 ? raw.slice("wallpaper:".length).trim() : "";
                     root.wallpaperMode = true;
-                    if (root.wallpaperTheme && root.wallpaperTheme.bgBase)
-                        root.applyTheme(root.wallpaperTheme);
-                    else
+                    if (wpKey !== "") root.activeWallpaperKey = wpKey;
+                    const chosen = (wpKey !== "" && root.wallpaperThemes && root.wallpaperThemes[wpKey] && root.wallpaperThemes[wpKey].bgBase)
+                        ? root.wallpaperThemes[wpKey]
+                        : root.wallpaperTheme;
+                    if (chosen && chosen.bgBase) {
+                        root.wallpaperTheme = chosen;
+                        root.applyTheme(chosen);
+                    } else {
                         // wallpaper-theme.json missing/empty yet - show a visible
                         // default until a wallpaper hook regenerates it (the FileView
                         // re-applies once wallpaperTheme populates).
                         root.applyTheme(root.themes[0]);
+                    }
                     return;
                 }
                 const idx = parseInt(raw);
@@ -615,7 +651,7 @@ Singleton {
                     root.wallpaperMode = false;
                     root.currentIndex = idx;
                     root.applyTheme(root.themes[idx]);
-                } else if (raw === "wallpaper") {
+                } else if (isWallpaperConf) {
                     // Persisted wallpaper choice but the feature is disabled -
                     // fall back to the curated default.
                     root.wallpaperMode = false;
@@ -642,15 +678,176 @@ Singleton {
             const raw = wallpaperThemeFile.text();
             if (!raw) return;
             try {
-                root.wallpaperTheme = JSON.parse(raw);
+                const parsed = JSON.parse(raw);
+                root.wallpaperTheme = parsed;
+                if (parsed && parsed.display) root.activeWallpaperKey = String(parsed.display);
+                root._rebuildThemes();
                 if (wallpaperThemeFile.liveChange && root.wallpaperTheme.bgBase)
-                    root.setWallpaperMode();
+                    root.setWallpaperTheme(root.activeWallpaperKey);
                 else if (root.wallpaperMode && root.wallpaperTheme.bgBase)
                     root.applyTheme(root.wallpaperTheme);
             } catch (e) {
                 console.error("Failed to parse wallpaper-theme.json:", e);
             } finally {
                 wallpaperThemeFile.liveChange = false;
+            }
+        }
+    }
+
+    // Live-reloads per-monitor wallpaper themes map (supports 2+ monitors with distinct wallpapers)
+    FileView {
+        id: wallpaperThemesFile
+        path: Qt.resolvedUrl("wallpaper-themes.json").toString().replace(/^file:\/\//, "")
+        watchChanges: true
+        onFileChanged: reload()
+        onTextChanged: {
+            const raw = wallpaperThemesFile.text();
+            if (!raw) return;
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                    root.wallpaperThemes = parsed;
+                    if (root.wallpaperMode && root.activeWallpaperKey && parsed[root.activeWallpaperKey] && parsed[root.activeWallpaperKey].bgBase) {
+                        root.wallpaperTheme = parsed[root.activeWallpaperKey];
+                        root.applyTheme(root.wallpaperTheme);
+                    }
+                    root._rebuildThemes();
+                }
+            } catch (e) {
+                console.error("Failed to parse wallpaper-themes.json:", e);
+            }
+        }
+    }
+
+    property var _builtinThemes: [
+        {
+            name: "Night", family: "Tokyo Night",
+            bgBase: "#1a1b26", bgSurface: "#24283b", bgHover: "#1e2235",
+            bgSelected: "#283457", bgBorder: "#32364a",
+            textPrimary: "#c0caf5", textSecondary: "#a9b1d6", textMuted: "#565f89",
+            accentPrimary: "#7aa2f7", accentCyan: "#7dcfff",
+            accentGreen: "#9ece6a", accentOrange: "#ff9e64", accentRed: "#f7768e"
+        }
+    ]
+    property var customThemes: []
+    property var savedAccents: []
+
+    function addSavedAccent(hex) {
+        const clean = normalizeHex(hex);
+        if (!clean || !isValidHex(clean)) return;
+        const lower = clean.toLowerCase();
+        const list = (root.savedAccents || []).filter(c => String(c).toLowerCase() !== lower);
+        list.push(lower);
+        while (list.length > 12) list.shift();
+        root.savedAccents = list;
+        savedAccentsStore.scheduleSave();
+    }
+
+    function removeSavedAccent(hex) {
+        if (!hex) return;
+        const lower = String(hex).toLowerCase().substring(0, 7);
+        root.savedAccents = (root.savedAccents || []).filter(c => String(c).toLowerCase().substring(0, 7) !== lower);
+        savedAccentsStore.scheduleSave();
+        if (root.customAccent && String(root.customAccent).toLowerCase().substring(0, 7) === lower) {
+            root.setAccent("");
+        }
+    }
+
+    JsonConfigStore {
+        id: savedAccentsStore
+        path: Qt.resolvedUrl("custom_accents.json").toString().replace(/^file:\/\//, "")
+        serializeFn: () => root.savedAccents
+        onConfigLoaded: (parsed) => {
+            if (Array.isArray(parsed)) {
+                root.savedAccents = parsed.filter(c => typeof c === "string" && root.isValidHex(c));
+            }
+        }
+    }
+
+    function _buildWallpaperThemeEntries() {
+        const out = [];
+        const map = root.wallpaperThemes || {};
+        const keys = Object.keys(map);
+        for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            const entry = map[k];
+            if (entry && entry.bgBase) {
+                out.push(Object.assign({}, entry, {
+                    key: k,
+                    display: entry.display || k,
+                    family: "Wallpaper",
+                    name: entry.name || ("Wallpaper (" + k + ")")
+                }));
+            }
+        }
+        if (out.length === 0 && root.wallpaperTheme && root.wallpaperTheme.bgBase) {
+            const k = root.wallpaperTheme.display || "all";
+            out.push(Object.assign({}, root.wallpaperTheme, {
+                key: k,
+                display: k,
+                family: "Wallpaper",
+                name: root.wallpaperTheme.name || "Wallpaper"
+            }));
+        }
+        return out;
+    }
+
+    function _rebuildThemes() {
+        const activeName = (!root.wallpaperMode && root.currentIndex >= 0 && root.currentIndex < root.themes.length && root.themes[root.currentIndex])
+            ? root.themes[root.currentIndex].name
+            : "";
+        const wpEntries = root.wallpaperFeatureEnabled ? root._buildWallpaperThemeEntries() : [];
+        const merged = (root.customThemes || []).concat(root._builtinThemes || []).concat(wpEntries);
+        root.themes = merged;
+        if (activeName !== "") {
+            const idx = merged.findIndex(t => t && t.family !== "Wallpaper" && t.name === activeName);
+            if (idx >= 0) root.currentIndex = idx;
+        }
+    }
+
+    function saveCustomTheme(themeObj, previousName) {
+        if (!themeObj || !themeObj.name) return;
+        const cleanName = String(themeObj.name).trim();
+        if (cleanName === "") return;
+        const entry = Object.assign({}, themeObj, { name: cleanName, family: "Custom" });
+        const list = (root.customThemes || []).slice();
+        const matchName = (previousName && previousName !== "") ? previousName : cleanName;
+        const existingIdx = list.findIndex(t => t && t.name.toLowerCase() === matchName.toLowerCase());
+        if (existingIdx >= 0) {
+            list[existingIdx] = entry;
+        } else {
+            list.unshift(entry);
+        }
+        root.customThemes = list;
+        customThemesStore.scheduleSave();
+        root._rebuildThemes();
+        const newIdx = root.themes.findIndex(t => t && t.name === cleanName && t.family === "Custom");
+        if (newIdx >= 0) {
+            root.setTheme(newIdx);
+        }
+    }
+
+    function deleteCustomTheme(themeName) {
+        if (!themeName) return;
+        const wasActive = !root.wallpaperMode && root.themes[root.currentIndex]
+            && root.themes[root.currentIndex].name === themeName
+            && root.themes[root.currentIndex].family === "Custom";
+        root.customThemes = (root.customThemes || []).filter(t => !(t && t.name === themeName));
+        customThemesStore.scheduleSave();
+        root._rebuildThemes();
+        if (wasActive && root.themes.length > 0) {
+            root.setTheme(0);
+        }
+    }
+
+    JsonConfigStore {
+        id: customThemesStore
+        path: Qt.resolvedUrl("custom_themes.json").toString().replace(/^file:\/\//, "")
+        serializeFn: () => root.customThemes
+        onConfigLoaded: (parsed) => {
+            if (Array.isArray(parsed)) {
+                root.customThemes = parsed.filter(t => t && typeof t.name === "string");
+                root._rebuildThemes();
             }
         }
     }
@@ -664,7 +861,8 @@ Singleton {
             const raw = themesFile.text();
             if (!raw) return;
             try {
-                root.themes = JSON.parse(raw);
+                root._builtinThemes = JSON.parse(raw);
+                root._rebuildThemes();
                 root.themesReady = true;
                 root.tryLoadTheme();
             } catch (e) {

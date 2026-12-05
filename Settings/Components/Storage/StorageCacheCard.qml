@@ -85,6 +85,7 @@ ColumnLayout {
                         ActionButton {
                             label: cacheItem.modelData.id === "trash" ? "Empty" : "Clean"
                             btnHeight: 28
+                            minWidth: 72
                             danger: cacheItem.modelData.id === "trash"
                             btnEnabled: !pageRoot.busy && cacheItem.modelData.sizeBytes > 0
                             onClicked: pageRoot.cleanCache(cacheItem.modelData.id, cacheItem.modelData.title)
