@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../Settings/Components"
+import "../../Settings/Components/Common"
 
 ColumnLayout {
     id: root
@@ -47,34 +48,11 @@ ColumnLayout {
                 Layout.fillWidth: true
             }
 
-            Rectangle {
-                radius: 8
-                color: modeMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-                border.color: modeMouse.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder
-                border.width: 1
-                implicitWidth: modeTxt.implicitWidth + 20
-                implicitHeight: 32
-                scale: modeMouse.pressed ? 0.96 : (modeMouse.containsMouse ? 1.03 : 1.0)
-                Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                MouseArea {
-                    id: modeMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.theme.toggleDarkLight()
-                }
-
-                Text {
-                    id: modeTxt
-                    anchors.centerIn: parent
-                    text: root.theme.isDark ? "󰖔  Dark Mode" : "󰖨  Light Mode"
-                    font.family: root.font
-                    font.pixelSize: 12
-                    color: root.theme.textPrimary
-                }
+            ActionButton {
+                iconText: root.theme.isDark ? "󰖔" : "󰖨"
+                label: root.theme.isDark ? "Dark Mode" : "Light Mode"
+                btnHeight: 32
+                onClicked: root.theme.toggleDarkLight()
             }
         }
 
@@ -103,62 +81,18 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 10
 
-            Rectangle {
+            ActionButton {
                 Layout.fillWidth: true
-                height: 40
-                radius: 10
-                color: browseThemesMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-                border.color: browseThemesMouse.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder
-                border.width: 1
-                scale: browseThemesMouse.pressed ? 0.98 : (browseThemesMouse.containsMouse ? 1.01 : 1.0)
-                Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                MouseArea {
-                    id: browseThemesMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.subView = "themes"
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Browse 200+ Themes"
-                    font.family: root.font
-                    font.pixelSize: 12
-                    color: root.theme.textPrimary
-                }
+                label: "Browse 200+ Themes"
+                btnHeight: 36
+                onClicked: root.subView = "themes"
             }
 
-            Rectangle {
+            ActionButton {
                 Layout.fillWidth: true
-                height: 40
-                radius: 10
-                color: pickWallMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-                border.color: pickWallMouse.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder
-                border.width: 1
-                scale: pickWallMouse.pressed ? 0.98 : (pickWallMouse.containsMouse ? 1.01 : 1.0)
-                Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                MouseArea {
-                    id: pickWallMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.subView = "wallpapers"
-                }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Open Wallpaper Picker"
-                    font.family: root.font
-                    font.pixelSize: 12
-                    color: root.theme.textPrimary
-                }
+                label: "Open Wallpaper Picker"
+                btnHeight: 36
+                onClicked: root.subView = "wallpapers"
             }
         }
 
@@ -209,34 +143,11 @@ ColumnLayout {
                 }
             }
 
-            Rectangle {
-                radius: 8
-                color: modeMouse2.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-                border.color: modeMouse2.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder
-                border.width: 1
-                implicitWidth: modeTxt2.implicitWidth + 20
-                implicitHeight: 32
-                scale: modeMouse2.pressed ? 0.96 : (modeMouse2.containsMouse ? 1.03 : 1.0)
-                Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                MouseArea {
-                    id: modeMouse2
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.theme.toggleDarkLight()
-                }
-
-                Text {
-                    id: modeTxt2
-                    anchors.centerIn: parent
-                    text: root.theme.isDark ? "󰖔  Dark" : "󰖨  Light"
-                    font.family: root.font
-                    font.pixelSize: 12
-                    color: root.theme.textPrimary
-                }
+            ActionButton {
+                iconText: root.theme.isDark ? "󰖔" : "󰖨"
+                label: root.theme.isDark ? "Dark" : "Light"
+                btnHeight: 32
+                onClicked: root.theme.toggleDarkLight()
             }
         }
 

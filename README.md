@@ -63,7 +63,8 @@ optional, depending on the features you use:
 - `awww`, `swww`, or `hyprpaper`: setting the wallpaper
 - `imagemagick` (`magick`): wallpaper visual effects
 - `matugen` or `wallust`: palette from wallpaper
-- `grim`: lock screen screenshot background mode
+- `grim` and `slurp`: screenshots and lock screen screenshot background mode
+- `wf-recorder`, `wl-screenrec`, or `gpu-screen-recorder`: screen recording from the Screenshot HUD
 - `hypridle` (and optionally `hyprlock` as fallback): idle timeout settings
 - `cava`: audio visualizer
 - `hyprsunset`, `wlsunset` or `gammastep`: night light
@@ -161,6 +162,8 @@ Quickshell reads from `~/.config/quickshell/` by default, and all shell configur
 ## credits
 
 canting-shell is a fork of [doannc2212/quickshell-config](https://github.com/doannc2212/quickshell-config). Many thanks to the original author for the foundation this is built on.
+
+Development of this project was assisted throughout by **Gemini** (Google Antigravity).
 
 Also thanks to the projects and theme creators behind it:
 

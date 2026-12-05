@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Io
+import "../../Settings/Components/Common"
 
 ColumnLayout {
     id: root
@@ -22,9 +23,9 @@ ColumnLayout {
     property int lastExitCode: -1
 
     readonly property var presetToolKeys: ({
-        laptop: ["awww", "wallust", "wl-copy", "wpctl", "brightnessctl", "nmcli", "bluetoothctl", "grim", "hyprsunset", "hypridle", "kitty", "nerd-font"],
-        pc: ["awww", "wallust", "wl-copy", "wpctl", "nmcli", "cliphist", "grim", "swappy", "magick", "cava", "hyprsunset", "hypridle", "curl", "kitty", "nerd-font"],
-        gaming: ["awww", "wallust", "wl-copy", "wpctl", "nmcli", "cliphist", "grim", "jq", "kitty", "nerd-font"],
+        laptop: ["awww", "wallust", "wl-copy", "wpctl", "brightnessctl", "nmcli", "bluetoothctl", "grim", "wf-recorder", "hyprsunset", "hypridle", "kitty", "nerd-font"],
+        pc: ["awww", "wallust", "wl-copy", "wpctl", "nmcli", "cliphist", "grim", "wf-recorder", "swappy", "magick", "cava", "hyprsunset", "hypridle", "curl", "kitty", "nerd-font"],
+        gaming: ["awww", "wallust", "wl-copy", "wpctl", "nmcli", "cliphist", "grim", "wf-recorder", "jq", "kitty", "nerd-font"],
         minimal: ["awww", "wallust", "wl-copy", "wpctl", "nmcli", "bluetoothctl", "grim", "kitty", "nerd-font"]
     })
 
@@ -34,6 +35,7 @@ ColumnLayout {
         { key: "cliphist", label: "Clipboard (cliphist)" },
         { key: "cava", label: "Audio Visualizer (cava)" },
         { key: "grim", label: "Screenshot (grim/slurp)" },
+        { key: "wf-recorder", label: "Screen Recorder (wf-recorder)" },
         { key: "swappy", label: "Screenshot Annotate (swappy)" },
         { key: "magick", label: "ImageMagick (magick)" },
         { key: "kitty", label: "Terminal (kitty/alacritty/foot)" },
@@ -134,70 +136,20 @@ ColumnLayout {
             Layout.fillWidth: true
         }
 
-        Rectangle {
+        ActionButton {
             visible: root.selectedPreset !== "custom"
-            radius: 7
-            color: toggleAllToolsMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-            border.color: toggleAllToolsMouse.containsMouse ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-            implicitWidth: toggleAllToolsLbl.implicitWidth + 16
-            implicitHeight: 26
-            scale: toggleAllToolsMouse.pressed ? 0.96 : (toggleAllToolsMouse.containsMouse ? 1.02 : 1.0)
-            Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-            Behavior on border.color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-            Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-
-            MouseArea {
-                id: toggleAllToolsMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.showAllTools = !root.showAllTools
-            }
-
-            Text {
-                id: toggleAllToolsLbl
-                anchors.centerIn: parent
-                text: root.showAllTools ? "Preset only" : "Show all (" + root.toolItems.length + ")"
-                font.family: root.font
-                font.pixelSize: 11
-                color: root.theme.textSecondary
-            }
+            label: root.showAllTools ? "Preset only" : "Show all (" + root.toolItems.length + ")"
+            btnHeight: 28
+            onClicked: root.showAllTools = !root.showAllTools
         }
 
-        Rectangle {
+        ActionButton {
             visible: root.missingKeys.length > 0
-            radius: 7
-            color: root.isInstalling
-                ? root.theme.bgSurface
-                : (installAllMouse.containsMouse ? Qt.lighter(root.theme.accentPrimary, 1.12) : root.theme.accentPrimary)
-            border.color: root.isInstalling ? root.theme.bgBorder : "transparent"
-            border.width: 1
-            implicitWidth: installAllLbl.implicitWidth + 18
-            implicitHeight: 26
-            opacity: root.isInstalling ? 0.6 : 1.0
-            scale: (!root.isInstalling && installAllMouse.pressed) ? 0.96 : ((!root.isInstalling && installAllMouse.containsMouse) ? 1.03 : 1.0)
-            Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-            MouseArea {
-                id: installAllMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                enabled: !root.isInstalling
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: root.installKeys(root.missingKeys, "all missing tools")
-            }
-
-            Text {
-                id: installAllLbl
-                anchors.centerIn: parent
-                text: root.isInstalling ? "Installing..." : "Install All Missing (" + root.missingKeys.length + ")"
-                font.family: root.font
-                font.pixelSize: 11
-                font.bold: true
-                color: root.isInstalling ? root.theme.textMuted : root.theme.bgBase
-            }
+            label: root.isInstalling ? "Installing..." : "Install All Missing (" + root.missingKeys.length + ")"
+            primary: true
+            btnEnabled: !root.isInstalling
+            btnHeight: 28
+            onClicked: root.installKeys(root.missingKeys, "all missing tools")
         }
     }
 
@@ -252,38 +204,13 @@ ColumnLayout {
 
                         Item { Layout.fillWidth: true }
 
-                        Rectangle {
+                        ActionButton {
                             visible: !installed
-                            radius: 6
-                            color: installOneMouse.containsMouse ? root.theme.bgHover : root.theme.bgBase
-                            border.color: installOneMouse.containsMouse ? root.theme.accentPrimary : root.theme.bgBorder
-                            border.width: 1
-                            implicitWidth: installOneLbl.implicitWidth + 14
-                            implicitHeight: 22
-                            opacity: root.isInstalling ? 0.45 : 1.0
-                            scale: (!root.isInstalling && installOneMouse.pressed) ? 0.95 : ((!root.isInstalling && installOneMouse.containsMouse) ? 1.03 : 1.0)
-                            Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-                            Behavior on border.color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-                            Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-
-                            MouseArea {
-                                id: installOneMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                enabled: !root.isInstalling
-                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                onClicked: root.installKeys([modelData.key], modelData.label)
-                            }
-
-                            Text {
-                                id: installOneLbl
-                                anchors.centerIn: parent
-                                text: "Install"
-                                font.family: root.font
-                                font.pixelSize: 10
-                                font.bold: true
-                                color: root.theme.accentPrimary
-                            }
+                            label: "Install"
+                            primary: true
+                            btnEnabled: !root.isInstalling
+                            btnHeight: 24
+                            onClicked: root.installKeys([modelData.key], modelData.label)
                         }
                     }
                 }
@@ -328,22 +255,12 @@ ColumnLayout {
                     elide: Text.ElideRight
                 }
 
-                Text {
+                MiniIconButton {
                     visible: !root.isInstalling
-                    text: "Hide"
-                    font.family: root.font
-                    font.pixelSize: 10
-                    color: hideTermMouse.containsMouse ? root.theme.textPrimary : root.theme.textMuted
-
-                    MouseArea {
-                        id: hideTermMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.installLog = "";
-                            root.lastExitCode = -1;
-                        }
+                    iconText: "󰅖"
+                    onClicked: {
+                        root.installLog = "";
+                        root.lastExitCode = -1;
                     }
                 }
             }

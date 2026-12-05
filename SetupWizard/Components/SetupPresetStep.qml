@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../Settings/Components"
+import "../../Settings/Components/Common"
 
 ColumnLayout {
     id: root
@@ -141,50 +142,15 @@ ColumnLayout {
         }
     }
 
-    Rectangle {
+    ActionButton {
         visible: !root.customizingBar
         Layout.fillWidth: true
-        height: 44
-        radius: 10
-        color: customMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-        border.color: customMouse.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder
-        border.width: 1
-        scale: customMouse.pressed ? 0.98 : (customMouse.containsMouse ? 1.01 : 1.0)
-        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-        Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-
-        MouseArea {
-            id: customMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                root.presetChosen("custom");
-                root.customizingBar = true;
-            }
-        }
-
-        Row {
-            anchors.centerIn: parent
-            spacing: 10
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "󰒓"
-                font.family: root.font
-                font.pixelSize: 16
-                color: root.theme.accentPrimary
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Customize myself"
-                font.family: root.font
-                font.pixelSize: 13
-                font.bold: true
-                color: root.theme.textPrimary
-            }
+        iconText: "󰒓"
+        label: "Customize myself"
+        btnHeight: 36
+        onClicked: {
+            root.presetChosen("custom");
+            root.customizingBar = true;
         }
     }
 

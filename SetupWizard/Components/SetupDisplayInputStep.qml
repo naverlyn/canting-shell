@@ -13,54 +13,78 @@ ColumnLayout {
 
     spacing: 10
 
-    // Segmented tab bar
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
+    // Sliding segmented tab bar
+    Rectangle {
+        id: dispTabTrack
+        readonly property Item activeItem: dispTabRepeater.itemAt(root.activeTab)
 
-        Repeater {
-            model: ["Display", "Mouse & Touchpad"]
-            delegate: Rectangle {
-                required property string modelData
-                required property int index
-                readonly property bool isSel: root.activeTab === index
+        height: 30
+        implicitWidth: dispTabRow.implicitWidth + 6
+        radius: 8
+        color: root.theme.bgBase
+        border.color: root.theme.bgBorder
+        border.width: 1
+        Layout.alignment: Qt.AlignLeft
 
-                radius: 8
-                color: isSel
-                    ? root.theme.accentPrimary
-                    : (tabMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface)
-                border.color: isSel
-                    ? root.theme.accentPrimary
-                    : (tabMouse.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder)
-                border.width: 1
-                implicitWidth: tabLbl.implicitWidth + 24
-                implicitHeight: 30
-                scale: tabMouse.pressed ? 0.96 : (tabMouse.containsMouse ? 1.02 : 1.0)
-                Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Rectangle {
+            y: 3
+            height: parent.height - 6
+            x: dispTabTrack.activeItem ? (dispTabRow.x + dispTabTrack.activeItem.x) : 3
+            width: dispTabTrack.activeItem ? dispTabTrack.activeItem.width : 0
+            visible: width > 0
+            radius: 6
+            color: root.theme.bgSelected
+            border.color: root.theme.accentPrimary
+            border.width: 1
 
-                MouseArea {
-                    id: tabMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.activeTab = index
-                }
+            Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        }
 
-                Text {
-                    id: tabLbl
-                    anchors.centerIn: parent
-                    text: modelData
-                    font.family: root.font
-                    font.pixelSize: 12
-                    font.bold: isSel
-                    color: isSel ? root.theme.bgBase : root.theme.textPrimary
+        Row {
+            id: dispTabRow
+            x: 3
+            y: 3
+            height: parent.height - 6
+            spacing: 2
+
+            Repeater {
+                id: dispTabRepeater
+                model: ["Display", "Mouse & Touchpad"]
+
+                delegate: Rectangle {
+                    id: dispTabBtn
+                    required property string modelData
+                    required property int index
+                    readonly property bool isSel: root.activeTab === index
+
+                    height: parent.height
+                    implicitWidth: tabLbl.implicitWidth + 20
+                    radius: 6
+                    color: !isSel && tabHover.hovered ? root.theme.bgHover : "transparent"
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    HoverHandler { id: tabHover }
+
+                    Text {
+                        id: tabLbl
+                        anchors.centerIn: parent
+                        text: dispTabBtn.modelData
+                        font.family: root.font
+                        font.pixelSize: 12
+                        font.bold: dispTabBtn.isSel
+                        color: dispTabBtn.isSel ? root.theme.accentPrimary : root.theme.textSecondary
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.activeTab = dispTabBtn.index
+                    }
                 }
             }
         }
-
-        Item { Layout.fillWidth: true }
     }
 
     Loader {

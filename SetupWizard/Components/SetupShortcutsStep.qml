@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../Settings/Components/Common"
 import "../../Settings/Components"
 
 ColumnLayout {
@@ -77,47 +78,12 @@ ColumnLayout {
             }
         }
 
-        Rectangle {
+        ActionButton {
             Layout.fillWidth: true
-            height: 44
-            radius: 10
-            color: customShortcutsMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-            border.color: customShortcutsMouse.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder
-            border.width: 1
-            scale: customShortcutsMouse.pressed ? 0.98 : (customShortcutsMouse.containsMouse ? 1.01 : 1.0)
-            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-            Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-            Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-
-            MouseArea {
-                id: customShortcutsMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.customizingShortcuts = true
-            }
-
-            Row {
-                anchors.centerIn: parent
-                spacing: 10
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "󰌌"
-                    font.family: root.font
-                    font.pixelSize: 16
-                    color: root.theme.accentPrimary
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Customize shortcuts"
-                    font.family: root.font
-                    font.pixelSize: 13
-                    font.bold: true
-                    color: root.theme.textPrimary
-                }
-            }
+            iconText: "󰌌"
+            label: "Customize shortcuts"
+            btnHeight: 36
+            onClicked: root.customizingShortcuts = true
         }
 
         Item { Layout.fillHeight: true }
@@ -136,52 +102,12 @@ ColumnLayout {
 
             Item { Layout.fillWidth: true }
 
-            Rectangle {
-                radius: 8
-                color: root.showIpcLegend
-                    ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.14)
-                    : (legendToggleMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface)
-                border.color: root.showIpcLegend
-                    ? root.theme.accentPrimary
-                    : (legendToggleMouse.containsMouse ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55) : root.theme.bgBorder)
-                border.width: 1
-                implicitWidth: legendToggleRow.implicitWidth + 18
-                implicitHeight: 28
-                scale: legendToggleMouse.pressed ? 0.96 : (legendToggleMouse.containsMouse ? 1.03 : 1.0)
-                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-                Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                MouseArea {
-                    id: legendToggleMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.showIpcLegend = !root.showIpcLegend
-                }
-
-                Row {
-                    id: legendToggleRow
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Text {
-                        text: "󰅴"
-                        font.family: root.font
-                        font.pixelSize: 12
-                        color: root.showIpcLegend ? root.theme.accentPrimary : root.theme.textSecondary
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        text: "IPC Calls Legend"
-                        font.family: root.font
-                        font.pixelSize: 12
-                        font.bold: root.showIpcLegend
-                        color: root.showIpcLegend ? root.theme.accentPrimary : root.theme.textPrimary
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                }
+            ActionButton {
+                iconText: "󰅴"
+                label: "IPC Calls Legend"
+                primary: root.showIpcLegend
+                btnHeight: 28
+                onClicked: root.showIpcLegend = !root.showIpcLegend
             }
         }
 

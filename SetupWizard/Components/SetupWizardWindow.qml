@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import "../../Settings/Components/Common"
 
 PanelWindow {
     id: root
@@ -286,78 +287,35 @@ PanelWindow {
 
                 Item { Layout.fillWidth: true }
 
-                Rectangle {
+                ActionButton {
                     visible: root.step > 0 || (root.step === 0 && presetStep.customizingBar)
-                    radius: 8
-                    color: backBtnMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-                    border.color: backBtnMouse.containsMouse
-                        ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55)
-                        : root.theme.bgBorder
-                    border.width: 1
-                    implicitWidth: 84
-                    implicitHeight: 34
-                    scale: backBtnMouse.pressed ? 0.96 : (backBtnMouse.containsMouse ? 1.03 : 1.0)
-                    Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                    Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                    MouseArea {
-                        id: backBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (root.step === 0 && presetStep.customizingBar) {
-                                presetStep.customizingBar = false;
-                            } else if (root.step === 1 && themeStep.subView !== "main") {
-                                themeStep.subView = "main";
-                            } else if (root.step === 4 && shortcutsStep.customizingShortcuts) {
-                                shortcutsStep.customizingShortcuts = false;
-                            } else {
-                                root.step = Math.max(0, root.step - 1);
-                            }
+                    label: "Back"
+                    minWidth: 84
+                    btnHeight: 32
+                    onClicked: {
+                        if (root.step === 0 && presetStep.customizingBar) {
+                            presetStep.customizingBar = false;
+                        } else if (root.step === 1 && themeStep.subView !== "main") {
+                            themeStep.subView = "main";
+                        } else if (root.step === 4 && shortcutsStep.customizingShortcuts) {
+                            shortcutsStep.customizingShortcuts = false;
+                        } else {
+                            root.step = Math.max(0, root.step - 1);
                         }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Back"
-                        font.family: root.font
-                        font.pixelSize: 12
-                        color: root.theme.textPrimary
                     }
                 }
 
-                Rectangle {
-                    radius: 8
-                    color: nextBtnMouse.containsMouse ? Qt.lighter(root.theme.accentPrimary, 1.12) : root.theme.accentPrimary
-                    implicitWidth: 96
-                    implicitHeight: 34
-                    scale: nextBtnMouse.pressed ? 0.96 : (nextBtnMouse.containsMouse ? 1.03 : 1.0)
-                    Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-                    MouseArea {
-                        id: nextBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (root.step < root.stepTitles.length - 1) {
-                                root.step++;
-                            } else {
-                                root.closeWith(() => root.finishRequested());
-                            }
+                ActionButton {
+                    label: root.step < root.stepTitles.length - 1 ? "Next" : "Finish"
+                    primary: true
+                    minWidth: 96
+                    btnHeight: 32
+                    onClicked: {
+                        if (root.step < root.stepTitles.length - 1) {
+                            root.step++;
+                        } else {
+                            root.closeWith(() => root.finishRequested());
                         }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: root.step < root.stepTitles.length - 1 ? "Next" : "Finish"
-                        font.family: root.font
-                        font.pixelSize: 12
-                        font.bold: true
-                        color: root.theme.bgBase
                     }
                 }
             }

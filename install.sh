@@ -408,6 +408,10 @@ check_dependencies() {
         missing_opt+=("hyprsunset")
     fi
 
+    if ! command -v wf-recorder >/dev/null 2>&1 && ! command -v wl-screenrec >/dev/null 2>&1 && ! command -v gpu-screen-recorder >/dev/null 2>&1; then
+        missing_opt+=("wf-recorder")
+    fi
+
     if ! command -v hyprland-dialog >/dev/null 2>&1; then
         missing_opt+=("hyprland-guiutils")
     fi
