@@ -299,7 +299,7 @@ ColumnLayout {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "No pinned apps yet — click an app below to pin it"
+                    text: "No pinned apps yet, click an app below to pin it"
                     font.family: shortcutsSec.rootRef.font
                     font.pixelSize: Style.px(11)
                     color: shortcutsSec.rootRef.theme.textMuted

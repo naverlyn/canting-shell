@@ -18,7 +18,9 @@
 set -eu
 
 img=${1:-}
-[ -n "$img" ] || { echo "set.sh: usage: set.sh <image>" >&2; exit 1; }
+display_key=${2:-all}
+orig_img=${3:-$img}
+[ -n "$img" ] || { echo "set.sh: usage: set.sh <image> [display] [orig_image]" >&2; exit 1; }
 [ -f "$img" ] || { echo "set.sh: no such image: $img" >&2; exit 1; }
 
 dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -46,4 +48,45 @@ esac
 # Harmonize and soften palette for desktop UI
 if [ -f "$dir/harmonize_palette.py" ] && command -v python3 >/dev/null 2>&1; then
   python3 "$dir/harmonize_palette.py" "$dir/../wallpaper-theme.json" "$img" 2>/dev/null || true
+  python3 - "$dir/../wallpaper-theme.json" "$dir/../wallpaper-themes.json" "$display_key" "$orig_img" <<'PY' 2>/dev/null || true
+import json, os, sys
+src, dst, key, orig = sys.argv[1], sys.argv[2], (sys.argv[3] or "all").strip(), sys.argv[4]
+with open(src, "r", encoding="utf-8") as f:
+    pal = json.load(f)
+if not isinstance(pal, dict) or not pal.get("bgBase"):
+    sys.exit(0)
+stem = os.path.splitext(os.path.basename(orig))[0] if orig else "Wallpaper"
+label = f"{key} ({stem})" if key and key.lower() != "all" else f"All Displays ({stem})"
+entry = dict(pal)
+entry["name"] = label
+entry["family"] = "Wallpaper"
+entry["display"] = key or "all"
+entry["wallpaper"] = orig
+
+# Update active wallpaper-theme.json with display metadata
+src_tmp = src + ".tmp"
+with open(src_tmp, "w", encoding="utf-8") as f:
+    json.dump(entry, f, indent=2)
+os.replace(src_tmp, src)
+
+# Upsert into per-monitor wallpaper-themes.json
+data = {}
+if os.path.exists(dst):
+    try:
+        with open(dst, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+            if isinstance(loaded, dict):
+                data = loaded
+    except Exception:
+        data = {}
+if not key or key.lower() == "all":
+    data = {"all": entry}
+else:
+    data.pop("all", None)
+    data[key] = entry
+dst_tmp = dst + ".tmp"
+with open(dst_tmp, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2)
+os.replace(dst_tmp, dst)
+PY
 fi

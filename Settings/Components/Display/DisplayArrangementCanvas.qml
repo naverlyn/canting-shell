@@ -221,7 +221,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: root.applyError !== ""
                             ? root.applyError
-                            : "Displays are overlapping — drag them apart before applying."
+                            : "Displays are overlapping, drag them apart before applying."
                         font.family: root.font
                         font.pixelSize: Style.px(11)
                         font.bold: true
@@ -287,63 +287,20 @@ ColumnLayout {
                     }
 
                     /* Revert Button */
-                    Rectangle {
-                        width: 68
-                        height: 30
-                        radius: 6
-                        color: revertHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: revertHover.hovered ? root.theme.textSecondary : root.theme.bgBorder
-                        border.width: 1
-                        enabled: !root.isApplying
-
-                        HoverHandler { id: revertHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Revert"
-                            font.family: root.font
-                            font.pixelSize: Style.px(11)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.revertDisplayChanges()
-                        }
+                    ActionButton {
+                        label: "Revert"
+                        btnHeight: 28
+                        btnEnabled: !root.isApplying
+                        onClicked: root.revertDisplayChanges()
                     }
 
                     /* Apply & Save Button */
-                    Rectangle {
-                        width: 108
-                        height: 30
-                        radius: 6
-                        readonly property bool canApply: !root.isApplying && !MonitorService.loading && !root.hasOverlap
-                        color: !canApply
-                            ? root.theme.bgSelected
-                            : (applyBtnHover.hovered ? Qt.lighter(root.theme.accentPrimary, 1.1) : root.theme.accentPrimary)
-                        opacity: canApply ? 1.0 : 0.5
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: applyBtnHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: root.isApplying ? "Applying…" : "Apply & Save"
-                            font.family: root.font
-                            font.pixelSize: Style.px(11)
-                            font.bold: true
-                            color: parent.canApply ? root.theme.bgBase : root.theme.textMuted
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            enabled: parent.canApply
-                            cursorShape: parent.canApply ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onClicked: root.applyDisplayChanges()
-                        }
+                    ActionButton {
+                        label: root.isApplying ? "Applying…" : "Apply & Save"
+                        primary: true
+                        btnHeight: 28
+                        btnEnabled: !root.isApplying && !MonitorService.loading && !root.hasOverlap
+                        onClicked: root.applyDisplayChanges()
                     }
                 }
             }

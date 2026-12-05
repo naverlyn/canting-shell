@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import "Components"
 import "../ThemeSwitcher"
+import "../Settings/Components/Common"
 
 Scope {
     id: root
@@ -214,103 +215,31 @@ Scope {
                     }
 
                     // Refresh Button
-                    Rectangle {
-                        implicitWidth: refreshBtnText.implicitWidth + 20
-                        height: 28
-                        radius: 6
-                        color: refreshMouse.containsMouse ? Qt.rgba(root.theme.textPrimary.r, root.theme.textPrimary.g, root.theme.textPrimary.b, 0.12) : Qt.rgba(root.theme.textPrimary.r, root.theme.textPrimary.g, root.theme.textPrimary.b, 0.06)
-                        border.color: root.theme.bgBorder
-                        border.width: 1
-                        scale: refreshMouse.containsMouse ? 1.03 : 1.0
-                        Behavior on scale { NumberAnimation { duration: 120 } }
-                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-
-                        Text {
-                            id: refreshBtnText
-                            anchors.centerIn: parent
-                            text: "Refresh"
-                            font.family: root.font
-                            font.pixelSize: 11
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            id: refreshMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: ClipboardService.refresh()
-                        }
+                    MiniIconButton {
+                        iconText: "󰑐"
+                        onClicked: ClipboardService.refresh()
                     }
 
                     // Clear All / Wipe Button
-                    Rectangle {
-                        implicitWidth: wipeBtnText.implicitWidth + 20
-                        height: 28
-                        radius: 6
-                        color: root.confirmWipe
-                            ? (root.theme.accentRed ?? "#e05252")
-                            : (wipeMouse.containsMouse ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.22) : (root.theme.bgSurface ?? Qt.rgba(1, 1, 1, 0.06)))
-                        border.color: (root.confirmWipe || wipeMouse.containsMouse) ? root.theme.accentRed : root.theme.bgBorder
-                        border.width: 1
-                        scale: wipeMouse.containsMouse ? 1.03 : 1.0
-                        Behavior on scale { NumberAnimation { duration: 120 } }
-                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-
-                        Text {
-                            id: wipeBtnText
-                            anchors.centerIn: parent
-                            text: root.confirmWipe ? "Confirm Wipe?" : "Clear All"
-                            font.family: root.font
-                            font.pixelSize: 11
-                            font.bold: true
-                            color: root.confirmWipe ? "#ffffff" : (wipeMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted)
-                        }
-
-                        MouseArea {
-                            id: wipeMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (root.confirmWipe) {
-                                    ClipboardService.wipeAll();
-                                    root.confirmWipe = false;
-                                } else {
-                                    root.confirmWipe = true;
-                                }
+                    ActionButton {
+                        label: root.confirmWipe ? "Confirm Wipe?" : "Clear All"
+                        danger: true
+                        btnHeight: 28
+                        onClicked: {
+                            if (root.confirmWipe) {
+                                ClipboardService.wipeAll();
+                                root.confirmWipe = false;
+                            } else {
+                                root.confirmWipe = true;
                             }
                         }
                     }
 
                     // Close Button
-                    Rectangle {
-                        implicitWidth: closeBtnText.implicitWidth + 20
-                        height: 28
-                        radius: 6
-                        color: closeMouse.containsMouse ? Qt.rgba(root.theme.textPrimary.r, root.theme.textPrimary.g, root.theme.textPrimary.b, 0.12) : Qt.rgba(root.theme.textPrimary.r, root.theme.textPrimary.g, root.theme.textPrimary.b, 0.06)
-                        border.color: root.theme.bgBorder
-                        border.width: 1
-                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-
-                        Text {
-                            id: closeBtnText
-                            anchors.centerIn: parent
-                            text: "Close"
-                            font.family: root.font
-                            font.pixelSize: 11
-                            font.bold: true
-                            color: closeMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted
-                        }
-
-                        MouseArea {
-                            id: closeMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: clipboardPanel.requestClose()
-                        }
+                    MiniIconButton {
+                        iconText: "󰅖"
+                        dangerHover: true
+                        onClicked: clipboardPanel.requestClose()
                     }
                 }
 
@@ -448,17 +377,15 @@ Scope {
                             required property var modelData
                             readonly property bool isActive: ClipboardService.activeCategory === modelData.id
 
-                            height: 26
-                            implicitWidth: chipRow.implicitWidth + 18
-                            radius: 13
+                            height: 28
+                            implicitWidth: chipRow.implicitWidth + 20
+                            radius: 8
                             color: isActive
-                                ? root.theme.accentPrimary
-                                : (chipMouse.containsMouse ? Qt.rgba(root.theme.textPrimary.r, root.theme.textPrimary.g, root.theme.textPrimary.b, 0.12) : Qt.rgba(root.theme.textPrimary.r, root.theme.textPrimary.g, root.theme.textPrimary.b, 0.05))
-                            border.color: isActive ? root.theme.accentPrimary : root.theme.bgBorder
-                            border.width: 1
+                                ? Style.withAlpha(root.theme.accentPrimary, 0.18)
+                                : (chipMouse.containsMouse ? Style.withAlpha(root.theme.textPrimary, 0.14) : Style.withAlpha(root.theme.textPrimary, 0.08))
+                            border.width: 0
 
-                            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
-                            Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                            Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
 
                             RowLayout {
                                 id: chipRow
@@ -470,7 +397,7 @@ Scope {
                                     font.family: root.font
                                     font.pixelSize: 11
                                     font.bold: catChip.isActive
-                                    color: catChip.isActive ? root.theme.bgBase : root.theme.textPrimary
+                                    color: catChip.isActive ? root.theme.accentPrimary : root.theme.textPrimary
                                 }
 
                                 Text {
@@ -478,8 +405,8 @@ Scope {
                                     font.family: root.font
                                     font.pixelSize: 9
                                     font.bold: true
-                                    opacity: 0.8
-                                    color: catChip.isActive ? root.theme.bgBase : root.theme.textMuted
+                                    opacity: 0.85
+                                    color: catChip.isActive ? root.theme.accentPrimary : root.theme.textMuted
                                 }
                             }
 

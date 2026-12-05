@@ -21,7 +21,7 @@ import "./AppLauncher"
 Item {
     id: root
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     // Sub-tab: 0: Layout & Sizing, 1: Search & Ranking, 2: Applications
     property int currentSubTab: 0

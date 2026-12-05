@@ -19,12 +19,13 @@ import Quickshell.Io
 import "../../wallpaper"
 import ".."
 import "./Wallpaper"
+import "./Common"
 import "../../ThemeSwitcher"
 
 Item {
     id: root
     property var theme: Theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     // View state: 0: Gallery, 1: Folders
     property int currentView: 0
@@ -32,8 +33,24 @@ Item {
     // Search and filter state
     property string searchFilter: ""
     property string previewPath: ""
+    property var pinnedTopWallpapers: []
 
-    // Filtered wallpapers (Active wallpapers prioritized at the top)
+    function snapshotPinnedWallpapers() {
+        const tops = [];
+        const curA = WallpaperService.wallpaperA;
+        const curB = WallpaperService.wallpaperB;
+        const curMain = WallpaperService.currentWallpaper;
+        if (curA) tops.push(curA);
+        if (curB && !tops.includes(curB)) tops.push(curB);
+        if (curMain && !tops.includes(curMain)) tops.push(curMain);
+        root.pinnedTopWallpapers = tops;
+    }
+
+    onVisibleChanged: {
+        if (visible) root.snapshotPinnedWallpapers();
+    }
+
+    // Filtered wallpapers (Active wallpapers prioritized at the top from open snapshot)
     readonly property var filteredWallpapers: {
         const q = root.searchFilter.toLowerCase().trim();
         let list = WallpaperService.wallpapers || [];
@@ -43,13 +60,7 @@ Item {
                 return name.includes(q);
             });
         }
-        const curA = WallpaperService.wallpaperA;
-        const curB = WallpaperService.wallpaperB;
-        const curMain = WallpaperService.currentWallpaper;
-        const tops = [];
-        if (curA && list.includes(curA)) tops.push(curA);
-        if (curB && list.includes(curB) && !tops.includes(curB)) tops.push(curB);
-        if (curMain && list.includes(curMain) && !tops.includes(curMain)) tops.push(curMain);
+        const tops = (root.pinnedTopWallpapers || []).filter(p => list.includes(p));
         if (tops.length > 0) {
             list = tops.concat(list.filter(p => !tops.includes(p)));
         }
@@ -75,6 +86,7 @@ Item {
     }
 
     Component.onCompleted: {
+        root.snapshotPinnedWallpapers();
         if (!WallpaperService.wallpapers || WallpaperService.wallpapers.length === 0) {
             WallpaperService.rescan();
         }

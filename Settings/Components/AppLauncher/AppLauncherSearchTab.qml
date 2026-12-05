@@ -307,7 +307,8 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         label: "Clear History"
                         danger: true
-                        btnHeight: 30
+                        btnHeight: 32
+                        minWidth: 112
                         onClicked: AppLauncherConfig.clearAppUsage()
                     }
                 }
@@ -352,7 +353,8 @@ ColumnLayout {
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         label: "Reset Defaults"
-                        btnHeight: 30
+                        btnHeight: 32
+                        minWidth: 112
                         onClicked: {
                             AppLauncherConfig.resetDefaults();
                             root.showToast("App Launcher reset to default settings");

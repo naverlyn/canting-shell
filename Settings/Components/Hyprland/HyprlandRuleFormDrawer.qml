@@ -7,50 +7,163 @@ import "../.."
 import "../Common"
 import ".."
 
-Rectangle {
+SettingsModal {
     id: ruleFormDrawer
     required property var root
-    readonly property bool isDrawerOpen: root.isAddingRule || root.editingRuleName !== ""
-    Layout.fillWidth: true
-    visible: implicitHeight > 0 || opacity > 0
-    implicitHeight: isDrawerOpen ? (ruleFormCol.implicitHeight + 24) : 0
-    opacity: isDrawerOpen ? 1.0 : 0.0
-    radius: 10
-    color: root.theme.bgBase
-    border.color: root.theme.accentPrimary
-    border.width: 1
-    clip: true
+    modalWidth: 680
+    modalPadding: 20
+    contentSpacing: 10
+    modalOpen: root.isAddingRule || root.editingRuleName !== ""
 
-    Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+    onClosed: {
+        root.isAddingRule = false;
+        root.editingRuleName = "";
+    }
 
     ColumnLayout {
         id: ruleFormCol
-        anchors {
-            left: parent.left
-            right: parent.right
-            top: parent.top
-            margins: 12
-        }
+        Layout.fillWidth: true
         spacing: 10
 
         RowLayout {
             Layout.fillWidth: true
+            spacing: 10
+
             Text {
                 text: root.editingRuleName !== "" ? ("Edit Lua Rule: " + root.editingRuleName) : "Create New Lua Window / Layer Rule"
                 font.family: root.font
-                font.pixelSize: Style.px(13)
+                font.pixelSize: Style.px(15)
                 font.bold: true
-                color: root.theme.accentPrimary
+                color: root.theme.textPrimary
+                elide: Text.ElideRight
+                Layout.fillWidth: true
             }
-            Item { Layout.fillWidth: true }
+
+            /* Form / Lua Script Mode Switcher */
+            Rectangle {
+                id: editorModeTrack
+                readonly property int activeIdx: root.formLuaMode ? 1 : 0
+                implicitWidth: 124
+                height: 28
+                radius: 8
+                color: root.theme.bgBase
+                border.color: root.theme.bgBorder
+                border.width: 1
+
+                Rectangle {
+                    y: 3
+                    height: parent.height - 6
+                    width: (parent.width - 6 - 3) / 2
+                    x: 3 + editorModeTrack.activeIdx * (width + 3)
+                    radius: 6
+                    color: root.theme.bgSelected
+                    border.color: root.theme.accentPrimary
+                    border.width: 1
+                    Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 3
+                    spacing: 3
+
+                    Repeater {
+                        model: [
+                            { label: "Form", lua: false },
+                            { label: "Lua",  lua: true }
+                        ]
+
+                        delegate: Rectangle {
+                            id: edModeBtn
+                            required property var modelData
+                            readonly property bool isSel: root.formLuaMode === modelData.lua
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 6
+                            color: !isSel && edModeHov.hovered ? root.theme.bgHover : "transparent"
+                            Behavior on color { ColorAnimation { duration: 120 } }
+
+                            HoverHandler { id: edModeHov }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: edModeBtn.modelData.label
+                                font.family: root.font
+                                font.pixelSize: Style.px(10)
+                                font.bold: edModeBtn.isSel
+                                color: edModeBtn.isSel ? root.theme.accentPrimary : root.theme.textSecondary
+                                Behavior on color { ColorAnimation { duration: 120 } }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (edModeBtn.modelData.lua && !root.formLuaMode) {
+                                        if (root.editingRuleName === "" || root.formRawLua.trim() === "") {
+                                            root.formRawLua = root.buildLuaFromForm();
+                                        }
+                                        root.formLuaMode = true;
+                                    } else if (!edModeBtn.modelData.lua && root.formLuaMode) {
+                                        root.formLuaMode = false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /* Raw Lua Script Editor Mode */
+        ColumnLayout {
+            visible: root.formLuaMode
+            Layout.fillWidth: true
+            spacing: 8
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 220
+                radius: 8
+                color: root.theme.bgBase
+                border.color: rawLuaArea.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
+                border.width: rawLuaArea.activeFocus ? 2 : 1
+                clip: true
+
+                ScrollView {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    clip: true
+
+                    TextArea {
+                        id: rawLuaArea
+                        text: root.formRawLua
+                        font.family: Style.monoFont
+                        font.pixelSize: Style.px(12)
+                        color: root.theme.textPrimary
+                        selectionColor: root.theme.bgSelected
+                        selectedTextColor: root.theme.textPrimary
+                        wrapMode: TextEdit.NoWrap
+                        background: null
+                        onTextChanged: if (text !== root.formRawLua) root.formRawLua = text
+                    }
+                }
+            }
+
             Text {
-                text: "Configs/WindowWorkspaces.lua"
+                text: "Target: ~/.config/hypr/Configs/WindowWorkspaces.lua (reloads Hyprland on save)"
                 font.family: root.font
                 font.pixelSize: Style.px(10)
                 color: root.theme.textMuted
+                Layout.fillWidth: true
             }
         }
+
+        /* Visual Form Mode Wrapper */
+        ColumnLayout {
+            visible: !root.formLuaMode
+            Layout.fillWidth: true
+            spacing: 10
 
         /* Row 1: Rule Type & Rule Name */
         RowLayout {
@@ -597,6 +710,56 @@ Rectangle {
             }
         }
 
+        /* Row 4a-2: Window Move / Position */
+        RowLayout {
+            visible: root.formRuleType === "window_rule"
+            Layout.fillWidth: true
+            spacing: 10
+
+            Text {
+                text: "Move:"
+                font.family: root.font
+                font.pixelSize: Style.px(11)
+                font.bold: true
+                color: root.theme.textSecondary
+                Layout.preferredWidth: 70
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 32
+                radius: 7
+                color: root.theme.bgSurface
+                border.color: formMoveInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
+                border.width: formMoveInput.activeFocus ? 2 : 1
+                clip: true
+
+                TextInput {
+                    id: formMoveInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    verticalAlignment: TextInput.AlignVCenter
+                    text: root.formEffectMove
+                    font.family: root.font
+                    font.pixelSize: Style.px(12)
+                    color: root.theme.textPrimary
+                    clip: true
+                    selectByMouse: true
+                    onTextChanged: if (text !== root.formEffectMove) root.formEffectMove = text
+
+                    Text {
+                        text: "move (e.g. (monitor_w-window_w-12) (monitor_h-window_h-48))"
+                        font.family: root.font
+                        font.pixelSize: Style.px(11)
+                        color: root.theme.textMuted
+                        visible: !formMoveInput.text && !formMoveInput.activeFocus
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
+        }
+
         /* Row 4b: Layer Rule Effects */
         RowLayout {
             visible: root.formRuleType === "layer_rule"
@@ -692,144 +855,74 @@ Rectangle {
             Item { Layout.fillWidth: true }
         }
 
+        /* Preserved extra Lua fields notice (when editing rules with custom match/effect keys) */
+        Rectangle {
+            readonly property string preservedSummary: {
+                const parts = [];
+                const em = root.formExtraMatch || {};
+                const ee = root.formExtraEffects || {};
+                const mk = Object.keys(em);
+                for (let i = 0; i < mk.length; i++) parts.push("match." + mk[i] + " = " + em[mk[i]]);
+                const ek = Object.keys(ee);
+                for (let i = 0; i < ek.length; i++) parts.push(ek[i] + " = " + ee[ek[i]]);
+                return parts.join(", ");
+            }
+            visible: preservedSummary !== ""
+            Layout.fillWidth: true
+            implicitHeight: preservedTxt.implicitHeight + 12
+            radius: 7
+            color: root.theme.bgBase
+            border.color: root.theme.bgBorder
+            border.width: 1
+
+            Text {
+                id: preservedTxt
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                    leftMargin: 10
+                    rightMargin: 10
+                }
+                text: "Preserved Lua fields: " + parent.preservedSummary
+                font.family: Style.monoFont
+                font.pixelSize: Style.px(10)
+                color: root.theme.textMuted
+                wrapMode: Text.Wrap
+            }
+        }
+        }
+
         /* Row 5: Cancel / Delete / Save Buttons */
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
 
-            Rectangle {
+            ActionButton {
                 visible: root.editingRuleName !== ""
-                implicitWidth: delRuleTxt.implicitWidth + 24
-                height: 32
-                radius: 7
-                color: root.theme.bgBase
-                border.color: root.theme.bgBorder
-                border.width: 1
-
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: 5
-                    color: delRuleHover.hovered ? Qt.rgba(0.95, 0.25, 0.35, 0.2) : "transparent"
-                    border.color: delRuleHover.hovered ? root.theme.accentRed : "transparent"
-                    border.width: 1
-                    scale: delRuleMouse.pressed ? 0.96 : 1.0
-
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
-
-                    HoverHandler { id: delRuleHover }
-
-                    Text {
-                        id: delRuleTxt
-                        anchors.centerIn: parent
-                        text: "Delete Rule"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: delRuleHover.hovered ? root.theme.accentRed : root.theme.textSecondary
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: delRuleMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.deleteWindowRule(root.editingRuleName)
-                    }
-                }
+                label: "Delete Rule"
+                danger: true
+                btnHeight: 32
+                onClicked: root.deleteWindowRule(root.editingRuleName)
             }
 
             Item { Layout.fillWidth: true }
 
-            Rectangle {
-                implicitWidth: cancelRuleTxt.implicitWidth + 28
-                height: 32
-                radius: 7
-                color: root.theme.bgBase
-                border.color: root.theme.bgBorder
-                border.width: 1
-
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: 5
-                    color: cancelRuleHover.hovered ? root.theme.bgHover : "transparent"
-                    scale: cancelRuleMouse.pressed ? 0.96 : 1.0
-
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
-
-                    HoverHandler { id: cancelRuleHover }
-
-                    Text {
-                        id: cancelRuleTxt
-                        anchors.centerIn: parent
-                        text: "Cancel"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: cancelRuleHover.hovered ? root.theme.textPrimary : root.theme.textSecondary
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: cancelRuleMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.isAddingRule = false;
-                            root.editingRuleName = "";
-                        }
-                    }
+            ActionButton {
+                label: "Cancel"
+                btnHeight: 32
+                onClicked: {
+                    root.isAddingRule = false;
+                    root.editingRuleName = "";
                 }
             }
 
-            Rectangle {
-                readonly property bool canSave: root.formRuleName.trim().length > 0
-                implicitWidth: saveRuleTxt.implicitWidth + 32
-                height: 32
-                radius: 7
-                color: root.theme.bgBase
-                border.color: root.theme.bgBorder
-                border.width: 1
-                opacity: canSave ? 1.0 : 0.45
-
-                Behavior on opacity { NumberAnimation { duration: 150 } }
-
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: 5
-                    color: parent.canSave ? root.theme.bgSelected : "transparent"
-                    border.color: parent.canSave ? root.theme.accentPrimary : "transparent"
-                    border.width: 1
-                    scale: saveRuleMouse.pressed ? 0.96 : 1.0
-
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutQuad } }
-
-                    Text {
-                        id: saveRuleTxt
-                        anchors.centerIn: parent
-                        text: root.editingRuleName !== "" ? "Save Rule Changes" : "Add Lua Rule"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: parent.parent.canSave ? root.theme.accentPrimary : root.theme.textMuted
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: saveRuleMouse
-                        anchors.fill: parent
-                        enabled: parent.parent.canSave
-                        cursorShape: parent.parent.canSave ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: root.saveRuleForm()
-                    }
-                }
+            ActionButton {
+                label: root.editingRuleName !== "" ? "Save Rule Changes" : "Add Lua Rule"
+                primary: true
+                btnHeight: 32
+                btnEnabled: root.formLuaMode ? root.formRawLua.trim().length > 0 : root.formRuleName.trim().length > 0
+                onClicked: root.saveRuleForm()
             }
         }
     }

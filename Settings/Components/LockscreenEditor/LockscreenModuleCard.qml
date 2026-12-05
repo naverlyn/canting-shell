@@ -46,13 +46,17 @@ Rectangle {
     property int editPosX: moduleData && moduleData.position_x !== undefined ? moduleData.position_x : 0
     property int editPosY: moduleData && moduleData.position_y !== undefined ? moduleData.position_y : 0
     property string editColor: moduleData && moduleData.color ? moduleData.color : "$accent"
-    property int editFontSize: moduleData && moduleData.fontSize ? moduleData.fontSize : (modType === "clock" ? 90 : 13)
+    property int editFontSize: moduleData && moduleData.fontSize ? moduleData.fontSize : (modType === "clock" ? 90 : (modType === "user" ? 20 : 13))
+    property bool editShowAvatar: moduleData && moduleData.showAvatar !== undefined ? Boolean(moduleData.showAvatar) : true
+    property int editAvatarSize: moduleData && moduleData.avatarSize !== undefined ? Number(moduleData.avatarSize) : 96
+    property bool editShowUsername: moduleData && moduleData.showUsername !== undefined ? Boolean(moduleData.showUsername) : true
+    property string editUsernamePosition: moduleData && moduleData.usernamePosition ? String(moduleData.usernamePosition) : "below"
     property string editClockFormat: moduleData && moduleData.clockFormat ? moduleData.clockFormat : "24h"
     property bool editShowDate: moduleData && moduleData.showDate !== undefined ? moduleData.showDate : true
     property bool editShowSeconds: moduleData && moduleData.showSeconds !== undefined ? Boolean(moduleData.showSeconds) : false
     property bool editShowCard: (moduleData && moduleData.showCard !== undefined)
         ? Boolean(moduleData.showCard)
-        : (modType !== "clock" && modType !== "auth" && modType !== "customText")
+        : (modType !== "clock" && modType !== "auth" && modType !== "user" && modType !== "password" && modType !== "customText")
     property string editDisplayMode: moduleData && moduleData.displayMode ? moduleData.displayMode : (modType === "media" ? "compact" : (modType === "notifications" ? "full" : "detailed"))
     property int editMaxVisible: moduleData && moduleData.maxVisible !== undefined ? Number(moduleData.maxVisible) : 3
     property bool editShowContent: moduleData && moduleData.showContent !== undefined ? Boolean(moduleData.showContent) : true
@@ -70,13 +74,17 @@ Rectangle {
         const nextPosX = moduleData.position_x !== undefined ? Number(moduleData.position_x) : 0;
         const nextPosY = moduleData.position_y !== undefined ? Number(moduleData.position_y) : 0;
         const nextColor = moduleData.color ? String(moduleData.color) : "$accent";
-        const nextFontSize = moduleData.fontSize ? Number(moduleData.fontSize) : (modType === "clock" ? 90 : 13);
+        const nextFontSize = moduleData.fontSize ? Number(moduleData.fontSize) : (modType === "clock" ? 90 : (modType === "user" ? 20 : 13));
+        const nextShowAvatar = moduleData.showAvatar !== undefined ? Boolean(moduleData.showAvatar) : true;
+        const nextAvatarSize = moduleData.avatarSize !== undefined ? Number(moduleData.avatarSize) : 96;
+        const nextShowUsername = moduleData.showUsername !== undefined ? Boolean(moduleData.showUsername) : true;
+        const nextUsernamePosition = moduleData.usernamePosition ? String(moduleData.usernamePosition) : "below";
         const nextClockFormat = moduleData.clockFormat ? String(moduleData.clockFormat) : "24h";
         const nextShowDate = moduleData.showDate !== undefined ? Boolean(moduleData.showDate) : true;
         const nextShowSeconds = moduleData.showSeconds !== undefined ? Boolean(moduleData.showSeconds) : false;
         const nextShowCard = moduleData.showCard !== undefined
             ? Boolean(moduleData.showCard)
-            : (modType !== "clock" && modType !== "auth" && modType !== "customText");
+            : (modType !== "clock" && modType !== "auth" && modType !== "user" && modType !== "password" && modType !== "customText");
         const nextDisplayMode = moduleData.displayMode
             ? String(moduleData.displayMode)
             : (modType === "media" ? "compact" : (modType === "notifications" ? "full" : "detailed"));
@@ -95,6 +103,10 @@ Rectangle {
         if (editPosY !== nextPosY) editPosY = nextPosY;
         if (editColor !== nextColor) editColor = nextColor;
         if (editFontSize !== nextFontSize) editFontSize = nextFontSize;
+        if (editShowAvatar !== nextShowAvatar) editShowAvatar = nextShowAvatar;
+        if (editAvatarSize !== nextAvatarSize) editAvatarSize = nextAvatarSize;
+        if (editShowUsername !== nextShowUsername) editShowUsername = nextShowUsername;
+        if (editUsernamePosition !== nextUsernamePosition) editUsernamePosition = nextUsernamePosition;
         if (editClockFormat !== nextClockFormat) editClockFormat = nextClockFormat;
         if (editShowDate !== nextShowDate) editShowDate = nextShowDate;
         if (editShowSeconds !== nextShowSeconds) editShowSeconds = nextShowSeconds;
@@ -118,6 +130,10 @@ Rectangle {
             position_y: cardRoot.editPosY,
             color: cardRoot.editColor,
             fontSize: cardRoot.editFontSize,
+            showAvatar: cardRoot.editShowAvatar,
+            avatarSize: cardRoot.editAvatarSize,
+            showUsername: cardRoot.editShowUsername,
+            usernamePosition: cardRoot.editUsernamePosition,
             clockFormat: cardRoot.editClockFormat,
             showDate: cardRoot.editShowDate,
             showSeconds: cardRoot.editShowSeconds,
@@ -162,47 +178,13 @@ Rectangle {
 
             Item { Layout.fillWidth: true }
 
-            // Expand / Collapse Edit Button Only
-            Rectangle {
-                implicitWidth: 64
-                Layout.preferredWidth: 64
-                height: 30
-                radius: 6
-                Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                color: cardRoot.isExpanded
-                    ? cardRoot.theme.bgSelected
-                    : (editBtnHover.hovered ? cardRoot.theme.bgHover : cardRoot.theme.bgBase)
-                border.color: cardRoot.isExpanded || editBtnHover.hovered
-                    ? cardRoot.theme.accentPrimary
-                    : cardRoot.theme.bgBorder
-                border.width: 1
-                scale: editBtnMouse.pressed ? 0.95 : 1.0
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
-
-                HoverHandler { id: editBtnHover }
-
-                Text {
-                    id: editBtnText
-                    anchors.centerIn: parent
-                    text: cardRoot.isExpanded ? "Close" : "Edit"
-                    font.family: cardRoot.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: cardRoot.isExpanded ? cardRoot.theme.accentPrimary : cardRoot.theme.textPrimary
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                }
-
-                MouseArea {
-                    id: editBtnMouse
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        cardRoot.expandedToggled(!cardRoot.isExpanded);
-                    }
-                }
+            // Expand / Collapse Edit Button
+            ActionButton {
+                label: cardRoot.isExpanded ? "Close" : "Edit"
+                primary: cardRoot.isExpanded
+                btnHeight: 28
+                minWidth: 68
+                onClicked: cardRoot.expandedToggled(!cardRoot.isExpanded)
             }
         }
 
@@ -416,11 +398,11 @@ Rectangle {
                 }
             }
 
-            RowDivider { visible: cardRoot.modType !== "auth" }
+            RowDivider { visible: cardRoot.modType !== "auth" && cardRoot.modType !== "password" }
 
             // Card Background Toggle (available for all visual modules)
             SettingToggleRow {
-                visible: cardRoot.modType !== "auth"
+                visible: cardRoot.modType !== "auth" && cardRoot.modType !== "password"
                 title: "Show Card Background"
                 checked: cardRoot.editShowCard
                 onToggled: (st) => {
@@ -446,38 +428,11 @@ Rectangle {
                 Layout.bottomMargin: 4
                 Item { Layout.fillWidth: true }
 
-                Rectangle {
-                    implicitWidth: delTxt.implicitWidth + 24
-                    height: 30
-                    radius: 6
-                    color: delHover.hovered ? Qt.rgba(cardRoot.theme.accentRed.r, cardRoot.theme.accentRed.g, cardRoot.theme.accentRed.b, 0.18) : cardRoot.theme.bgBase
-                    border.color: delHover.hovered ? cardRoot.theme.accentRed : cardRoot.theme.bgBorder
-                    border.width: 1
-                    scale: delMouse.pressed ? 0.95 : 1.0
-
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                    Behavior on border.color { ColorAnimation { duration: 140 } }
-                    Behavior on scale { NumberAnimation { duration: 100 } }
-
-                    HoverHandler { id: delHover }
-
-                    Text {
-                        id: delTxt
-                        anchors.centerIn: parent
-                        text: "Delete Module"
-                        font.family: cardRoot.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: delHover.hovered ? cardRoot.theme.accentRed : cardRoot.theme.textPrimary
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: delMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: cardRoot.moduleDeleted(cardRoot.moduleIndex)
-                    }
+                ActionButton {
+                    label: "Delete Module"
+                    danger: true
+                    btnHeight: 28
+                    onClicked: cardRoot.moduleDeleted(cardRoot.moduleIndex)
                 }
             }
         }

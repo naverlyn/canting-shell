@@ -81,7 +81,7 @@ def pair_with_agent(mac: str, timeout_sec: float = 25.0) -> tuple[bool, str]:
 
         if not sent_pair:
             return False, "Failed to start bluetoothctl pairing."
-        return False, last_error or "Pairing timed out — confirm the prompt on your device."
+        return False, last_error or "Pairing timed out, confirm the prompt on your device."
     finally:
         try:
             os.write(master_fd, b"quit\n")
@@ -125,7 +125,7 @@ def main() -> int:
     rc, conn_out = run_cmd(["bluetoothctl", "connect", mac], timeout=20)
     if rc != 0:
         if "br-connection-key-missing" in conn_out:
-            print("Pairing key missing — click Forget and reconnect to re-pair.")
+            print("Pairing key missing, click Forget and reconnect to re-pair.")
         else:
             lines = [l.strip() for l in conn_out.splitlines() if l.strip()]
             print(lines[-1] if lines else "Failed to connect.")

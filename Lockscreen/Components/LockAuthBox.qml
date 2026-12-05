@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import ".."
 import "../../utils/ColorUtils.js" as ColorUtils
@@ -101,6 +102,7 @@ Item {
     }
 
     implicitWidth: Math.max(260, LockscreenConfig.input_width + 20)
+    property bool hideUserProfile: false
     implicitHeight: mainCol.implicitHeight
 
     ColumnLayout {
@@ -111,7 +113,7 @@ Item {
 
         // Avatar Frame
         Item {
-            visible: LockscreenConfig.showUser
+            visible: LockscreenConfig.showUser && !authRoot.hideUserProfile
             Layout.alignment: Qt.AlignHCenter
             width: 104
             height: 104
@@ -155,9 +157,32 @@ Item {
                     anchors.margins: 3
                     source: LockscreenConfig.faceIconPath !== "" ? ("file://" + LockscreenConfig.faceIconPath) : ""
                     fillMode: Image.PreserveAspectCrop
+                    cache: false
                     smooth: true
-                    visible: status === Image.Ready
+                    visible: false
+                }
+
+                Item {
+                    id: faceImgMask
+                    anchors.fill: faceImg
                     layer.enabled: true
+                    visible: false
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "#ffffff"
+                    }
+                }
+
+                MultiEffect {
+                    anchors.fill: faceImg
+                    visible: faceImg.status === Image.Ready
+                    source: faceImg
+                    maskEnabled: true
+                    maskSource: faceImgMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1.0
                 }
 
                 // Fallback Avatar Icon
@@ -174,7 +199,7 @@ Item {
 
         // Username
         Text {
-            visible: LockscreenConfig.showUser
+            visible: LockscreenConfig.showUser && !authRoot.hideUserProfile
             Layout.alignment: Qt.AlignHCenter
             text: authRoot.username
             font.family: authRoot.font
@@ -226,7 +251,7 @@ Item {
             Rectangle {
                 id: inputBoxRect
                 anchors.fill: parent
-                radius: 14
+                radius: Math.min(height / 2, LockscreenConfig.input_radius)
                 clip: true
                 color: Qt.rgba(authRoot.resolvedInner.r, authRoot.resolvedInner.g, authRoot.resolvedInner.b, 0.82)
                 border.width: Math.max(1, LockscreenConfig.input_outline_thickness || (pwdInput.activeFocus ? 2 : 1))
@@ -267,8 +292,8 @@ Item {
                 RowLayout {
                     id: innerContentRow
                     anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
+                    anchors.leftMargin: Math.max(14, Math.round(inputBoxRect.radius * 0.65))
+                    anchors.rightMargin: Math.max(14, Math.round(inputBoxRect.radius * 0.65))
                     spacing: 10
                     transform: Translate { x: inputHolder.innerShakeX }
 

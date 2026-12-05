@@ -2,15 +2,22 @@ import Quickshell
 import ".."
 import QtQuick
 import QtQuick.Layouts
+import "../../Settings/Components/Common"
 
         ColumnLayout {
   id: foldersRoot
   required property var hostRoot
   required property var hostPanel
-          Layout.fillWidth: true
-          Layout.fillHeight: true
+          anchors.fill: parent
           spacing: 12
-          visible: hostRoot.browsingFolders
+          opacity: hostRoot.browsingFolders ? 1.0 : 0.0
+          visible: opacity > 0.01
+          enabled: hostRoot.browsingFolders
+          transform: Translate {
+            x: hostRoot.browsingFolders ? 0 : 20
+            Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+          }
+          Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
   readonly property var breadcrumbs: WallpaperService.getBreadcrumbs(WallpaperService.browsePath)
   readonly property var folderShortcuts: [
@@ -35,37 +42,11 @@ import QtQuick.Layouts
 
             Repeater {
               model: foldersRoot.folderShortcuts
-              delegate: Rectangle {
+              delegate: ActionButton {
                 required property var modelData
-                width: scTxt.implicitWidth + 20
-                height: 28
-                radius: 6
-                color: scMouse.containsMouse ? hostRoot.theme.bgHover : hostRoot.theme.bgSurface
-                border.color: hostRoot.theme.bgBorder
-                border.width: 1
-                scale: scMouse.pressed ? 0.95 : (scMouse.containsMouse ? 1.04 : 1.0)
-
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                Behavior on color { ColorAnimation { duration: 150 } }
-                Behavior on border.color { ColorAnimation { duration: 150 } }
-
-                Text {
-                  id: scTxt
-                  anchors.centerIn: parent
-                  text: modelData.label
-                  color: hostRoot.theme.textPrimary
-                  font.pixelSize: 11
-                  font.family: hostRoot.font
-                  font.bold: true
-                }
-
-                MouseArea {
-                  id: scMouse
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: foldersRoot.triggerShortcut(modelData.action)
-                }
+                label: modelData.label
+                btnHeight: 28
+                onClicked: foldersRoot.triggerShortcut(modelData.action)
               }
             }
 
@@ -215,48 +196,18 @@ import QtQuick.Layouts
                 }
               }
 
-              // Add / Remove Action Button (Text Only)
-              Rectangle {
+              // Add / Remove Action Button
+              ActionButton {
                 readonly property bool isAdded: WallpaperService.isConfigured(WallpaperService.browsePath)
-                implicitWidth: toggleBtnText.implicitWidth + 24
-                height: 32
-                radius: 6
-                color: isAdded
-                  ? (currRemoveHover.containsMouse ? hostRoot.theme.accentRed : hostRoot.theme.bgSelected)
-                  : hostRoot.theme.accentPrimary
-                border.color: isAdded ? hostRoot.theme.accentGreen : "transparent"
-                border.width: 1
-                scale: currRemoveHover.pressed ? 0.95 : (currRemoveHover.containsMouse ? 1.03 : 1.0)
-
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                Behavior on color { ColorAnimation { duration: 150 } }
-                Behavior on border.color { ColorAnimation { duration: 150 } }
-
-                Text {
-                  id: toggleBtnText
-                  anchors.centerIn: parent
-                  text: parent.isAdded
-                    ? (currRemoveHover.containsMouse ? "Remove Folder" : "Added as Source")
-                    : "+ Add This Folder"
-                  color: parent.isAdded
-                    ? (currRemoveHover.containsMouse ? "#ffffff" : hostRoot.theme.textPrimary)
-                    : hostRoot.theme.bgBase
-                  font.pixelSize: 11
-                  font.family: hostRoot.font
-                  font.bold: true
-                }
-
-                MouseArea {
-                  id: currRemoveHover
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: {
-                    if (parent.isAdded) {
-                      WallpaperService.removeDirectory(WallpaperService.browsePath);
-                    } else {
-                      WallpaperService.addDirectory(WallpaperService.browsePath);
-                    }
+                label: isAdded ? "Remove Folder" : "Add Folder"
+                primary: !isAdded
+                danger: isAdded
+                btnHeight: 32
+                onClicked: {
+                  if (isAdded) {
+                    WallpaperService.removeDirectory(WallpaperService.browsePath);
+                  } else {
+                    WallpaperService.addDirectory(WallpaperService.browsePath);
                   }
                 }
               }
@@ -472,24 +423,9 @@ import QtQuick.Layouts
               }
 
               // Reset defaults
-              Text {
-                text: "Reset"
-                color: resetHover.containsMouse ? hostRoot.theme.accentPrimary : hostRoot.theme.textMuted
-                font.pixelSize: 11
-                font.family: hostRoot.font
-                font.underline: true
-                scale: resetHover.pressed ? 0.95 : (resetHover.containsMouse ? 1.05 : 1.0)
-
-                Behavior on scale { NumberAnimation { duration: 120 } }
-                Behavior on color { ColorAnimation { duration: 150 } }
-
-                MouseArea {
-                  id: resetHover
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: WallpaperService.resetDefaultDirectories()
-                }
+              MiniIconButton {
+                iconText: "󰜉"
+                onClicked: WallpaperService.resetDefaultDirectories()
               }
             }
           }

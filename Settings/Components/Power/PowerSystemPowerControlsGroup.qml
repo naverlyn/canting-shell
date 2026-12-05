@@ -67,35 +67,11 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
+                    ActionButton {
                         id: suspendBtn
-                        width: 80
-                        height: 32
-                        radius: 6
-                        color: suspHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: suspHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: suspHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Suspend"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.suspendProcRef.running = true
-                        }
+                        label: "Suspend"
+                        minWidth: 88
+                        onClicked: root.suspendProcRef.running = true
                     }
                 }
             }
@@ -128,35 +104,11 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
+                    ActionButton {
                         id: rebootBtn
-                        width: 80
-                        height: 32
-                        radius: 6
-                        color: rebHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: rebHover.hovered ? (root.theme.accentOrange ?? root.theme.accentPrimary) : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: rebHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Restart"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.rebootProcRef.running = true
-                        }
+                        label: "Restart"
+                        minWidth: 88
+                        onClicked: root.rebootProcRef.running = true
                     }
                 }
             }
@@ -189,35 +141,12 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
+                    ActionButton {
                         id: shutdownBtn
-                        width: 80
-                        height: 32
-                        radius: 6
-                        color: shutHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: shutHover.hovered ? root.theme.accentRed : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: shutHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Shut Down"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: shutHover.hovered ? root.theme.accentRed : root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.poweroffProcRef.running = true
-                        }
+                        label: "Shut Down"
+                        danger: true
+                        minWidth: 88
+                        onClicked: root.poweroffProcRef.running = true
                     }
                 }
             }

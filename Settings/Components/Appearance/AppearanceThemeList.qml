@@ -42,6 +42,20 @@ Rectangle {
         }
     }
 
+    Connections {
+        target: root
+        function onSelectedFamilyChanged() {
+            themeList.contentY = 0;
+            listSwitchAnim.restart();
+        }
+    }
+
+    ParallelAnimation {
+        id: listSwitchAnim
+        NumberAnimation { target: themeList; property: "opacity"; from: 0.25; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { target: listSlideTransform; property: "y"; from: 8; to: 0; duration: 180; easing.type: Easing.OutCubic }
+    }
+
     ListView {
         id: themeList
         anchors.fill: parent
@@ -50,6 +64,7 @@ Rectangle {
         boundsBehavior: Flickable.StopAtBounds
         spacing: 2
         model: root.filteredThemes
+        transform: Translate { id: listSlideTransform; y: 0 }
 
         ScrollBar.vertical: ScrollBar {
             active: true
@@ -70,7 +85,12 @@ Rectangle {
             height: 40
             radius: 8
 
-            readonly property bool isSelected: !root.theme.wallpaperMode && root.theme.currentIndex === modelData.originalIndex
+            readonly property bool isSelected: modelData.data.family === "Wallpaper"
+                ? (root.theme.wallpaperMode && (
+                    (root.theme.activeWallpaperKey !== "" && root.theme.activeWallpaperKey === (modelData.data.display || modelData.data.key))
+                    || (root.theme.activeWallpaperKey === "" && root.theme.wallpaperTheme && root.theme.wallpaperTheme.name === modelData.data.name)
+                  ))
+                : (!root.theme.wallpaperMode && root.theme.currentIndex === modelData.originalIndex)
             readonly property bool isPreviewing: root.theme.previewIndex === modelData.originalIndex
 
             color: isPreviewing
@@ -98,6 +118,7 @@ Rectangle {
                 anchors.leftMargin: 12
                 anchors.rightMargin: 8
                 spacing: 8
+                z: 1
 
                 // Theme name
                 Text {
@@ -130,6 +151,31 @@ Rectangle {
                 }
 
                 Item { Layout.fillWidth: true }
+
+                // Edit & Delete for Custom Themes
+                MiniIconButton {
+                    visible: delegateRoot.modelData.data.family === "Custom"
+                    z: 2
+                    iconText: "󰏫"
+                    onClicked: {
+                        previewResetTimer.stop();
+                        root.theme.previewIndex = -1;
+                        root.openEditThemeModal(delegateRoot.modelData.data);
+                    }
+                }
+
+                MiniIconButton {
+                    visible: delegateRoot.modelData.data.family === "Custom"
+                    z: 2
+                    iconText: "󰆴"
+                    dangerHover: true
+                    onClicked: {
+                        previewResetTimer.stop();
+                        root.theme.previewIndex = -1;
+                        root.theme.deleteCustomTheme(delegateRoot.modelData.data.name);
+                        Style.notify("Deleted custom theme " + delegateRoot.modelData.data.name);
+                    }
+                }
 
                 // Color swatches preview
                 Row {

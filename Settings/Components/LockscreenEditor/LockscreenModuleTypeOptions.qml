@@ -12,6 +12,151 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 0
 
+// User Profile specific options
+ColumnLayout {
+    visible: optionsRoot.hostCard.modType === "user"
+    Layout.fillWidth: true
+    spacing: 0
+
+    SettingToggleRow {
+        title: "Show Avatar"
+        checked: optionsRoot.hostCard.editShowAvatar
+        onToggled: (st) => {
+            optionsRoot.hostCard.editShowAvatar = st;
+            optionsRoot.hostCard.saveChanges();
+        }
+    }
+
+    RowDivider { visible: optionsRoot.hostCard.editShowAvatar }
+
+    SettingSliderRow {
+        visible: optionsRoot.hostCard.editShowAvatar
+        title: "Avatar Size"
+        minVal: 48
+        maxVal: 160
+        unit: "px"
+        value: optionsRoot.hostCard.editAvatarSize
+        onValueModified: (val) => {
+            optionsRoot.hostCard.editAvatarSize = val;
+            optionsRoot.hostCard.saveChanges();
+        }
+    }
+
+    RowDivider {}
+
+    SettingToggleRow {
+        title: "Show Username"
+        checked: optionsRoot.hostCard.editShowUsername
+        onToggled: (st) => {
+            optionsRoot.hostCard.editShowUsername = st;
+            optionsRoot.hostCard.saveChanges();
+        }
+    }
+
+    RowDivider { visible: optionsRoot.hostCard.editShowAvatar && optionsRoot.hostCard.editShowUsername }
+
+    PreferenceRow {
+        visible: optionsRoot.hostCard.editShowAvatar && optionsRoot.hostCard.editShowUsername
+        title: "Username Position"
+
+        Rectangle {
+            id: userPosTrack
+            width: 380
+            height: 32
+            radius: 7
+            color: optionsRoot.hostCard.theme.bgBase
+            border.color: optionsRoot.hostCard.theme.bgBorder
+            border.width: 1
+
+            readonly property var modes: [
+                { label: "Left",  value: "left" },
+                { label: "Above", value: "above" },
+                { label: "Below", value: "below" },
+                { label: "Right", value: "right" }
+            ]
+            readonly property int activeIdx: {
+                for (let i = 0; i < modes.length; i++) {
+                    if (modes[i].value === optionsRoot.hostCard.editUsernamePosition) return i;
+                }
+                return 2;
+            }
+            readonly property real cellWidth: (width - 6 - (modes.length - 1) * 3) / modes.length
+
+            Rectangle {
+                y: 3
+                height: parent.height - 6
+                width: userPosTrack.cellWidth
+                x: 3 + userPosTrack.activeIdx * (userPosTrack.cellWidth + 3)
+                radius: 5
+                color: optionsRoot.hostCard.theme.bgSelected
+                border.color: optionsRoot.hostCard.theme.accentPrimary
+                border.width: 1
+
+                Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 3
+                spacing: 3
+
+                Repeater {
+                    model: userPosTrack.modes
+                    delegate: Rectangle {
+                        id: upSegBtn
+                        required property var modelData
+                        required property int index
+                        readonly property bool isSel: userPosTrack.activeIdx === index
+
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: 5
+                        color: !isSel && upSegHov.hovered ? optionsRoot.hostCard.theme.bgHover : "transparent"
+                        Behavior on color { ColorAnimation { duration: 140 } }
+
+                        HoverHandler { id: upSegHov }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: upSegBtn.modelData.label
+                            font.family: optionsRoot.hostCard.font
+                            font.pixelSize: Style.px(11)
+                            font.bold: upSegBtn.isSel
+                            color: upSegBtn.isSel ? optionsRoot.hostCard.theme.accentPrimary : optionsRoot.hostCard.theme.textPrimary
+                            opacity: upSegBtn.isSel || upSegHov.hovered ? 1.0 : 0.75
+                            Behavior on color { ColorAnimation { duration: 140 } }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                optionsRoot.hostCard.editUsernamePosition = upSegBtn.modelData.value;
+                                optionsRoot.hostCard.saveChanges();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    RowDivider { visible: optionsRoot.hostCard.editShowUsername }
+
+    SettingSliderRow {
+        visible: optionsRoot.hostCard.editShowUsername
+        title: "Username Font Size"
+        minVal: 12
+        maxVal: 36
+        unit: "px"
+        value: optionsRoot.hostCard.editFontSize
+        onValueModified: (val) => {
+            optionsRoot.hostCard.editFontSize = val;
+            optionsRoot.hostCard.saveChanges();
+        }
+    }
+}
+
 // Weather specific options
 ColumnLayout {
     visible: optionsRoot.hostCard.modType === "weather"

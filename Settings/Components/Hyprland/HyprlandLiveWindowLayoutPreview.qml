@@ -455,9 +455,10 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0 }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode }
 
                 SettingToggleRow {
+                    visible: root.advancedMode
                     announce: true
                     title: "Resize On Border"
                     checked: root.generalResizeOnBorder
@@ -467,9 +468,10 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0 }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode }
 
                 SettingToggleRow {
+                    visible: root.advancedMode
                     announce: true
                     title: "Allow Screen Tearing"
                     checked: root.generalAllowTearing
@@ -857,9 +859,10 @@ ColumnLayout {
                     }
                 }
 
-                RowDivider { sideMargin: 0; alpha: 1.0 }
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode }
 
                 SettingToggleRow {
+                    visible: root.advancedMode
                     announce: true
                     title: "Floating Window Snapping"
                     checked: root.generalSnapEnabled

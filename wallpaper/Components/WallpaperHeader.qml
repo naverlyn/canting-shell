@@ -2,49 +2,40 @@ import Quickshell
 import ".."
 import QtQuick
 import QtQuick.Layouts
+import "../../Settings/Components/Common"
 
         RowLayout {
   id: headerRoot
   required property var hostRoot
   required property var searchInputRef
           Layout.fillWidth: true
+          Layout.preferredHeight: 28
           spacing: 10
 
           // Title / Back toggle
           RowLayout {
-            spacing: 8
+            spacing: hostRoot.browsingFolders ? 8 : 0
+            Behavior on spacing { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-            Rectangle {
-              visible: hostRoot.browsingFolders
-              implicitWidth: backText.implicitWidth + 18
-              height: 28
-              radius: 6
-              color: backHover.containsMouse ? hostRoot.theme.bgHover : hostRoot.theme.bgSurface
-              border.color: hostRoot.theme.bgBorder
-              border.width: 1
-              scale: backHover.pressed ? 0.95 : (backHover.containsMouse ? 1.03 : 1.0)
-              Accessible.role: Accessible.Button
-              Accessible.name: "Back to wallpapers"
+            Item {
+              Layout.preferredWidth: hostRoot.browsingFolders ? backBtn.implicitWidth : 0
+              Layout.preferredHeight: 28
+              Layout.alignment: Qt.AlignVCenter
+              opacity: hostRoot.browsingFolders ? 1.0 : 0.0
+              visible: Layout.preferredWidth > 0.5 || opacity > 0.01
+              clip: true
 
-              Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-              Behavior on color { ColorAnimation { duration: 150 } }
-              Behavior on border.color { ColorAnimation { duration: 150 } }
+              Behavior on Layout.preferredWidth { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+              Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-              Text {
-                id: backText
-                anchors.centerIn: parent
-                text: "‹ Back"
-                color: hostRoot.theme.accentPrimary
-                font.pixelSize: 11
-                font.bold: true
-                font.family: hostRoot.font
-              }
-
-              MouseArea {
-                id: backHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
+              ActionButton {
+                id: backBtn
+                anchors.verticalCenter: parent.verticalCenter
+                iconText: "󰁍"
+                btnHeight: 28
+                enabled: hostRoot.browsingFolders
+                Accessible.role: Accessible.Button
+                Accessible.name: "Back to wallpapers"
                 onClicked: {
                   hostRoot.browsingFolders = false;
                   searchInputRef.forceActiveFocus();
@@ -58,6 +49,7 @@ import QtQuick.Layouts
               font.pixelSize: 15
               font.family: hostRoot.font
               font.bold: true
+              Layout.alignment: Qt.AlignVCenter
 
               Behavior on color { ColorAnimation { duration: 150 } }
             }
@@ -67,97 +59,49 @@ import QtQuick.Layouts
 
           // Status info
           Text {
-            text: {
-              if (hostRoot.browsingFolders) {
-                const count = WallpaperService.directories ? WallpaperService.directories.length : 0;
-                return count + " active source" + (count === 1 ? "" : "s");
-              }
-              return WallpaperService.generatingTheme
-                ? "Generating wallust palette..."
-                : hostRoot.filteredWallpapers.length + " images";
-            }
+            opacity: hostRoot.browsingFolders ? 0.0 : 1.0
+            visible: opacity > 0.01
+            text: WallpaperService.generatingTheme
+              ? "Generating wallust palette..."
+              : hostRoot.filteredWallpapers.length + " images"
             color: WallpaperService.generatingTheme ? hostRoot.theme.accentPrimary : hostRoot.theme.textMuted
             font.pixelSize: 11
             font.family: hostRoot.font
+            Layout.alignment: Qt.AlignVCenter
+
+            Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
           }
 
-          // Header action button (Folders toggle, hidden while browsing since ‹ Back is shown)
-          Rectangle {
-            visible: !hostRoot.browsingFolders
-            implicitWidth: folderBtnText.implicitWidth + 24
-            height: 28
-            radius: 6
-            color: hostRoot.browsingFolders
-              ? (folderBtnHover.containsMouse ? hostRoot.theme.bgHover : hostRoot.theme.bgSelected)
-              : (folderBtnHover.containsMouse ? hostRoot.theme.bgHover : hostRoot.theme.bgSurface)
-            border.color: hostRoot.browsingFolders ? hostRoot.theme.accentPrimary : hostRoot.theme.bgBorder
-            border.width: 1
-            scale: folderBtnHover.pressed ? 0.95 : (folderBtnHover.containsMouse ? 1.03 : 1.0)
-            Accessible.role: Accessible.Button
-            Accessible.name: hostRoot.browsingFolders ? "Return to wallpaper picker" : "Open built-in folder browser"
+          // Header action button (Folders toggle, hidden while browsing since Back is shown)
+          Item {
+            Layout.preferredWidth: hostRoot.browsingFolders ? 0 : 24
+            Layout.preferredHeight: 24
+            Layout.alignment: Qt.AlignVCenter
+            opacity: hostRoot.browsingFolders ? 0.0 : 1.0
+            visible: Layout.preferredWidth > 0.5 || opacity > 0.01
+            clip: true
 
-            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-            Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on border.color { ColorAnimation { duration: 150 } }
+            Behavior on Layout.preferredWidth { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-            Text {
-              id: folderBtnText
+            MiniIconButton {
               anchors.centerIn: parent
-              text: hostRoot.browsingFolders ? "Done" : "Folders"
-              color: hostRoot.browsingFolders ? hostRoot.theme.accentPrimary : hostRoot.theme.textPrimary
-              font.pixelSize: 11
-              font.bold: true
-              font.family: hostRoot.font
-            }
-
-            MouseArea {
-              id: folderBtnHover
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
+              iconText: "+"
+              btnEnabled: !hostRoot.browsingFolders
+              Accessible.role: Accessible.Button
+              Accessible.name: "Open built-in folder browser"
               onClicked: {
-                hostRoot.browsingFolders = !hostRoot.browsingFolders;
-                if (hostRoot.browsingFolders) {
-                  WallpaperService.loadBrowseEntries();
-                } else {
-                  searchInputRef.forceActiveFocus();
-                }
+                hostRoot.browsingFolders = true;
+                WallpaperService.loadBrowseEntries();
               }
             }
           }
-
+          
           // Refresh button
-          Rectangle {
-            implicitWidth: refreshBtnText.implicitWidth + 20
-            height: 28
-            radius: 6
-            color: refreshHover.containsMouse ? hostRoot.theme.bgHover : hostRoot.theme.bgSurface
-            border.color: hostRoot.theme.bgBorder
-            border.width: 1
-            scale: refreshHover.pressed ? 0.95 : (refreshHover.containsMouse ? 1.03 : 1.0)
+          MiniIconButton {
+            iconText: "󰑐"
             Accessible.role: Accessible.Button
             Accessible.name: "Refresh wallpaper list"
-
-            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-            Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on border.color { ColorAnimation { duration: 150 } }
-
-            Text {
-              id: refreshBtnText
-              anchors.centerIn: parent
-              text: "Refresh"
-              color: refreshHover.containsMouse ? hostRoot.theme.textPrimary : hostRoot.theme.textMuted
-              font.pixelSize: 11
-              font.bold: true
-              font.family: hostRoot.font
-            }
-
-            MouseArea {
-              id: refreshHover
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: WallpaperService.rescan()
-            }
+            onClicked: WallpaperService.rescan()
           }
         }

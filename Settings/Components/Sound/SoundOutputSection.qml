@@ -73,45 +73,14 @@ ColumnLayout {
                         }
                     }
 
-                    Rectangle {
+                    ActionButton {
                         id: sinkChangeBtn
-                        implicitWidth: outputSection.root.actionBtnWidth
-                        implicitHeight: outputSection.root.btnHeight
-                        Layout.preferredWidth: outputSection.root.actionBtnWidth
-                        Layout.preferredHeight: outputSection.root.btnHeight
-                        width: outputSection.root.actionBtnWidth
-                        height: outputSection.root.btnHeight
-                        radius: outputSection.root.btnRadius
-                        color: outputSection.root.outputDropdownOpen
-                            ? outputSection.root.theme.bgSelected
-                            : (sinkChangeHover.hovered ? outputSection.root.theme.bgHover : outputSection.root.theme.bgBase)
-                        border.color: outputSection.root.outputDropdownOpen
-                            ? outputSection.root.theme.accentPrimary
-                            : (sinkChangeHover.hovered ? Qt.rgba(outputSection.root.theme.accentPrimary.r, outputSection.root.theme.accentPrimary.g, outputSection.root.theme.accentPrimary.b, 0.4) : outputSection.root.theme.bgBorder)
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: sinkChangeHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: outputSection.root.outputDropdownOpen ? "Done" : "Change"
-                            font.family: outputSection.root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: outputSection.root.outputDropdownOpen ? outputSection.root.theme.accentPrimary : outputSection.root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (!outputSection.root.outputDropdownOpen) outputSection.root.inputDropdownOpen = false;
-                                outputSection.root.outputDropdownOpen = !outputSection.root.outputDropdownOpen;
-                            }
+                        label: outputSection.root.outputDropdownOpen ? "Done" : "Change"
+                        primary: outputSection.root.outputDropdownOpen
+                        minWidth: outputSection.root.actionBtnWidth
+                        onClicked: {
+                            if (!outputSection.root.outputDropdownOpen) outputSection.root.inputDropdownOpen = false;
+                            outputSection.root.outputDropdownOpen = !outputSection.root.outputDropdownOpen;
                         }
                     }
                 }
@@ -266,38 +235,10 @@ ColumnLayout {
                         }
                     }
 
-                    Rectangle {
-                        implicitWidth: outputSection.root.actionBtnWidth
-                        implicitHeight: outputSection.root.btnHeight
-                        Layout.preferredWidth: outputSection.root.actionBtnWidth
-                        Layout.preferredHeight: outputSection.root.btnHeight
-                        width: outputSection.root.actionBtnWidth
-                        height: outputSection.root.btnHeight
-                        radius: outputSection.root.btnRadius
-                        color: centerHover.hovered ? outputSection.root.theme.bgHover : outputSection.root.theme.bgBase
-                        border.color: centerHover.hovered ? outputSection.root.theme.accentPrimary : outputSection.root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: centerHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Center"
-                            font.family: outputSection.root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: outputSection.root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: outputSection.root.setBalance(0.0)
-                        }
+                    ActionButton {
+                        label: "Center"
+                        minWidth: outputSection.root.actionBtnWidth
+                        onClicked: outputSection.root.setBalance(0.0)
                     }
                 }
             }

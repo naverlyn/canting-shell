@@ -344,134 +344,41 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 8
 
-                // Forget saved network button
-                Rectangle {
+                ActionButton {
                     visible: netDelegate.isSaved
-                    width: 76
-                    height: 32
-                    radius: 7
-                    color: forgetMouse.containsMouse
-                        ? Qt.rgba(netDelegate.theme.accentRed.r, netDelegate.theme.accentRed.g, netDelegate.theme.accentRed.b, 0.14)
-                        : "transparent"
-                    border.color: Qt.rgba(netDelegate.theme.textPrimary.r, netDelegate.theme.textPrimary.g, netDelegate.theme.textPrimary.b, 0.14)
-                    border.width: 1
-                    Behavior on color { ColorAnimation { duration: 120 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Forget"
-                        color: forgetMouse.containsMouse ? netDelegate.theme.accentRed : netDelegate.theme.textSecondary
-                        font.family: netDelegate.font
-                        font.pixelSize: Style.px(12)
-                    }
-
-                    MouseArea {
-                        id: forgetMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: netDelegate.forgetRequested(netDelegate.networkData.ssid)
-                    }
+                    label: "Forget"
+                    danger: true
+                    onClicked: netDelegate.forgetRequested(netDelegate.networkData.ssid)
                 }
 
                 Item { Layout.fillWidth: true }
 
-                Rectangle {
-                    width: 76
-                    height: 32
-                    radius: 7
-                    color: cancelMouse.containsMouse
-                        ? Qt.rgba(netDelegate.theme.textPrimary.r, netDelegate.theme.textPrimary.g, netDelegate.theme.textPrimary.b, 0.10)
-                        : Qt.rgba(netDelegate.theme.textPrimary.r, netDelegate.theme.textPrimary.g, netDelegate.theme.textPrimary.b, 0.05)
-                    border.color: netDelegate.theme.bgBorder
-                    border.width: 1
-                    Behavior on color { ColorAnimation { duration: 120 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Cancel"
-                        color: netDelegate.theme.textPrimary
-                        font.family: netDelegate.font
-                        font.pixelSize: Style.px(12)
-                    }
-
-                    MouseArea {
-                        id: cancelMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            netDelegate.collapseRequested();
-                            pwdInput.text = "";
-                        }
+                ActionButton {
+                    label: "Cancel"
+                    onClicked: {
+                        netDelegate.collapseRequested();
+                        pwdInput.text = "";
                     }
                 }
 
-                Rectangle {
+                ActionButton {
                     id: connectBtnRect
                     visible: !netDelegate.isCurrent
-                    width: netDelegate.connecting ? 104 : 88
-                    height: 32
-                    radius: 7
-                    color: connectBtnMouse.containsMouse
-                        ? Qt.lighter(netDelegate.theme.accentPrimary, 1.12)
-                        : netDelegate.theme.accentPrimary
-                    Behavior on color { ColorAnimation { duration: 140 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: netDelegate.connecting ? "Connecting..." : "Connect"
-                        color: netDelegate.theme.bgBase
-                        font.family: netDelegate.font
-                        font.pixelSize: Style.px(12)
-                        font.bold: true
-                    }
-
-                    MouseArea {
-                        id: connectBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        enabled: !netDelegate.connecting
-                        onClicked: {
-                            netDelegate.connectRequested(netDelegate.networkData.ssid, pwdInput.text, netDelegate.hasSecurity);
-                            pwdInput.text = "";
-                        }
+                    label: netDelegate.connecting ? "Connecting..." : "Connect"
+                    primary: true
+                    btnEnabled: !netDelegate.connecting
+                    onClicked: {
+                        netDelegate.connectRequested(netDelegate.networkData.ssid, pwdInput.text, netDelegate.hasSecurity);
+                        pwdInput.text = "";
                     }
                 }
 
-                Rectangle {
+                ActionButton {
                     visible: netDelegate.isCurrent
-                    width: 96
-                    height: 32
-                    radius: 7
-                    color: disconnectMouse.containsMouse
-                        ? netDelegate.theme.accentRed
-                        : Qt.rgba(netDelegate.theme.accentRed.r, netDelegate.theme.accentRed.g, netDelegate.theme.accentRed.b, 0.15)
-                    border.color: netDelegate.theme.accentRed
-                    border.width: 1
-                    Behavior on color { ColorAnimation { duration: 140 } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: netDelegate.disconnecting ? "Disconnecting..." : "Disconnect"
-                        color: disconnectMouse.containsMouse
-                            ? netDelegate.theme.bgBase
-                            : netDelegate.theme.accentRed
-                        font.family: netDelegate.font
-                        font.pixelSize: Style.px(12)
-                        font.bold: true
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                    }
-
-                    MouseArea {
-                        id: disconnectMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        enabled: !netDelegate.disconnecting
-                        onClicked: netDelegate.disconnectRequested(netDelegate.networkData.ssid)
-                    }
+                    label: netDelegate.disconnecting ? "Disconnecting..." : "Disconnect"
+                    danger: true
+                    btnEnabled: !netDelegate.disconnecting
+                    onClicked: netDelegate.disconnectRequested(netDelegate.networkData.ssid)
                 }
             }
         }

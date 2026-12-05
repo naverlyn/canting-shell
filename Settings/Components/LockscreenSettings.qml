@@ -62,21 +62,25 @@ Item {
     property bool showBattery: false
 
     property int inputWidth: LockscreenConfig.input_width
+    onInputWidthChanged: LockscreenConfig.input_width = inputWidth
     property int inputHeight: LockscreenConfig.input_height
+    onInputHeightChanged: LockscreenConfig.input_height = inputHeight
     property int inputOutlineThickness: LockscreenConfig.input_outline_thickness
-    property real inputDotsSize: 0.2
-    property real inputDotsSpacing: 0.2
-    property bool inputDotsCenter: true
-    property bool inputFadeOnEmpty: false
-    property bool inputHideInput: false
+    onInputOutlineThicknessChanged: LockscreenConfig.input_outline_thickness = inputOutlineThickness
+    property int inputRadius: LockscreenConfig.input_radius
+    onInputRadiusChanged: LockscreenConfig.input_radius = inputRadius
     property string inputPlaceholder: LockscreenConfig.input_placeholder
+    onInputPlaceholderChanged: LockscreenConfig.input_placeholder = inputPlaceholder
     property int inputPosX: LockscreenConfig.input_pos_x
     property int inputPosY: LockscreenConfig.input_pos_y
     property string inputHalign: LockscreenConfig.input_halign
     property string inputValign: LockscreenConfig.input_valign
     property string inputOuterColor: LockscreenConfig.input_outer_color
+    onInputOuterColorChanged: LockscreenConfig.input_outer_color = inputOuterColor
     property string inputInnerColor: LockscreenConfig.input_inner_color
+    onInputInnerColorChanged: LockscreenConfig.input_inner_color = inputInnerColor
     property string inputFontColor: LockscreenConfig.input_font_color
+    onInputFontColorChanged: LockscreenConfig.input_font_color = inputFontColor
     property string inputCheckColor: "$accent"
     property string inputFailColor: "$red"
 
@@ -108,6 +112,7 @@ Item {
             root.showUptime = LockscreenConfig.show_uptime;
             root.showWeather = LockscreenConfig.show_weather;
             root.inputOutlineThickness = LockscreenConfig.input_outline_thickness;
+            root.inputRadius = LockscreenConfig.input_radius;
             root.inputHalign = LockscreenConfig.input_halign;
             root.inputValign = LockscreenConfig.input_valign;
             root.inputOuterColor = LockscreenConfig.input_outer_color;
@@ -138,6 +143,7 @@ Item {
         LockscreenConfig.input_width = root.inputWidth;
         LockscreenConfig.input_height = root.inputHeight;
         LockscreenConfig.input_outline_thickness = root.inputOutlineThickness;
+        LockscreenConfig.input_radius = root.inputRadius;
         LockscreenConfig.input_placeholder = root.inputPlaceholder;
         LockscreenConfig.input_pos_x = root.inputPosX;
         LockscreenConfig.input_pos_y = root.inputPosY;

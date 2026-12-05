@@ -14,11 +14,8 @@ Item {
     Layout.fillWidth: true
     clip: true
     readonly property bool isEditing: root.editingUid === modelData.uid && root.editingUid !== -1
-    readonly property bool isConfirmingUnbind: root.confirmingUnbindUid === modelData.uid
 
-    implicitHeight: (isEditing && editDrawerLoader.item) ? (50 + editDrawerLoader.item.implicitHeight + 8) : 50
-
-    Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    implicitHeight: 50
 
     /* Main Shortcut Row */
     Rectangle {
@@ -121,30 +118,6 @@ Item {
                     dangerHover: true
                     onClicked: root.deleteKeybind(modelData)
                 }
-            }
-        }
-    }
-
-    /* Expandable Edit Drawer (lazy-loaded so 100+ drawers are not instantiated on open) */
-    Loader {
-        id: editDrawerLoader
-        readonly property var delegateRef: rowItem
-        readonly property var mainRowRef: mainRowRect
-        active: rowItem.isEditing || rowItem.implicitHeight > 50.5
-        anchors {
-            top: mainRowRect.bottom
-            left: parent.left
-            right: parent.right
-            leftMargin: 8
-            rightMargin: 8
-            topMargin: 2
-        }
-        sourceComponent: Component {
-            KeyboardShortcutEditDrawer {
-                root: editDrawerLoader.delegateRef.root
-                rowItem: editDrawerLoader.delegateRef
-                mainRowRect: editDrawerLoader.mainRowRef
-                modelData: editDrawerLoader.delegateRef.modelData
             }
         }
     }

@@ -208,45 +208,13 @@ ColumnLayout {
                             }
                         }
 
-                        /* Standardized App Mute Pill Button */
-                        Rectangle {
-                            implicitWidth: root.actionBtnWidth
-                            implicitHeight: root.btnHeight
-                            Layout.preferredWidth: root.actionBtnWidth
-                            Layout.preferredHeight: root.btnHeight
-                            width: root.actionBtnWidth
-                            height: root.btnHeight
-                            radius: root.btnRadius
-                            color: isStreamMuted 
-                                ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.18) 
-                                : (appMuteHover.hovered ? root.theme.bgHover : root.theme.bgBase)
-                            border.color: isStreamMuted 
-                                ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.4) 
-                                : (appMuteHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder)
-                            border.width: 1
-                            Layout.alignment: Qt.AlignVCenter
-
-                            Behavior on color { ColorAnimation { duration: 140 } }
-                            Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                            HoverHandler { id: appMuteHover }
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: isStreamMuted ? "Muted" : "Mute"
-                                font.family: root.font
-                                font.pixelSize: Style.px(12)
-                                font.bold: true
-                                color: isStreamMuted ? root.theme.accentRed : root.theme.textPrimary
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (streamNode && streamNode.audio) {
-                                        streamNode.audio.muted = !streamNode.audio.muted;
-                                    }
+                        ActionButton {
+                            label: isStreamMuted ? "Muted" : "Mute"
+                            danger: isStreamMuted
+                            minWidth: root.actionBtnWidth
+                            onClicked: {
+                                if (streamNode && streamNode.audio) {
+                                    streamNode.audio.muted = !streamNode.audio.muted;
                                 }
                             }
                         }

@@ -31,86 +31,23 @@ RowLayout {
 
     RowLayout {
         id: headerBtnRow
-        spacing: 8
+        spacing: 6
         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
 
         // Create Custom Animation Button
-        Rectangle {
-            implicitWidth: newAnimRow.implicitWidth + 22
-            height: 30
-            radius: 7
-            color: root.isCreatingCustom
-                ? root.theme.bgSelected
-                : (newAnimMouse.containsMouse ? root.theme.accentPrimary : root.theme.bgSelected)
-            border.color: (root.isCreatingCustom || newAnimMouse.containsMouse) ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-
-            Behavior on color { ColorAnimation { duration: 120 } }
-            Behavior on border.color { ColorAnimation { duration: 120 } }
-            scale: newAnimMouse.pressed ? 0.96 : 1.0
-            Behavior on scale { NumberAnimation { duration: 80 } }
-
-            RowLayout {
-                id: newAnimRow
-                anchors.centerIn: parent
-
-                Text {
-                    text: root.isCreatingCustom ? "Close Studio" : "New Animation"
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: root.isCreatingCustom
-                        ? root.theme.accentPrimary
-                        : (newAnimMouse.containsMouse ? "#ffffff" : root.theme.textPrimary)
-                }
-            }
-
-            MouseArea {
-                id: newAnimMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.isCreatingCustom = !root.isCreatingCustom;
-                    if (root.isCreatingCustom) root.triggerPreview();
-                }
+        MiniIconButton {
+            iconText: root.isCreatingCustom ? "󰅖" : "󰐕"
+            active: root.isCreatingCustom
+            onClicked: {
+                root.isCreatingCustom = !root.isCreatingCustom;
+                if (root.isCreatingCustom) root.triggerPreview();
             }
         }
 
         // Quick Reload Button
-        Rectangle {
-            implicitWidth: refreshRow.implicitWidth + 20
-            height: 30
-            radius: 7
-            color: refreshMouse.containsMouse ? root.theme.bgHover : root.theme.bgSelected
-            border.color: refreshMouse.containsMouse ? root.theme.accentPrimary : root.theme.bgBorder
-            border.width: 1
-
-            Behavior on color { ColorAnimation { duration: 120 } }
-            Behavior on border.color { ColorAnimation { duration: 120 } }
-            scale: refreshMouse.pressed ? 0.96 : 1.0
-            Behavior on scale { NumberAnimation { duration: 80 } }
-
-            RowLayout {
-                id: refreshRow
-                anchors.centerIn: parent
-
-                Text {
-                    text: "Reload"
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: refreshMouse.containsMouse ? root.theme.accentPrimary : root.theme.textPrimary
-                }
-            }
-
-            MouseArea {
-                id: refreshMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.queryProcRef.running = true
-            }
+        MiniIconButton {
+            iconText: "󰑐"
+            onClicked: root.queryProcRef.running = true
         }
     }
 }

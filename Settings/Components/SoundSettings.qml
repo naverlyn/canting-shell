@@ -24,7 +24,7 @@ import "./Common"
 Item {
     id: root
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     /* Standardized button dimensions */
     readonly property int btnHeight: 32

@@ -55,6 +55,7 @@ FocusScope {
     signal submitPassword(string password)
     signal staggeredEnterTriggered()
     signal staggeredExitTriggered()
+    property bool staggeredEntered: false
 
     opacity: surfaceOpacity
     focus: true
@@ -261,6 +262,7 @@ FocusScope {
         surfaceViewRoot.portalInnerOpacity = 0.0;
         surfaceViewRoot.modulesBlur = 0.0;
         surfaceViewRoot.blurMultiplier = 1.0;
+        surfaceViewRoot.staggeredEntered = false;
 
         if (!surfaceViewRoot.animEnabled) {
             surfaceViewRoot.surfaceOpacity = 1.0;
@@ -274,6 +276,7 @@ FocusScope {
         if (style === "staggered") {
             surfaceViewRoot.modulesOpacity = 1.0;
             surfaceViewRoot.modulesScale = 1.0;
+            surfaceViewRoot.staggeredEntered = true;
             surfaceViewRoot.staggeredEnterTriggered();
             enterStaggeredAnim.start();
         } else if (style === "curtain") {
@@ -298,6 +301,7 @@ FocusScope {
         stopAllAnimations();
         const style = surfaceViewRoot.animStyle;
         if (style === "staggered") {
+            surfaceViewRoot.staggeredEntered = false;
             surfaceViewRoot.staggeredExitTriggered();
             unlockStaggeredAnim.start();
         } else if (style === "curtain") {
@@ -461,7 +465,15 @@ FocusScope {
     readonly property bool hasAuthModule: {
         if (!currentModules) return false;
         for (let i = 0; i < currentModules.length; i++) {
-            if (currentModules[i] && currentModules[i].type === "auth") return true;
+            if (currentModules[i] && (currentModules[i].type === "auth" || currentModules[i].type === "password")) return true;
+        }
+        return false;
+    }
+
+    readonly property bool hasSeparateUserModule: {
+        if (!currentModules) return false;
+        for (let i = 0; i < currentModules.length; i++) {
+            if (currentModules[i] && currentModules[i].type === "user" && currentModules[i].enabled !== false) return true;
         }
         return false;
     }
@@ -481,7 +493,7 @@ FocusScope {
                 return modelData;
             }
 
-            visible: mData && mData.enabled !== false && mData.type !== "auth"
+            visible: mData && mData.enabled !== false && mData.type !== "auth" && mData.type !== "password"
 
             property real staggerSlideProgress: (surfaceViewRoot.animEnabled && surfaceViewRoot.animStyle === "staggered") ? 1.0 : 0.0
             property real staggerOpacity: (surfaceViewRoot.animEnabled && surfaceViewRoot.animStyle === "staggered") ? 0.0 : 1.0
@@ -518,14 +530,27 @@ FocusScope {
                 }
             }
 
+            property bool _hasPlayedStaggerEnter: false
+
+            function playStaggerEnter() {
+                _hasPlayedStaggerEnter = true;
+                modStaggerExitAnim.stop();
+                modItem.staggerSlideProgress = 1.0;
+                modItem.staggerOpacity = 0.0;
+                modItem.staggerScale = 0.86;
+                modStaggerEnterAnim.start();
+            }
+
+            Component.onCompleted: {
+                if (surfaceViewRoot.animEnabled && surfaceViewRoot.animStyle === "staggered" && surfaceViewRoot.staggeredEntered && !_hasPlayedStaggerEnter) {
+                    playStaggerEnter();
+                }
+            }
+
             Connections {
                 target: surfaceViewRoot
                 function onStaggeredEnterTriggered() {
-                    modStaggerExitAnim.stop();
-                    modItem.staggerSlideProgress = 1.0;
-                    modItem.staggerOpacity = 0.0;
-                    modItem.staggerScale = 0.86;
-                    modStaggerEnterAnim.start();
+                    modItem.playStaggerEnter();
                 }
                 function onStaggeredExitTriggered() {
                     modStaggerEnterAnim.stop();
@@ -605,10 +630,11 @@ FocusScope {
             if (!surfaceViewRoot.currentModules) return null;
             for (let i = 0; i < surfaceViewRoot.currentModules.length; i++) {
                 let m = surfaceViewRoot.currentModules[i];
-                if (m && m.type === "auth") return m;
+                if (m && (m.type === "password" || m.type === "auth")) return m;
             }
             return null;
         }
+        hideUserProfile: surfaceViewRoot.hasSeparateUserModule || Boolean(authMod && authMod.type === "password")
 
         readonly property int _trigger: LockscreenConfig.refreshTrigger
         readonly property string targetHAlign: authMod ? (authMod.halign || "center") : LockscreenConfig.input_halign

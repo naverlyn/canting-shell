@@ -7,6 +7,7 @@ Rectangle {
     property string iconText: ""
     property string label: ""
     property bool danger: false
+    property bool primary: false
     property bool btnEnabled: true
     property int btnHeight: 32
     property int minWidth: 0
@@ -25,18 +26,19 @@ Rectangle {
     opacity: btnEnabled ? 1.0 : 0.4
     scale: actMouse.pressed ? 0.95 : (actHover.hovered && actBtn.btnEnabled ? 1.02 : 1.0)
     color: !btnEnabled
-        ? Style.theme.bgBase
+        ? Style.withAlpha(Style.theme.textPrimary, 0.05)
         : (danger
             ? (actMouse.pressed
                 ? Style.withAlpha(Style.theme.accentRed, 0.28)
-                : (actHover.hovered ? Style.withAlpha(Style.theme.accentRed, 0.20) : Style.withAlpha(Style.theme.accentRed, 0.10)))
-            : (actMouse.pressed
-                ? Style.theme.bgSelected
-                : (actHover.hovered ? Style.withAlpha(Style.theme.accentPrimary, 0.14) : Style.theme.bgBase)))
-    border.color: danger
-        ? "transparent"
-        : (actHover.hovered && btnEnabled ? Style.withAlpha(Style.theme.accentPrimary, 0.5) : Style.theme.bgBorder)
-    border.width: danger ? 0 : 1
+                : (actHover.hovered ? Style.withAlpha(Style.theme.accentRed, 0.20) : Style.withAlpha(Style.theme.accentRed, 0.12)))
+            : (primary
+                ? (actMouse.pressed
+                    ? Style.withAlpha(Style.theme.accentPrimary, 0.30)
+                    : (actHover.hovered ? Style.withAlpha(Style.theme.accentPrimary, 0.24) : Style.withAlpha(Style.theme.accentPrimary, 0.16)))
+                : (actMouse.pressed
+                    ? Style.withAlpha(Style.theme.textPrimary, 0.20)
+                    : (actHover.hovered ? Style.withAlpha(Style.theme.textPrimary, 0.14) : Style.withAlpha(Style.theme.textPrimary, 0.08)))))
+    border.width: 0
 
     Behavior on color { ColorAnimation { duration: 140 } }
     Behavior on border.color { ColorAnimation { duration: 140 } }
@@ -67,6 +69,7 @@ Rectangle {
 
         Text {
             id: actTxt
+            visible: actBtn.label !== ""
             Layout.alignment: Qt.AlignVCenter
             text: actBtn.label
             font.family: Style.font
@@ -78,7 +81,7 @@ Rectangle {
             renderType: Style.fontRenderTypeEnum
             color: actBtn.danger
                 ? Style.theme.accentRed
-                : (actHover.hovered && actBtn.btnEnabled ? actBtn.activeCol : Style.theme.textPrimary)
+                : (actBtn.primary || (actHover.hovered && actBtn.btnEnabled) ? actBtn.activeCol : Style.theme.textPrimary)
 
             Behavior on color { ColorAnimation { duration: 140 } }
         }

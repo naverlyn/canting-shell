@@ -304,7 +304,7 @@ ColumnLayout {
                                 elide: Text.ElideRight
                                 text: root.customSpecimenText !== ""
                                     ? root.customSpecimenText
-                                    : "AaBbCc 0123  󰣇 󰖩 󰕾 — The quick brown fox"
+                                    : "AaBbCc 0123  󰣇 󰖩 󰕾  The quick brown fox"
                                 font.family: fontRow.fam
                                 font.pixelSize: Style.px(15)
                                 font.weight: Style.fontWeightEnum

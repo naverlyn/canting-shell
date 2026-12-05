@@ -48,55 +48,110 @@ ColumnLayout {
         }
     }
 
-    // Family Filter Pills
-    Row {
-        spacing: 6
-        Layout.fillWidth: true
+    // Sliding Segmented Family Filter Pills
+    Rectangle {
+        id: animPillTrack
+        readonly property int activeIdx: Math.max(0, (root.families || []).indexOf(root.selectedFamily))
+        readonly property Item activeItem: animPillRepeater.itemAt(activeIdx)
 
-        Repeater {
-            model: root.families
+        height: 28
+        implicitWidth: animPillRow.implicitWidth + 6
+        radius: 8
+        color: root.theme.bgBase
+        border.color: root.theme.bgBorder
+        border.width: 1
+        Layout.alignment: Qt.AlignLeft
 
-            Rectangle {
-                required property var modelData
-                height: 26
-                implicitWidth: famText.implicitWidth + 16
-                radius: 13
-                color: root.selectedFamily === modelData
-                    ? root.theme.bgSelected
-                    : (famMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface)
-                border.color: root.selectedFamily === modelData ? root.theme.accentPrimary : root.theme.bgBorder
-                border.width: 1
+        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on border.color { ColorAnimation { duration: 140 } }
 
-                Behavior on color { ColorAnimation { duration: 120 } }
-                Behavior on border.color { ColorAnimation { duration: 120 } }
+        Rectangle {
+            id: animActiveThumb
+            y: 3
+            height: parent.height - 6
+            x: animPillTrack.activeItem ? (animPillRow.x + animPillTrack.activeItem.x) : 3
+            width: animPillTrack.activeItem ? animPillTrack.activeItem.width : 0
+            visible: width > 0
+            radius: 6
+            color: root.theme.bgSelected
+            border.color: root.theme.accentPrimary
+            border.width: 1
 
-                Text {
-                    id: famText
-                    anchors.centerIn: parent
-                    text: parent.modelData
-                    font.family: root.font
-                    font.pixelSize: Style.px(10)
-                    font.bold: root.selectedFamily === parent.modelData
-                    color: root.selectedFamily === parent.modelData ? root.theme.accentPrimary : root.theme.textSecondary
-                }
+            Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: 140 } }
+            Behavior on border.color { ColorAnimation { duration: 140 } }
+        }
 
-                MouseArea {
-                    id: famMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.selectedFamily = parent.modelData
+        Row {
+            id: animPillRow
+            x: 3
+            y: 3
+            height: parent.height - 6
+            spacing: 2
+
+            Repeater {
+                id: animPillRepeater
+                model: root.families
+
+                Rectangle {
+                    id: famPill
+                    required property var modelData
+                    required property int index
+                    readonly property bool isSel: root.selectedFamily === modelData
+
+                    height: parent.height
+                    implicitWidth: famText.implicitWidth + 16
+                    radius: 6
+                    color: !isSel && famHover.hovered ? root.theme.bgHover : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    HoverHandler { id: famHover }
+
+                    Text {
+                        id: famText
+                        anchors.centerIn: parent
+                        text: famPill.modelData
+                        font.family: root.font
+                        font.pixelSize: Style.px(10)
+                        font.bold: famPill.isSel
+                        color: famPill.isSel ? root.theme.accentPrimary : root.theme.textSecondary
+
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.selectedFamily = famPill.modelData
+                    }
                 }
             }
         }
     }
 
+    Connections {
+        target: root
+        function onSelectedFamilyChanged() {
+            presetsSwitchAnim.restart();
+        }
+    }
+
+    ParallelAnimation {
+        id: presetsSwitchAnim
+        NumberAnimation { target: presetsGrid; property: "opacity"; from: 0.25; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { target: presetsSlide; property: "y"; from: 8; to: 0; duration: 180; easing.type: Easing.OutCubic }
+    }
+
     // Presets Grid Layout
     GridLayout {
+        id: presetsGrid
         Layout.fillWidth: true
         columns: 2
         rowSpacing: 10
         columnSpacing: 10
+        transform: Translate { id: presetsSlide; y: 0 }
 
         Repeater {
             model: root.filteredPresets
@@ -207,106 +262,28 @@ ColumnLayout {
                         Layout.alignment: Qt.AlignVCenter
 
                         // Edit button to modify custom or clone built-in presets
-                        Rectangle {
-                            height: 28
-                            implicitWidth: editBtnText.implicitWidth + 16
-                            radius: 6
-                            color: editMouse.containsMouse ? root.theme.bgHover : Qt.rgba(1, 1, 1, 0.05)
-                            border.color: editMouse.containsMouse ? root.theme.accentPrimary : Qt.rgba(1, 1, 1, 0.1)
-                            border.width: 1
-
-                            Behavior on color { ColorAnimation { duration: 120 } }
-                            Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                            Text {
-                                id: editBtnText
-                                anchors.centerIn: parent
-                                text: "Edit"
-                                font.family: root.font
-                                font.pixelSize: Style.px(10)
-                                font.bold: true
-                                color: editMouse.containsMouse ? root.theme.accentPrimary : root.theme.textSecondary
-                            }
-
-                            MouseArea {
-                                id: editMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.editPreset(presetCard.modelData);
-                                }
-                            }
+                        MiniIconButton {
+                            iconText: "󰏫"
+                            onClicked: root.editPreset(presetCard.modelData)
                         }
 
                         // Delete button for user custom profiles
-                        Rectangle {
+                        MiniIconButton {
                             visible: Boolean(presetCard.modelData.isCustom)
-                            height: 28
-                            implicitWidth: delBtnText.implicitWidth + 16
-                            radius: 6
-                            color: delMouse.containsMouse ? Qt.rgba(0.97, 0.46, 0.56, 0.2) : Qt.rgba(1, 1, 1, 0.05)
-                            border.color: delMouse.containsMouse ? root.theme.accentRed : Qt.rgba(1, 1, 1, 0.1)
-                            border.width: 1
-
-                            Behavior on color { ColorAnimation { duration: 120 } }
-                            Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                            Text {
-                                id: delBtnText
-                                anchors.centerIn: parent
-                                text: "Delete"
-                                font.family: root.font
-                                font.pixelSize: Style.px(10)
-                                font.bold: true
-                                color: delMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted
-                            }
-
-                            MouseArea {
-                                id: delMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.deleteCustomPreset(presetCard.modelData.id);
-                                }
-                            }
+                            iconText: "󰆴"
+                            dangerHover: true
+                            onClicked: root.deleteCustomPreset(presetCard.modelData.id)
                         }
 
                         // Apply / Active Button
-                        Rectangle {
-                            height: 28
-                            implicitWidth: actionBtnText.implicitWidth + 18
-                            radius: 6
-                            color: presetCard.modelData.active
-                                ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.15)
-                                : (applyBtnMouse.containsMouse ? root.theme.accentPrimary : root.theme.bgSelected)
-                            border.color: presetCard.modelData.active ? root.theme.accentPrimary : root.theme.bgBorder
-                            border.width: 1
-
-                            Behavior on color { ColorAnimation { duration: 120 } }
-
-                            Text {
-                                id: actionBtnText
-                                anchors.centerIn: parent
-                                text: presetCard.modelData.active ? "Active" : "Apply"
-                                font.family: root.font
-                                font.pixelSize: Style.px(10)
-                                font.bold: true
-                                color: presetCard.modelData.active
-                                    ? root.theme.accentPrimary
-                                    : (applyBtnMouse.containsMouse ? "#ffffff" : root.theme.textPrimary)
-                            }
-
-                            MouseArea {
-                                id: applyBtnMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: presetCard.modelData.active ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                onClicked: {
-                                    if (!presetCard.modelData.active) {
-                                        root.applyPreset(presetCard.modelData.id, presetCard.modelData.displayName);
-                                    }
+                        ActionButton {
+                            label: presetCard.modelData.active ? "Active" : "Apply"
+                            primary: Boolean(presetCard.modelData.active)
+                            btnHeight: 28
+                            minWidth: 68
+                            onClicked: {
+                                if (!presetCard.modelData.active) {
+                                    root.applyPreset(presetCard.modelData.id, presetCard.modelData.displayName);
                                 }
                             }
                         }

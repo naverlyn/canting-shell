@@ -277,35 +277,11 @@ ColumnLayout {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
+                    ActionButton {
                         id: dpmsBtn
-                        width: 80
-                        height: 32
-                        radius: 6
-                        color: dpmsHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                        border.color: dpmsHover.hovered ? root.theme.accentPrimary : root.theme.bgBorder
-                        border.width: 1
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Behavior on color { ColorAnimation { duration: 140 } }
-                        Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                        HoverHandler { id: dpmsHover }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Turn Off"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.turnOffDisplaysProcRef.running = true
-                        }
+                        label: "Turn Off"
+                        minWidth: 88
+                        onClicked: root.turnOffDisplaysProcRef.running = true
                     }
                 }
             }

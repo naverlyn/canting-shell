@@ -24,7 +24,7 @@ ColumnLayout {
 
         Text {
             text: root.selectedMonitor
-                ? ("Display Configuration  —  " + root.selectedMonitor.name)
+                ? ("Display Configuration (" + root.selectedMonitor.name + ")")
                 : "Display Configuration"
             font.family: root.font
             font.pixelSize: Style.px(13)

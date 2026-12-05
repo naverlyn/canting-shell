@@ -64,7 +64,7 @@ ColumnLayout {
 
                 ActionButton {
                     label: "Use Current"
-                    btnHeight: 34
+                    btnHeight: 32
                     onClicked: {
                         clockSection.manualDateTime = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm:ss");
                     }
@@ -72,7 +72,7 @@ ColumnLayout {
 
                 ActionButton {
                     label: "Apply Time"
-                    btnHeight: 34
+                    btnHeight: 32
                     btnEnabled: clockSection.manualDateTime.trim().length > 0
                     onClicked: clockSection.pageRoot.setManualTime(clockSection.manualDateTime.trim())
                 }

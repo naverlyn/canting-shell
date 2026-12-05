@@ -12,73 +12,97 @@ RowLayout {
     Layout.fillWidth: true
     spacing: 8
 
-    // Family category pills
-    Row {
-        spacing: 5
+    // Sliding segmented family category pills
+    Rectangle {
+        id: pillTrack
+        readonly property var allCategories: (root.theme && root.theme.wallpaperFeatureEnabled)
+            ? root.families.concat(["Wallpaper"])
+            : root.families
+        readonly property int activeIdx: Math.max(0, allCategories.indexOf(root.selectedFamily))
+        readonly property Item activeItem: pillRepeater.itemAt(activeIdx)
+
+        height: 28
+        implicitWidth: pillRow.implicitWidth + 6
+        radius: 8
+        color: root.theme.bgBase
+        border.color: root.theme.bgBorder
+        border.width: 1
         Layout.alignment: Qt.AlignVCenter
 
-        Repeater {
-            model: root.families
+        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on border.color { ColorAnimation { duration: 140 } }
 
-            Rectangle {
-                required property var modelData
-                height: 24
-                implicitWidth: pillText.implicitWidth + 14
-                radius: 12
-                color: root.selectedFamily === modelData ? root.theme.bgSelected : root.theme.bgSurface
-                border.color: root.selectedFamily === modelData ? root.theme.accentPrimary : root.theme.bgBorder
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 120 } }
-                Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                Text {
-                    id: pillText
-                    anchors.centerIn: parent
-                    text: modelData
-                    font.family: root.font
-                    font.pixelSize: Style.px(10)
-                    font.bold: root.selectedFamily === modelData
-                    color: root.selectedFamily === modelData ? root.theme.accentPrimary : root.theme.textSecondary
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.selectedFamily = modelData
-                }
-            }
-        }
-
-        // Wallpaper palette mode pill
+        // Sliding active highlight pill
         Rectangle {
-            visible: root.theme.wallpaperFeatureEnabled
-            height: 24
-            implicitWidth: wpPillText.implicitWidth + 14
-            radius: 12
-            color: root.theme.wallpaperMode ? root.theme.bgSelected : root.theme.bgSurface
-            border.color: root.theme.wallpaperMode ? root.theme.accentPrimary : root.theme.bgBorder
+            id: activePillThumb
+            y: 3
+            height: parent.height - 6
+            x: pillTrack.activeItem ? (pillRow.x + pillTrack.activeItem.x) : 3
+            width: pillTrack.activeItem ? pillTrack.activeItem.width : 0
+            visible: width > 0
+            radius: 6
+            color: root.theme.bgSelected
+            border.color: root.theme.accentPrimary
             border.width: 1
 
-            Behavior on color { ColorAnimation { duration: 120 } }
-            Behavior on border.color { ColorAnimation { duration: 120 } }
+            Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: 140 } }
+            Behavior on border.color { ColorAnimation { duration: 140 } }
+        }
 
-            Text {
-                id: wpPillText
-                anchors.centerIn: parent
-                text: "Wallpaper"
-                font.family: root.font
-                font.pixelSize: Style.px(10)
-                font.bold: root.theme.wallpaperMode
-                color: root.theme.wallpaperMode ? root.theme.accentPrimary : root.theme.textSecondary
-            }
+        Row {
+            id: pillRow
+            x: 3
+            y: 3
+            height: parent.height - 6
+            spacing: 2
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.theme.previewIndex = -1;
-                    root.theme.setWallpaperMode();
+            Repeater {
+                id: pillRepeater
+                model: pillTrack.allCategories
+
+                Rectangle {
+                    id: catPill
+                    required property var modelData
+                    required property int index
+                    readonly property bool isSel: root.selectedFamily === modelData
+
+                    height: parent.height
+                    implicitWidth: pillText.implicitWidth + 14
+                    radius: 6
+                    color: !isSel && pillHover.hovered ? root.theme.bgHover : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    HoverHandler { id: pillHover }
+
+                    Text {
+                        id: pillText
+                        anchors.centerIn: parent
+                        text: catPill.modelData
+                        font.family: root.font
+                        font.pixelSize: Style.px(10)
+                        font.bold: catPill.isSel
+                        color: catPill.isSel ? root.theme.accentPrimary : root.theme.textSecondary
+
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.theme.previewIndex = -1;
+                            root.selectedFamily = catPill.modelData;
+                            if (catPill.modelData === "Wallpaper") {
+                                const keys = root.theme.wallpaperThemes ? Object.keys(root.theme.wallpaperThemes) : [];
+                                if (keys.length <= 1) {
+                                    root.theme.setWallpaperMode();
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

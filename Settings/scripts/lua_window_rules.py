@@ -230,6 +230,7 @@ def parse_all_rules():
             "effectPills": format_effect_pills(blk["rule_type"], effects),
             "activeOpacity": active_op,
             "inactiveOpacity": inactive_op,
+            "rawLua": blk["text"],
         })
     return rules
 
@@ -372,8 +373,16 @@ def save_rule(json_str):
         return {"status": "error", "message": str(e)}
 
     orig_name = str(payload.get("originalName", "")).strip()
+    raw_lua = str(payload.get("rawLua", "")).strip()
     new_name = str(payload.get("name", "")).strip()
-    if not new_name:
+
+    if raw_lua:
+        if not re.search(r"hl\.(?:window_rule|layer_rule)\s*\(\s*\{", raw_lua):
+            return {"status": "error", "message": "Lua rule must contain hl.window_rule({...}) or hl.layer_rule({...})"}
+        if not new_name:
+            m_name = re.search(r'\bname\s*=\s*"([^"]+)"', raw_lua)
+            new_name = m_name.group(1).strip() if m_name else (orig_name or "custom-rule")
+    elif not new_name:
         return {"status": "error", "message": "Rule name is required"}
 
     path = get_target_file()
@@ -393,7 +402,11 @@ def save_rule(json_str):
             break
 
     disabled = target_blk["disabled"] if target_blk else not bool(payload.get("enabled", True))
-    new_block_lines = build_lua_rule_block(payload, disabled=disabled)
+    if raw_lua:
+        prefix = DISABLED_PREFIX if disabled else ""
+        new_block_lines = [f"{prefix}{ln}" for ln in raw_lua.splitlines()]
+    else:
+        new_block_lines = build_lua_rule_block(payload, disabled=disabled)
 
     if target_blk:
         lines[target_blk["start"] : target_blk["end"] + 1] = new_block_lines

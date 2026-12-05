@@ -63,6 +63,10 @@ Item {
 
     /* New Keybinding State (Adding new shortcut) */
     property bool isAddingKeybind: false
+    property bool addLuaMode: false
+    property string addRawLua: ""
+    property bool editLuaMode: false
+    property string editRawLua: ""
     property string addName: ""
     property string addDispatcher: "exec"
     property string addCustomDisp: ""
@@ -275,6 +279,47 @@ Item {
         root.editKey = item.key;
         root.isCapturingKey = false;
         root.isAddingKeybind = false;
+        root.editLuaMode = false;
+        root.editRawLua = root.buildLuaBindFromEdit();
+    }
+
+    function buildLuaBind(modsArr, keyStr, disp, arg, desc) {
+        const cleanKey = (keyStr || "").trim() || "Return";
+        const combo = (modsArr && modsArr.length > 0) ? (modsArr.join(" + ") + " + " + cleanKey) : cleanKey;
+        const esc = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        const d = (disp || "exec").trim();
+        const a = (arg || "").trim();
+        let rhs = "";
+        if (d === "exec") rhs = 'hl.dsp.exec_cmd("' + esc(a) + '")';
+        else if (d === "killactive" || d === "closewindow") rhs = "hl.dsp.window.close()";
+        else if (d === "togglefloating") rhs = 'hl.dsp.window.float({ action = "toggle" })';
+        else if (d === "fullscreen") rhs = 'hl.dsp.window.fullscreen({ action = "toggle" })';
+        else if (d === "togglesplit") rhs = 'hl.dsp.layout("togglesplit")';
+        else if (d === "workspace" && a) rhs = "hl.dsp.focus({ workspace = " + (/^-?\d+$/.test(a) ? a : '"' + esc(a) + '"') + " })";
+        else rhs = 'hl.dsp.exec_cmd("' + esc(a || d) + '")';
+        const line = 'hl.bind("' + esc(combo) + '", ' + rhs + ")";
+        const cleanDesc = (desc || "").trim();
+        return cleanDesc ? ("-- " + cleanDesc + "\n" + line) : line;
+    }
+
+    function buildLuaBindFromEdit() {
+        let mods = [];
+        if (root.editSuper) mods.push("SUPER");
+        if (root.editCtrl) mods.push("CTRL");
+        if (root.editAlt) mods.push("ALT");
+        if (root.editShift) mods.push("SHIFT");
+        const disp = root.editDispatcher === "custom" ? (root.editCustomDisp.trim() || "exec") : root.editDispatcher;
+        return root.buildLuaBind(mods, root.editKey, disp, root.editArg, root.editName);
+    }
+
+    function buildLuaBindFromAdd() {
+        let mods = [];
+        if (root.addSuper) mods.push("SUPER");
+        if (root.addCtrl) mods.push("CTRL");
+        if (root.addAlt) mods.push("ALT");
+        if (root.addShift) mods.push("SHIFT");
+        const disp = root.addDispatcher === "custom" ? (root.addCustomDisp.trim() || "exec") : root.addDispatcher;
+        return root.buildLuaBind(mods, root.addKey, disp, root.addArg, root.addName);
     }
 
     function getEditPreviewPills() {
@@ -302,8 +347,7 @@ Item {
     }
 
     function applyEditedKeybind() {
-        if (!root.editingItem || !root.editKey.trim()) return;
-
+        if (!root.editingItem) return;
         const oldItem = root.editingItem;
 
         let oldMods = [];
@@ -312,6 +356,22 @@ Item {
         if (oldItem.modmask & 8) oldMods.push("ALT");
         if (oldItem.modmask & 1) oldMods.push("SHIFT");
         const oldModStr = oldMods.join(" ");
+
+        if (root.editLuaMode) {
+            const raw = root.editRawLua.trim();
+            if (!raw) return;
+            root.editingUid = -1;
+            root.editingItem = null;
+            root.isCapturingKey = false;
+            root.confirmingUnbindUid = -1;
+            root.editLuaMode = false;
+            root.showToast("Lua keybind updated");
+            rebindProc.command = ["python3", root.scriptPath, "save_lua", oldModStr, oldItem.key, raw];
+            rebindProc.running = true;
+            return;
+        }
+
+        if (!root.editKey.trim()) return;
 
         let newMods = [];
         if (root.editSuper) newMods.push("SUPER");
@@ -398,6 +458,18 @@ Item {
     }
 
     function saveNewKeybind() {
+        if (root.addLuaMode) {
+            const raw = root.addRawLua.trim();
+            if (!raw) return;
+            rebindProc.command = ["python3", root.scriptPath, "save_lua", "", "", raw];
+            rebindProc.running = true;
+            root.showToast("Lua keybind added");
+            root.isAddingKeybind = false;
+            root.isCapturingAddKey = false;
+            root.addLuaMode = false;
+            root.addRawLua = "";
+            return;
+        }
         if (!root.addKey.trim()) return;
 
         let mods = [];
@@ -631,5 +703,13 @@ Item {
             root: root
         }
     }
-    /* Non-intrusive bottom feedback toast */
+
+    /* Add / Edit Keybinding Modals (always centered in viewport) */
+    KeyboardAddKeybindFormDrawer {
+        root: root
+    }
+
+    KeyboardShortcutEditDrawer {
+        root: root
+    }
 }

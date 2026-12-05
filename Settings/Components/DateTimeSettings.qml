@@ -138,9 +138,8 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            ActionButton {
-                label: "Refresh"
-                btnHeight: 32
+            MiniIconButton {
+                iconText: "󰑐"
                 onClicked: {
                     root.refreshStatus();
                     Style.notify("Date & time status refreshed");

@@ -75,6 +75,7 @@ Singleton {
     property int input_width: 300
     property int input_height: 56
     property int input_outline_thickness: 3
+    property int input_radius: 14
     property string input_placeholder: "Password"
     property int input_pos_x: 0
     property int input_pos_y: 0
@@ -86,7 +87,8 @@ Singleton {
 
     // Master list of available lockscreen building block modules
     readonly property var availableModuleDefs: [
-        { type: "auth",       name: "User & Password",   icon: "󰌾", desc: "User profile avatar, username, and password entry" },
+        { type: "user",       name: "User Profile",      icon: "󰀄", desc: "User profile avatar and username" },
+        { type: "password",   name: "Password Input",    icon: "󰌾", desc: "Password entry box and unlock status" },
         { type: "statusInfo", name: "Keyboard & Uptime", icon: "󰌌", desc: "Keyboard layout and system uptime pill" },
         { type: "clock",      name: "Clock & Date",      icon: "", desc: "Large digital clock with day and date" },
         { type: "weather",    name: "Weather",           icon: "󰖐", desc: "Live weather conditions, temperature and summary" },
@@ -104,7 +106,8 @@ Singleton {
 
     readonly property var defaultModules: [
         { id: "clock_1", type: "clock", name: "Clock & Date", enabled: true, halign: "left", valign: "top", position_x: 48, position_y: -44, color: "$text", fontSize: 90, clockFormat: "24h", showDate: true, showCard: false },
-        { id: "auth_1", type: "auth", name: "User & Password", enabled: true, halign: "center", valign: "center", position_x: 0, position_y: -85, color: "$accent" },
+        { id: "user_1", type: "user", name: "User Profile", enabled: true, halign: "center", valign: "center", position_x: 0, position_y: -115, color: "$accent", showCard: false },
+        { id: "password_1", type: "password", name: "Password Input", enabled: true, halign: "center", valign: "center", position_x: 0, position_y: -15, color: "$accent", showCard: false },
         { id: "weather_1", type: "weather", name: "Weather", enabled: true, halign: "left", valign: "bottom", position_x: 36, position_y: 32, color: "$color10", displayMode: "detailed", showCard: true },
         { id: "media_1", type: "media", name: "Media Player", enabled: true, halign: "center", valign: "bottom", position_x: 0, position_y: 32, color: "$accent", showCard: true },
         { id: "status_1", type: "statusInfo", name: "Keyboard & Uptime", enabled: true, halign: "right", valign: "bottom", position_x: -36, position_y: 32, color: "$accent", showCard: true }
@@ -139,7 +142,8 @@ Singleton {
             }
         }
         let defaultY = 32;
-        if (rightBottomCount > 0 && mType !== "clock" && mType !== "media" && mType !== "auth") {
+        const isCenterAuth = (mType === "auth" || mType === "user" || mType === "password");
+        if (rightBottomCount > 0 && mType !== "clock" && mType !== "media" && !isCenterAuth) {
             defaultY = 32 + (rightBottomCount * 56);
         }
 
@@ -149,11 +153,11 @@ Singleton {
             type: mType,
             name: def.name,
             enabled: true,
-            showCard: (mType !== "clock" && mType !== "auth" && mType !== "customText"),
-            halign: (mType === "clock") ? "left" : ((mType === "media" || mType === "auth") ? "center" : "right"),
-            valign: (mType === "clock") ? "top" : ((mType === "auth") ? "center" : "bottom"),
-            position_x: (mType === "clock") ? 48 : ((mType === "media" || mType === "auth") ? 0 : -36),
-            position_y: (mType === "clock") ? -44 : ((mType === "auth") ? 0 : defaultY),
+            showCard: (mType !== "clock" && !isCenterAuth && mType !== "customText"),
+            halign: (mType === "clock") ? "left" : ((mType === "media" || isCenterAuth) ? "center" : "right"),
+            valign: (mType === "clock") ? "top" : (isCenterAuth ? "center" : "bottom"),
+            position_x: (mType === "clock") ? 48 : ((mType === "media" || isCenterAuth) ? 0 : -36),
+            position_y: (mType === "clock") ? -44 : (isCenterAuth ? 0 : defaultY),
             color: (mType === "clock") ? "$text" : "$accent",
             fontSize: (mType === "clock") ? 90 : 13
         };
@@ -174,6 +178,21 @@ Singleton {
             newMod.valign = "center";
             newMod.position_x = 0;
             newMod.position_y = -85;
+        } else if (mType === "user") {
+            newMod.halign = "center";
+            newMod.valign = "center";
+            newMod.position_x = 0;
+            newMod.position_y = -115;
+            newMod.showAvatar = true;
+            newMod.avatarSize = 96;
+            newMod.showUsername = true;
+            newMod.usernamePosition = "below";
+            newMod.fontSize = 20;
+        } else if (mType === "password") {
+            newMod.halign = "center";
+            newMod.valign = "center";
+            newMod.position_x = 0;
+            newMod.position_y = -15;
         } else if (mType === "notifications") {
             newMod.halign = "left";
             newMod.valign = "center";
@@ -318,6 +337,7 @@ Singleton {
         root.input_width = 300;
         root.input_height = 56;
         root.input_outline_thickness = 3;
+        root.input_radius = 14;
         root.input_placeholder = "Password";
         root.input_pos_x = 0;
         root.input_pos_y = 0;
@@ -355,6 +375,7 @@ Singleton {
         if (cfg.input_width !== undefined) root.input_width = Number(cfg.input_width) || 300;
         if (cfg.input_height !== undefined) root.input_height = Number(cfg.input_height) || 56;
         if (cfg.input_outline_thickness !== undefined) root.input_outline_thickness = Number(cfg.input_outline_thickness) || 3;
+        if (cfg.input_radius !== undefined) root.input_radius = Math.max(0, Math.min(40, Number(cfg.input_radius)));
         if (cfg.input_placeholder !== undefined) root.input_placeholder = cfg.input_placeholder;
         if (cfg.input_pos_x !== undefined) root.input_pos_x = Number(cfg.input_pos_x) || 0;
         if (cfg.input_pos_y !== undefined) root.input_pos_y = Number(cfg.input_pos_y) || 0;
@@ -437,6 +458,7 @@ Singleton {
             input_width: root.input_width,
             input_height: root.input_height,
             input_outline_thickness: root.input_outline_thickness,
+            input_radius: root.input_radius,
             input_placeholder: root.input_placeholder,
             input_pos_x: root.input_pos_x,
             input_pos_y: root.input_pos_y,

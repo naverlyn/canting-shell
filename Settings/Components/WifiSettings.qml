@@ -333,19 +333,10 @@ Item {
                             Layout.fillWidth: true
                         }
 
-                        Text {
-                            text: WifiService.isScanning ? "Scanning..." : "Refresh"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            font.bold: true
-                            color: WifiService.isScanning ? root.theme.textMuted : root.theme.accentPrimary
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: WifiService.isScanning ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                enabled: !WifiService.isScanning
-                                onClicked: WifiService.scan(true)
-                            }
+                        MiniIconButton {
+                            iconText: "󰑐"
+                            btnEnabled: !WifiService.isScanning
+                            onClicked: WifiService.scan(true)
                         }
                     }
 
@@ -508,46 +499,20 @@ Item {
                                     }
 
                                     // Forget all button (2-step confirm)
-                                    Rectangle {
+                                    ActionButton {
                                         visible: WifiService.savedConnectionList.length > 0
-                                        Layout.preferredWidth: forgetAllText.implicitWidth + 18
-                                        Layout.preferredHeight: 28
-                                        Layout.alignment: Qt.AlignVCenter
-                                        radius: 7
-                                        color: root.confirmForgetAll
-                                            ? root.theme.accentRed
-                                            : (forgetAllHov.hovered
-                                                ? Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.16)
-                                                : Qt.rgba(root.theme.accentRed.r, root.theme.accentRed.g, root.theme.accentRed.b, 0.08))
-                                        border.color: root.theme.accentRed
-                                        border.width: 1
-                                        Behavior on color { ColorAnimation { duration: 120 } }
-                                        Behavior on Layout.preferredWidth { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                                        HoverHandler { id: forgetAllHov }
-
-                                        Text {
-                                            id: forgetAllText
-                                            anchors.centerIn: parent
-                                            text: root.confirmForgetAll ? "Confirm forget all?" : "Forget all"
-                                            color: root.confirmForgetAll ? root.theme.bgBase : root.theme.accentRed
-                                            font.family: root.font
-                                            font.pixelSize: Style.px(11)
-                                            font.bold: true
-                                        }
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                if (!root.confirmForgetAll) {
-                                                    root.confirmForgetAll = true;
-                                                    forgetAllResetTimer.restart();
-                                                } else {
-                                                    root.confirmForgetAll = false;
-                                                    forgetAllResetTimer.stop();
-                                                    WifiService.forgetAll();
-                                                    root.expandedSsid = "";
-                                                }
+                                        label: root.confirmForgetAll ? "Confirm forget all?" : "Forget all"
+                                        danger: true
+                                        btnHeight: 28
+                                        onClicked: {
+                                            if (!root.confirmForgetAll) {
+                                                root.confirmForgetAll = true;
+                                                forgetAllResetTimer.restart();
+                                            } else {
+                                                root.confirmForgetAll = false;
+                                                forgetAllResetTimer.stop();
+                                                WifiService.forgetAll();
+                                                root.expandedSsid = "";
                                             }
                                         }
                                     }

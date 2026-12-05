@@ -11,11 +11,22 @@ PanelWindow {
   required property int delaySeconds
   required property int countdownRemaining
   required property bool annotateSwappy
+  required property bool recordMode
+  required property bool isRecording
+  required property int recordingSeconds
 
   signal closeRequested()
   signal captureRequested(string mode)
   signal cycleDelayRequested()
   signal toggleAnnotateRequested()
+  signal toggleRecordModeRequested()
+  signal stopRecordingRequested()
+
+  function formatElapsed(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
 
   visible: true
   focusable: true
@@ -82,16 +93,20 @@ PanelWindow {
         hudWin.captureRequested("region");
       } else if (event.key === Qt.Key_2) {
         event.accepted = true;
-        hudWin.captureRequested("window");
-      } else if (event.key === Qt.Key_3) {
+        hudWin.captureRequested(hudWin.recordMode ? "screen" : "window");
+      } else if (event.key === Qt.Key_3 && !hudWin.recordMode) {
         event.accepted = true;
         hudWin.captureRequested("screen");
-      } else if (event.key === Qt.Key_A) {
+      } else if (event.key === Qt.Key_A && !hudWin.recordMode) {
         event.accepted = true;
         hudWin.toggleAnnotateRequested();
-      } else if (event.key === Qt.Key_D) {
+      } else if (event.key === Qt.Key_D && !hudWin.recordMode) {
         event.accepted = true;
         hudWin.cycleDelayRequested();
+      } else if (event.key === Qt.Key_R) {
+        event.accepted = true;
+        if (hudWin.isRecording) hudWin.stopRecordingRequested();
+        else hudWin.toggleRecordModeRequested();
       }
     }
 
@@ -105,6 +120,7 @@ PanelWindow {
         spacing: 8
 
         ScreenshotPillButton {
+          visible: !hudWin.recordMode && !hudWin.isRecording
           theme: hudWin.theme
           font: hudWin.font
           text: hudWin.delaySeconds > 0 ? ("󰔛 " + hudWin.delaySeconds + "s") : "󰔛 0s"
@@ -113,11 +129,30 @@ PanelWindow {
         }
 
         ScreenshotPillButton {
+          visible: !hudWin.recordMode && !hudWin.isRecording
           theme: hudWin.theme
           font: hudWin.font
           text: "󰏫 Annotate"
           active: hudWin.annotateSwappy
           onTriggered: hudWin.toggleAnnotateRequested()
+        }
+
+        ScreenshotPillButton {
+          visible: !hudWin.isRecording
+          theme: hudWin.theme
+          font: hudWin.font
+          text: hudWin.recordMode ? "󰄀 Photo" : "󰑋 Record"
+          active: hudWin.recordMode
+          onTriggered: hudWin.toggleRecordModeRequested()
+        }
+
+        ScreenshotPillButton {
+          visible: hudWin.isRecording
+          theme: hudWin.theme
+          font: hudWin.font
+          text: "󰓛 Stop " + hudWin.formatElapsed(hudWin.recordingSeconds)
+          active: true
+          onTriggered: hudWin.stopRecordingRequested()
         }
 
         Item { Layout.fillWidth: true }
@@ -153,6 +188,7 @@ PanelWindow {
         }
 
         ScreenshotActionButton {
+          visible: !hudWin.recordMode
           theme: hudWin.theme
           font: hudWin.font
           iconText: "󰖯"
@@ -164,9 +200,9 @@ PanelWindow {
         ScreenshotActionButton {
           theme: hudWin.theme
           font: hudWin.font
-          iconText: "󰹑"
-          label: "Screen"
-          shortcutHint: "3"
+          iconText: hudWin.recordMode ? "󰑋" : "󰹑"
+          label: hudWin.recordMode ? "Record Screen" : "Screen"
+          shortcutHint: hudWin.recordMode ? "2" : "3"
           onTriggered: hudWin.captureRequested("screen")
         }
       }

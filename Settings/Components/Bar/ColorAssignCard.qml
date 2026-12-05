@@ -103,16 +103,14 @@ ColumnLayout {
                             width: implicitWidth
                             height: implicitHeight
                             radius: 8
-                            scale: sRoleMouse.pressed ? 0.94 : (sRoleHover.hovered ? 1.05 : 1.0)
+                            scale: sRoleMouse.pressed ? 0.95 : (sRoleHover.hovered ? 1.02 : 1.0)
                             color: isChosen
-                                ? root.theme.bgSelected
-                                : (sRoleHover.hovered ? root.theme.bgHover : root.theme.bgBase)
-                            border.color: isChosen || sRoleHover.hovered ? roleCol : root.theme.bgBorder
-                            border.width: isChosen ? 1.5 : 1
+                                ? Style.withAlpha(roleCol, sRoleHover.hovered ? 0.24 : 0.16)
+                                : (sRoleHover.hovered ? Style.withAlpha(root.theme.textPrimary, 0.14) : Style.withAlpha(root.theme.textPrimary, 0.08))
+                            border.width: 0
 
                             Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                             Behavior on color { ColorAnimation { duration: 140 } }
-                            Behavior on border.color { ColorAnimation { duration: 140 } }
 
                             HoverHandler { id: sRoleHover }
 

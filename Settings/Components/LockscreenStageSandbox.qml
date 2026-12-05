@@ -23,13 +23,14 @@ import "../../Lockscreen"
 import "Lockscreen"
 import "../../Lockscreen/Modules"
 import "LockscreenEditor"
+import "./Common"
 import "../../ThemeSwitcher"
 
 Rectangle {
     id: stageRoot
 
     property var theme: Theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
     property var textBlocks: []
     property int selectedIndex: -1
     property bool hasUnsavedMoves: false
@@ -38,7 +39,7 @@ Rectangle {
     readonly property bool hasAuthModule: {
         if (!liveBlocks) return false;
         for (let i = 0; i < liveBlocks.length; i++) {
-            if (liveBlocks[i] && liveBlocks[i].type === "auth") return true;
+            if (liveBlocks[i] && (liveBlocks[i].type === "auth" || liveBlocks[i].type === "password")) return true;
         }
         return false;
     }

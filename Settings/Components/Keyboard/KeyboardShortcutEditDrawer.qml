@@ -5,35 +5,165 @@ import Quickshell
 import Quickshell.Io
 import "../.."
 import "../Common"
+import ".."
 
-Rectangle {
+SettingsModal {
     required property var root
-    required property var rowItem
-    required property var mainRowRect
-    required property var modelData
     id: editDrawer
-    width: parent ? parent.width : 0
-    implicitHeight: rowItem.isEditing ? (drawerCol.implicitHeight + 20) : 0
-    visible: opacity > 0 || implicitHeight > 0
-    opacity: rowItem.isEditing ? 1.0 : 0.0
-    radius: 8
-    color: root.theme.bgBase
-    border.color: root.theme.accentPrimary
-    border.width: 1
-    clip: true
+    modalWidth: 720
+    modalPadding: 20
+    contentSpacing: 10
+    modalOpen: root.editingItem !== null && root.editingUid !== -1
 
-    Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 160 } }
+    readonly property bool isConfirmingUnbind: root.editingItem !== null && root.confirmingUnbindUid === root.editingItem.uid
+
+    onClosed: {
+        root.editingUid = -1;
+        root.editingItem = null;
+        root.isCapturingKey = false;
+        root.confirmingUnbindUid = -1;
+    }
 
     ColumnLayout {
         id: drawerCol
-        anchors {
-            left: parent.left
-            right: parent.right
-            top: parent.top
-            margins: 10
-        }
+        Layout.fillWidth: true
         spacing: 10
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+
+            Text {
+                text: "Edit Keybinding"
+                font.family: root.font
+                font.pixelSize: Style.px(15)
+                font.bold: true
+                color: root.theme.textPrimary
+                Layout.fillWidth: true
+            }
+
+            Rectangle {
+                id: editModeTrack
+                readonly property int activeIdx: root.editLuaMode ? 1 : 0
+                implicitWidth: 124
+                height: 28
+                radius: 8
+                color: root.theme.bgBase
+                border.color: root.theme.bgBorder
+                border.width: 1
+
+                Rectangle {
+                    y: 3
+                    height: parent.height - 6
+                    width: (parent.width - 6 - 3) / 2
+                    x: 3 + editModeTrack.activeIdx * (width + 3)
+                    radius: 6
+                    color: root.theme.bgSelected
+                    border.color: root.theme.accentPrimary
+                    border.width: 1
+                    Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 3
+                    spacing: 3
+
+                    Repeater {
+                        model: [
+                            { label: "Form", lua: false },
+                            { label: "Lua",  lua: true }
+                        ]
+
+                        delegate: Rectangle {
+                            id: editMBtn
+                            required property var modelData
+                            readonly property bool isSel: root.editLuaMode === modelData.lua
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 6
+                            color: !isSel && editMHov.hovered ? root.theme.bgHover : "transparent"
+                            Behavior on color { ColorAnimation { duration: 120 } }
+
+                            HoverHandler { id: editMHov }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: editMBtn.modelData.label
+                                font.family: root.font
+                                font.pixelSize: Style.px(10)
+                                font.bold: editMBtn.isSel
+                                color: editMBtn.isSel ? root.theme.accentPrimary : root.theme.textSecondary
+                                Behavior on color { ColorAnimation { duration: 120 } }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (editMBtn.modelData.lua && !root.editLuaMode) {
+                                        root.editRawLua = root.buildLuaBindFromEdit();
+                                        root.editLuaMode = true;
+                                    } else if (!editMBtn.modelData.lua && root.editLuaMode) {
+                                        root.editLuaMode = false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /* Raw Lua Script Editor */
+        ColumnLayout {
+            visible: root.editLuaMode
+            Layout.fillWidth: true
+            spacing: 8
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 160
+                radius: 8
+                color: root.theme.bgBase
+                border.color: editRawLuaArea.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
+                border.width: editRawLuaArea.activeFocus ? 2 : 1
+                clip: true
+
+                ScrollView {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    clip: true
+
+                    TextArea {
+                        id: editRawLuaArea
+                        text: root.editRawLua
+                        font.family: Style.monoFont
+                        font.pixelSize: Style.px(12)
+                        color: root.theme.textPrimary
+                        selectionColor: root.theme.bgSelected
+                        selectedTextColor: root.theme.textPrimary
+                        wrapMode: TextEdit.NoWrap
+                        background: null
+                        onTextChanged: if (text !== root.editRawLua) root.editRawLua = text
+                    }
+                }
+            }
+
+            Text {
+                text: "Target: ~/.config/hypr/custom_keybinds.lua (replaces old bind live via hyprctl eval)"
+                font.family: root.font
+                font.pixelSize: Style.px(10)
+                color: root.theme.textMuted
+                Layout.fillWidth: true
+            }
+        }
+
+        /* Visual Form Wrapper */
+        ColumnLayout {
+            visible: !root.editLuaMode
+            Layout.fillWidth: true
+            spacing: 10
 
         /* Row 0: Keybinding Name / Label */
         RowLayout {
@@ -100,84 +230,19 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter
             }
 
-            Rectangle {
-                id: editActionSegmentTrack
-                implicitWidth: 400
+            AppDropdown {
+                theme: root.theme
+                font: root.font
                 Layout.fillWidth: true
-                height: 32
-                radius: 7
-                color: root.theme.bgBase
-                border.color: root.theme.bgBorder
-                border.width: 1
-                Layout.alignment: Qt.AlignVCenter
-
-                readonly property var options: root.editDispatcherOptions
-                readonly property int activeIdx: {
-                    for (let i = 0; i < options.length; i++) {
-                        if (options[i].val === root.editDispatcher) return i;
-                    }
-                    return 0;
-                }
-                readonly property real cellWidth: (width - 6 - ((options.length - 1) * 4)) / Math.max(1, options.length)
-
-                /* Sliding Pill */
-                Rectangle {
-                    y: 3
-                    height: parent.height - 6
-                    width: editActionSegmentTrack.cellWidth
-                    x: 3 + editActionSegmentTrack.activeIdx * (editActionSegmentTrack.cellWidth + 4)
-                    radius: 5
-                    color: root.theme.bgSelected
-                    border.color: root.theme.accentPrimary
-                    border.width: 1
-
-                    Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    spacing: 4
-
-                    Repeater {
-                        model: editActionSegmentTrack.options
-
-                        delegate: Rectangle {
-                            id: eSegBtn
-                            required property var modelData
-                            required property int index
-                            readonly property bool isSel: editActionSegmentTrack.activeIdx === index
-
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            radius: 5
-                            color: !isSel && eSegHover.hovered ? root.theme.bgHover : "transparent"
-                            Behavior on color { ColorAnimation { duration: 140 } }
-
-                            HoverHandler { id: eSegHover }
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: eSegBtn.modelData.name
-                                font.family: root.font
-                                font.pixelSize: Style.px(11)
-                                font.bold: eSegBtn.isSel
-                                color: eSegBtn.isSel ? root.theme.accentPrimary : root.theme.textPrimary
-                                opacity: eSegBtn.isSel || eSegHover.hovered ? 1.0 : 0.75
-                                Behavior on color { ColorAnimation { duration: 140 } }
-                                Behavior on opacity { NumberAnimation { duration: 140 } }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.editDispatcher = eSegBtn.modelData.val;
-                                }
-                            }
-                        }
-                    }
-                }
+                implicitHeight: 32
+                menuWidth: width
+                options: (root.editDispatcherOptions || []).map(o => ({
+                    desktop: String(o.val),
+                    name: String(o.name),
+                    desc: ""
+                }))
+                currentValue: String(root.editDispatcher || "exec")
+                onSelected: (val) => root.editDispatcher = val
             }
 
         }
@@ -447,41 +512,13 @@ Rectangle {
             }
 
             /* Record Shortcut Button */
-            Rectangle {
-                implicitWidth: recLabel.implicitWidth + 24
-                height: 32
-                radius: 7
-                color: root.isCapturingKey
-                    ? root.theme.accentPrimary
-                    : (recHover.hovered ? root.theme.bgHover : root.theme.bgBase)
-                border.color: root.isCapturingKey
-                    ? root.theme.accentPrimary
-                    : (recHover.hovered ? root.theme.textSecondary : root.theme.bgBorder)
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                HoverHandler { id: recHover }
-
-                Text {
-                    id: recLabel
-                    anchors.centerIn: parent
-                    text: root.isCapturingKey ? "Listening... (Esc cancels)" : "Record Key"
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: root.isCapturingKey ? root.theme.bgBase : (recHover.hovered ? root.theme.textPrimary : root.theme.textSecondary)
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.isCapturingKey = !root.isCapturingKey;
-                        if (root.isCapturingKey) {
-                            root.keyCaptureItemRef.forceActiveFocus();
-                        }
+            ActionButton {
+                label: root.isCapturingKey ? "Listening... (Esc cancels)" : "Record Key"
+                primary: root.isCapturingKey
+                onClicked: {
+                    root.isCapturingKey = !root.isCapturingKey;
+                    if (root.isCapturingKey) {
+                        root.keyCaptureItemRef.forceActiveFocus();
                     }
                 }
             }
@@ -524,115 +561,38 @@ Rectangle {
                 }
             }
         }
+        }
 
         /* Row 3: Action Buttons */
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: visible ? 30 : 0
+            Layout.preferredHeight: visible ? 32 : 0
             spacing: 8
-            visible: !rowItem.isConfirmingUnbind
+            visible: !editDrawer.isConfirmingUnbind
 
-            // Unbind Button (Text-only, danger hover)
-            Rectangle {
-                implicitWidth: delText.implicitWidth + 24
-                height: 30
-                radius: 7
-                color: delHover.hovered ? Qt.rgba(0.9, 0.2, 0.2, 0.15) : root.theme.bgBase
-                border.color: delHover.hovered ? Qt.rgba(0.9, 0.2, 0.2, 0.5) : root.theme.bgBorder
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                HoverHandler { id: delHover }
-
-                Text {
-                    id: delText
-                    anchors.centerIn: parent
-                    text: "Unbind"
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: delHover.hovered ? root.theme.accentRed : root.theme.textSecondary
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.confirmingUnbindUid = rowItem.modelData.uid
-                }
+            ActionButton {
+                label: "Unbind"
+                danger: true
+                onClicked: if (root.editingItem) root.confirmingUnbindUid = root.editingItem.uid
             }
 
             Item { Layout.fillWidth: true }
 
-            // Cancel
-            Rectangle {
-                implicitWidth: cancelText.implicitWidth + 24
-                height: 30
-                radius: 7
-                color: cancelHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                border.color: cancelHover.hovered ? root.theme.textSecondary : root.theme.bgBorder
-                border.width: 1
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                HoverHandler { id: cancelHover }
-
-                Text {
-                    id: cancelText
-                    anchors.centerIn: parent
-                    text: "Cancel"
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: cancelHover.hovered ? root.theme.textPrimary : root.theme.textSecondary
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.editingUid = -1;
-                        root.editingItem = null;
-                        root.isCapturingKey = false;
-                        root.confirmingUnbindUid = -1;
-                    }
+            ActionButton {
+                label: "Cancel"
+                onClicked: {
+                    root.editingUid = -1;
+                    root.editingItem = null;
+                    root.isCapturingKey = false;
+                    root.confirmingUnbindUid = -1;
                 }
             }
 
-            // Save & Apply
-            Rectangle {
-                implicitWidth: saveText.implicitWidth + 28
-                height: 30
-                radius: 7
-                readonly property bool canSave: root.editKey.trim().length > 0
-                color: canSave
-                    ? (saveHover.hovered ? Qt.lighter(root.theme.accentPrimary, 1.1) : root.theme.accentPrimary)
-                    : root.theme.bgSelected
-                opacity: canSave ? 1.0 : 0.5
-
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on opacity { NumberAnimation { duration: 140 } }
-
-                HoverHandler { id: saveHover }
-
-                Text {
-                    id: saveText
-                    anchors.centerIn: parent
-                    text: "Save & Apply"
-                    font.family: root.font
-                    font.pixelSize: Style.px(11)
-                    font.bold: true
-                    color: parent.canSave ? root.theme.bgBase : root.theme.textMuted
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: parent.canSave ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    enabled: parent.canSave
-                    onClicked: root.applyEditedKeybind()
-                }
+            ActionButton {
+                label: "Save & Apply"
+                primary: true
+                btnEnabled: root.editLuaMode ? root.editRawLua.trim().length > 0 : root.editKey.trim().length > 0
+                onClicked: root.applyEditedKeybind()
             }
         }
 
@@ -645,7 +605,7 @@ Rectangle {
             color: Qt.rgba(0.9, 0.2, 0.2, 0.1)
             border.color: Qt.rgba(0.9, 0.2, 0.2, 0.35)
             border.width: 1
-            visible: rowItem.isConfirmingUnbind
+            visible: editDrawer.isConfirmingUnbind
 
             RowLayout {
                 anchors.fill: parent
@@ -664,64 +624,20 @@ Rectangle {
 
                 Item { Layout.fillWidth: true }
 
-                // Cancel Button
-                Rectangle {
-                    implicitWidth: cancelPromptText.implicitWidth + 20
-                    height: 26
-                    radius: 6
-                    color: confCancelHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                    border.color: root.theme.bgBorder
-                    border.width: 1
-
-                    Behavior on color { ColorAnimation { duration: 140 } }
-
-                    HoverHandler { id: confCancelHover }
-
-                    Text {
-                        id: cancelPromptText
-                        anchors.centerIn: parent
-                        text: "Cancel"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: root.theme.textPrimary
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.confirmingUnbindUid = -1
-                    }
+                ActionButton {
+                    label: "Cancel"
+                    btnHeight: 28
+                    onClicked: root.confirmingUnbindUid = -1
                 }
 
-                // Confirm Yes Button
-                Rectangle {
-                    implicitWidth: yesBtnText.implicitWidth + 20
-                    height: 26
-                    radius: 6
-                    color: confYesHover.hovered ? Qt.darker(root.theme.accentRed, 1.15) : root.theme.accentRed
-
-                    Behavior on color { ColorAnimation { duration: 140 } }
-
-                    HoverHandler { id: confYesHover }
-
-                    Text {
-                        id: yesBtnText
-                        anchors.centerIn: parent
-                        text: "Yes, Unbind"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: "#ffffff"
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.confirmingUnbindUid = -1;
-                            root.deleteKeybind(rowItem.modelData);
-                        }
+                ActionButton {
+                    label: "Yes, Unbind"
+                    danger: true
+                    btnHeight: 28
+                    onClicked: {
+                        const target = root.editingItem;
+                        root.confirmingUnbindUid = -1;
+                        if (target) root.deleteKeybind(target);
                     }
                 }
             }

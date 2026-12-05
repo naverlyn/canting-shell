@@ -23,7 +23,7 @@ Item {
     id: root
     property alias queryProcRef: queryProc
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     /* Animation State */
     property bool animationsEnabled: true
@@ -473,7 +473,7 @@ Item {
         testProc.command = ["python3", root.scriptPath, "test", JSON.stringify(payload)];
         testProc.running = true;
         root.triggerPreview();
-        root.showStatus("Testing motion on Hyprland — observe popup and transitions");
+        root.showStatus("Testing motion on Hyprland, observe popup and transitions");
     }
 
     /* Filtered Presets List */

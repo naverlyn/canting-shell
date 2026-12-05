@@ -99,7 +99,7 @@ ColumnLayout {
                             ActionButton {
                                 label: root.daemonRunning ? "Stop Daemon" : "Start Daemon"
                                 danger: root.daemonRunning
-                                btnHeight: 30
+                                btnHeight: 32
                                 onClicked: {
                                     if (root.daemonRunning) {
                                         root.stopDaemon();
@@ -109,9 +109,8 @@ ColumnLayout {
                                 }
                             }
 
-                            ActionButton {
-                                label: "Refresh"
-                                btnHeight: 30
+                            MiniIconButton {
+                                iconText: "󰑐"
                                 onClicked: root.queryStatus()
                             }
                         }
@@ -208,7 +207,7 @@ ColumnLayout {
                         // Test Copy button
                         ActionButton {
                             label: "Test Copy Snippet"
-                            btnHeight: 30
+                            btnHeight: 32
                             onClicked: root.testCopy()
                         }
                     }
@@ -373,9 +372,8 @@ ColumnLayout {
                                 }
                             }
 
-                            ActionButton {
-                                label: "Copy"
-                                btnHeight: 26
+                            MiniIconButton {
+                                iconText: "󰆏"
                                 onClicked: {
                                     testCopyProc.command = ["wl-copy", "qs ipc call clipboard toggle"];
                                     testCopyProc.running = true;

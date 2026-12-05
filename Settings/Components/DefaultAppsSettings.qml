@@ -26,7 +26,7 @@ import "./DefaultApps"
 Item {
     id: root
     property var theme
-    property string font: "Lato Nerd Font"
+    property string font: Style.font
 
     /* Current active defaults tracked live */
     property string currentBrowser: "brave-browser.desktop"

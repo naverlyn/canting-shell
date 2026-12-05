@@ -493,14 +493,14 @@ ColumnLayout {
 
                                     ActionButton {
                                         label: "Cancel"
-                                        btnHeight: 26
+                                        btnHeight: 28
                                         onClicked: root.confirmDeleteId = ""
                                     }
 
                                     ActionButton {
                                         label: "Delete"
                                         danger: true
-                                        btnHeight: 26
+                                        btnHeight: 28
                                         onClicked: root.deleteSnapshot(snapItemCard.modelData.id)
                                     }
                                 }
@@ -534,7 +534,7 @@ ColumnLayout {
                             text: root.snapshots.length === 0
                                 ? "No snapshots yet. Click 'Quick Snapshot' above to save your current setup."
                                 : (root.activeFilter === "safety"
-                                    ? "No safety backups yet — they are created automatically before any restore or reset."
+                                    ? "No safety backups yet, they are created automatically before any restore or reset."
                                     : "No manual snapshots match this filter.")
                             font.family: root.font
                             font.pixelSize: Style.px(11)

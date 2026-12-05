@@ -181,30 +181,6 @@ ColumnLayout {
 
             RowDivider {}
 
-            // Show User Profile Toggle
-            SettingToggleRow {
-                title: "Show User Profile"
-                checked: root.showUser
-                onToggled: (st) => {
-                    root.showUser = st;
-                    root.scheduleSave();
-                }
-            }
-
-            RowDivider {}
-
-            // Show Media Player Toggle
-            SettingToggleRow {
-                title: "Show Media Player"
-                checked: root.showMedia
-                onToggled: (st) => {
-                    root.showMedia = st;
-                    root.scheduleSave();
-                }
-            }
-
-            RowDivider {}
-
             // Placeholder Text Input (Refined Libadwaita styling)
             PreferenceRow {
                 title: "Placeholder Text"
@@ -287,54 +263,15 @@ ColumnLayout {
 
             RowDivider {}
 
-            // Input Box Horizontal Position (X)
+            // Input Box Corner Radius
             SettingSliderRow {
-                title: "Center Offset X"
-                minVal: -960
-                maxVal: 960
+                title: "Input Corner Radius"
+                minVal: 0
+                maxVal: 40
                 unit: "px"
-                value: root.inputPosX
+                value: root.inputRadius
                 onValueModified: (val) => {
-                    root.inputPosX = val;
-                    root.scheduleSave();
-                }
-            }
-
-            RowDivider {}
-
-            // Input Box Vertical Position (Y)
-            SettingSliderRow {
-                title: "Center Offset Y"
-                minVal: -540
-                maxVal: 540
-                unit: "px"
-                value: root.inputPosY
-                onValueModified: (val) => {
-                    root.inputPosY = val;
-                    root.scheduleSave();
-                }
-            }
-
-            RowDivider {}
-
-            // Fade on Empty
-            SettingToggleRow {
-                title: "Fade on Empty"
-                checked: root.inputFadeOnEmpty
-                onToggled: (st) => {
-                    root.inputFadeOnEmpty = st;
-                    root.scheduleSave();
-                }
-            }
-
-            RowDivider {}
-
-            // Center Password Dots
-            SettingToggleRow {
-                title: "Center Password Dots"
-                checked: root.inputDotsCenter
-                onToggled: (st) => {
-                    root.inputDotsCenter = st;
+                    root.inputRadius = val;
                     root.scheduleSave();
                 }
             }

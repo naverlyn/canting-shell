@@ -304,8 +304,8 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                ActionButton {
-                    label: "Refresh"
+                MiniIconButton {
+                    iconText: "󰑐"
                     btnEnabled: !root.fontsLoading
                     onClicked: {
                         root.loadInstalledFonts();

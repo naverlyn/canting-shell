@@ -147,57 +147,14 @@ Rectangle {
                     spacing: 8
                     Layout.alignment: Qt.AlignVCenter
 
-                    Rectangle {
-                        implicitWidth: randBtnText.implicitWidth + 20
-                        height: 28
-                        radius: 6
-                        color: randHover.hovered ? root.theme.bgHover : root.theme.bgSelected
-                        border.color: root.theme.bgBorder
-                        border.width: 1
-
-                        HoverHandler { id: randHover }
-
-                        Text {
-                            id: randBtnText
-                            anchors.centerIn: parent
-                            text: "Random"
-                            font.family: root.font
-                            font.pixelSize: Style.px(11)
-                            font.bold: true
-                            color: root.theme.textPrimary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.selectRandomWallpaper()
-                        }
+                    MiniIconButton {
+                        iconText: "󰒟"
+                        onClicked: root.selectRandomWallpaper()
                     }
 
-                    Rectangle {
-                        implicitWidth: rescanBtnText.implicitWidth + 20
-                        height: 28
-                        radius: 6
-                        color: rescanHov.hovered ? root.theme.bgHover : "transparent"
-                        border.color: root.theme.bgBorder
-                        border.width: 1
-
-                        HoverHandler { id: rescanHov }
-
-                        Text {
-                            id: rescanBtnText
-                            anchors.centerIn: parent
-                            text: "Rescan"
-                            font.family: root.font
-                            font.pixelSize: Style.px(11)
-                            color: root.theme.textSecondary
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: WallpaperService.rescan()
-                        }
+                    MiniIconButton {
+                        iconText: "󰑐"
+                        onClicked: WallpaperService.rescan()
                     }
                 }
 
@@ -282,7 +239,7 @@ Rectangle {
                     implicitWidth: Math.max(260, dispSegRow.implicitWidth + 6)
                     Layout.preferredWidth: implicitWidth
                     height: 30
-                    radius: 7
+                    radius: 8
                     color: root.theme.bgBase
                     border.color: root.theme.bgBorder
                     border.width: 1
@@ -307,7 +264,7 @@ Rectangle {
                         height: parent.height - 6
                         width: dispSegmentTrack.activeBtn ? dispSegmentTrack.activeBtn.width : 0
                         x: dispSegmentTrack.activeBtn ? (3 + dispSegmentTrack.activeBtn.x) : 3
-                        radius: 5
+                        radius: 6
                         color: root.theme.bgSelected
                         border.color: root.theme.accentPrimary
                         border.width: 1
@@ -336,7 +293,7 @@ Rectangle {
                                 Layout.preferredWidth: implicitWidth
                                 Layout.minimumWidth: implicitWidth
                                 Layout.fillHeight: true
-                                radius: 5
+                                radius: 6
                                 color: !isSel && dispSegHover.hovered ? root.theme.bgHover : "transparent"
                                 Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -349,7 +306,7 @@ Rectangle {
                                     font.family: root.font
                                     font.pixelSize: Style.px(11)
                                     font.bold: dispSegBtn.isSel
-                                    color: dispSegBtn.isSel ? root.theme.textPrimary : root.theme.textSecondary
+                                    color: dispSegBtn.isSel ? root.theme.accentPrimary : root.theme.textSecondary
                                 }
 
                                 MouseArea {
@@ -410,7 +367,7 @@ Rectangle {
                     id: typeSegmentTrack
                     implicitWidth: 260
                     height: 30
-                    radius: 7
+                    radius: 8
                     color: root.theme.bgBase
                     border.color: root.theme.bgBorder
                     border.width: 1
@@ -431,7 +388,7 @@ Rectangle {
                         height: parent.height - 6
                         width: typeSegmentTrack.cellWidth
                         x: 3 + typeSegmentTrack.activeIdx * (typeSegmentTrack.cellWidth + 4)
-                        radius: 5
+                        radius: 6
                         color: root.theme.bgSelected
                         border.color: root.theme.accentPrimary
                         border.width: 1
@@ -460,7 +417,7 @@ Rectangle {
 
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: 5
+                                radius: 6
                                 color: !isSel && typeSegHover.hovered ? root.theme.bgHover : "transparent"
                                 Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -472,7 +429,7 @@ Rectangle {
                                     font.family: root.font
                                     font.pixelSize: Style.px(11)
                                     font.bold: typeSegBtn.isSel
-                                    color: typeSegBtn.isSel ? root.theme.textPrimary : root.theme.textSecondary
+                                    color: typeSegBtn.isSel ? root.theme.accentPrimary : root.theme.textSecondary
                                 }
 
                                 MouseArea {
@@ -681,15 +638,6 @@ Rectangle {
                         id: effectBtnRow
                         anchors.centerIn: parent
                         spacing: 6
-
-                        Text {
-                            text: "󰄛"
-                            font.family: root.font
-                            font.pixelSize: Style.px(12)
-                            color: effectPopup.opened
-                                ? root.theme.accentPrimary
-                                : ((WallpaperService.effectMode || "none") !== "none" ? root.theme.accentOrange : root.theme.textSecondary)
-                        }
 
                         Text {
                             text: {

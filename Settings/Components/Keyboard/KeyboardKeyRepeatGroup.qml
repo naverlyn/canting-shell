@@ -295,14 +295,21 @@ ColumnLayout {
                         height: 38
                         radius: 8
                         color: root.theme.bgBase
-                        border.color: testInput.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
+                        border.color: testInput.activeFocus
+                            ? root.theme.accentPrimary
+                            : (testFieldHover.hovered ? Style.withAlpha(root.theme.accentPrimary, 0.45) : root.theme.bgBorder)
                         border.width: testInput.activeFocus ? 2 : 1
                         Layout.alignment: Qt.AlignVCenter
+
+                        Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                        Behavior on border.width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+                        HoverHandler { id: testFieldHover }
 
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 12
-                            anchors.rightMargin: 10
+                            anchors.rightMargin: 8
                             spacing: 8
 
                             TextInput {
@@ -319,26 +326,19 @@ ColumnLayout {
                                     font.family: root.font
                                     font.pixelSize: Style.px(12)
                                     color: root.theme.textSecondary
-                                    visible: !testInput.text && !testInput.activeFocus
+                                    opacity: (!testInput.text && !testInput.activeFocus) ? 0.75 : 0.0
+                                    visible: opacity > 0.01
                                     anchors.verticalCenter: parent.verticalCenter
+                                    Behavior on opacity { NumberAnimation { duration: 140 } }
                                 }
                             }
 
-                            Text {
-                                text: "✕"
-                                font.family: root.font
-                                font.pixelSize: Style.px(13)
-                                color: clearMouse.containsMouse ? root.theme.textPrimary : root.theme.textSecondary
-                                visible: testInput.text.length > 0
-
-                                MouseArea {
-                                    id: clearMouse
-                                    anchors.fill: parent
-                                    anchors.margins: -4
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: testInput.text = ""
-                                }
+                            MiniIconButton {
+                                iconText: "󰅖"
+                                opacity: testInput.text.length > 0 ? 1.0 : 0.0
+                                visible: opacity > 0.01
+                                Behavior on opacity { NumberAnimation { duration: 140 } }
+                                onClicked: testInput.text = ""
                             }
                         }
                     }

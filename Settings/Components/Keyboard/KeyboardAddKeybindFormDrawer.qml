@@ -7,51 +7,159 @@ import "../.."
 import "../Common"
 import ".."
 
-Item {
+SettingsModal {
     required property var root
     id: self
-    Layout.fillWidth: true
-    implicitHeight: root.isAddingKeybind ? (addDrawerRect.implicitHeight + 12) : 0
-    visible: implicitHeight > 0
-    opacity: root.isAddingKeybind ? 1.0 : 0.0
-    clip: true
+    modalWidth: 700
+    modalPadding: 20
+    contentSpacing: 10
+    modalOpen: root.isAddingKeybind
 
-    Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 160 } }
+    onClosed: {
+        root.isAddingKeybind = false;
+        root.isCapturingAddKey = false;
+    }
 
-    Rectangle {
-        id: addDrawerRect
-        anchors {
-            top: parent.top
-            left: parent.left
-            right: parent.right
-            topMargin: 4
-            leftMargin: 8
-            rightMargin: 8
-        }
-        implicitHeight: addCol.implicitHeight + 20
-        radius: 8
-        color: root.theme.bgBase
-        border.color: root.theme.accentPrimary
-        border.width: 1
+    ColumnLayout {
+        id: addCol
+        Layout.fillWidth: true
+        spacing: 10
 
-        ColumnLayout {
-            id: addCol
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                margins: 10
-            }
+        RowLayout {
+            Layout.fillWidth: true
             spacing: 10
 
             Text {
                 text: "Create New Keybinding"
                 font.family: root.font
-                font.pixelSize: Style.px(13)
+                font.pixelSize: Style.px(15)
                 font.bold: true
                 color: root.theme.textPrimary
+                Layout.fillWidth: true
             }
+
+            Rectangle {
+                id: addModeTrack
+                readonly property int activeIdx: root.addLuaMode ? 1 : 0
+                implicitWidth: 124
+                height: 28
+                radius: 8
+                color: root.theme.bgBase
+                border.color: root.theme.bgBorder
+                border.width: 1
+
+                Rectangle {
+                    y: 3
+                    height: parent.height - 6
+                    width: (parent.width - 6 - 3) / 2
+                    x: 3 + addModeTrack.activeIdx * (width + 3)
+                    radius: 6
+                    color: root.theme.bgSelected
+                    border.color: root.theme.accentPrimary
+                    border.width: 1
+                    Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 3
+                    spacing: 3
+
+                    Repeater {
+                        model: [
+                            { label: "Form", lua: false },
+                            { label: "Lua",  lua: true }
+                        ]
+
+                        delegate: Rectangle {
+                            id: addMBtn
+                            required property var modelData
+                            readonly property bool isSel: root.addLuaMode === modelData.lua
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 6
+                            color: !isSel && addMHov.hovered ? root.theme.bgHover : "transparent"
+                            Behavior on color { ColorAnimation { duration: 120 } }
+
+                            HoverHandler { id: addMHov }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: addMBtn.modelData.label
+                                font.family: root.font
+                                font.pixelSize: Style.px(10)
+                                font.bold: addMBtn.isSel
+                                color: addMBtn.isSel ? root.theme.accentPrimary : root.theme.textSecondary
+                                Behavior on color { ColorAnimation { duration: 120 } }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (addMBtn.modelData.lua && !root.addLuaMode) {
+                                        if (root.addRawLua.trim() === "") root.addRawLua = root.buildLuaBindFromAdd();
+                                        root.addLuaMode = true;
+                                    } else if (!addMBtn.modelData.lua && root.addLuaMode) {
+                                        root.addLuaMode = false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /* Raw Lua Script Editor */
+        ColumnLayout {
+            visible: root.addLuaMode
+            Layout.fillWidth: true
+            spacing: 8
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 160
+                radius: 8
+                color: root.theme.bgBase
+                border.color: addRawLuaArea.activeFocus ? root.theme.accentPrimary : root.theme.bgBorder
+                border.width: addRawLuaArea.activeFocus ? 2 : 1
+                clip: true
+
+                ScrollView {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    clip: true
+
+                    TextArea {
+                        id: addRawLuaArea
+                        text: root.addRawLua
+                        font.family: Style.monoFont
+                        font.pixelSize: Style.px(12)
+                        color: root.theme.textPrimary
+                        selectionColor: root.theme.bgSelected
+                        selectedTextColor: root.theme.textPrimary
+                        wrapMode: TextEdit.NoWrap
+                        background: null
+                        onTextChanged: if (text !== root.addRawLua) root.addRawLua = text
+                    }
+                }
+            }
+
+            Text {
+                text: "Target: ~/.config/hypr/custom_keybinds.lua (applies live via hyprctl eval)"
+                font.family: root.font
+                font.pixelSize: Style.px(10)
+                color: root.theme.textMuted
+                Layout.fillWidth: true
+            }
+        }
+
+        /* Visual Form Wrapper */
+        ColumnLayout {
+            visible: !root.addLuaMode
+            Layout.fillWidth: true
+            spacing: 10
 
             /* Form Row 1: Name / Description */
             RowLayout {
@@ -279,37 +387,13 @@ Item {
                 }
 
                 // Record Key Button
-                Rectangle {
-                    implicitWidth: addRecLabel.implicitWidth + 24
-                    height: 32
-                    radius: 7
-                    color: root.isCapturingAddKey ? root.theme.accentPrimary : (addRecMouse.containsMouse ? root.theme.bgSelected : root.theme.bgSurface)
-                    border.color: root.isCapturingAddKey ? root.theme.accentPrimary : root.theme.bgBorder
-                    border.width: 1
-
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: 6
-
-                        Text {
-                            id: addRecLabel
-                            text: root.isCapturingAddKey ? "Listening... Press keys (Esc cancels)" : "Record Key"
-                            font.family: root.font
-                            font.pixelSize: Style.px(11)
-                            font.bold: true
-                            color: root.isCapturingAddKey ? root.theme.bgBase : root.theme.textPrimary
-                        }
-                    }
-
-                    MouseArea {
-                        id: addRecMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.isCapturingAddKey = !root.isCapturingAddKey;
-                            if (root.isCapturingAddKey) {
-                                root.keyCaptureItemRef.forceActiveFocus();
-                            }
+                ActionButton {
+                    label: root.isCapturingAddKey ? "Listening... Press keys (Esc cancels)" : "Record Key"
+                    primary: root.isCapturingAddKey
+                    onClicked: {
+                        root.isCapturingAddKey = !root.isCapturingAddKey;
+                        if (root.isCapturingAddKey) {
+                            root.keyCaptureItemRef.forceActiveFocus();
                         }
                     }
                 }
@@ -352,6 +436,7 @@ Item {
                     }
                 }
             }
+        }
 
             /* Form Row 5: Action Buttons & Target Notice */
             RowLayout {
@@ -360,74 +445,21 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                // Cancel
-                Rectangle {
-                    implicitWidth: cancelAddText.implicitWidth + 24
-                    height: 32
-                    radius: 7
-                    color: cancelAddHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                    border.color: cancelAddHover.hovered ? root.theme.textSecondary : root.theme.bgBorder
-                    border.width: 1
-
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                    Behavior on border.color { ColorAnimation { duration: 140 } }
-
-                    HoverHandler { id: cancelAddHover }
-
-                    Text {
-                        id: cancelAddText
-                        anchors.centerIn: parent
-                        text: "Cancel"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: cancelAddHover.hovered ? root.theme.textPrimary : root.theme.textSecondary
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.isAddingKeybind = false;
-                            root.isCapturingAddKey = false;
-                        }
+                ActionButton {
+                    label: "Cancel"
+                    onClicked: {
+                        root.isAddingKeybind = false;
+                        root.isCapturingAddKey = false;
+                        root.addLuaMode = false;
                     }
                 }
 
-                // Add & Save
-                Rectangle {
-                    implicitWidth: saveAddText.implicitWidth + 28
-                    height: 32
-                    radius: 7
-                    readonly property bool canSave: root.addKey.trim().length > 0
-                    color: canSave
-                        ? (saveAddHover.hovered ? Qt.lighter(root.theme.accentPrimary, 1.1) : root.theme.accentPrimary)
-                        : root.theme.bgSelected
-                    opacity: canSave ? 1.0 : 0.5
-
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                    Behavior on opacity { NumberAnimation { duration: 140 } }
-
-                    HoverHandler { id: saveAddHover }
-
-                    Text {
-                        id: saveAddText
-                        anchors.centerIn: parent
-                        text: "Add Keybind"
-                        font.family: root.font
-                        font.pixelSize: Style.px(11)
-                        font.bold: true
-                        color: parent.canSave ? root.theme.bgBase : root.theme.textMuted
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: parent.canSave ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        enabled: parent.canSave
-                        onClicked: root.saveNewKeybind()
-                    }
+                ActionButton {
+                    label: "Add Keybind"
+                    primary: true
+                    btnEnabled: root.addLuaMode ? root.addRawLua.trim().length > 0 : root.addKey.trim().length > 0
+                    onClicked: root.saveNewKeybind()
                 }
             }
         }
-    }
 }

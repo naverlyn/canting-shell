@@ -92,30 +92,10 @@ Rectangle {
             }
 
             // Replay button
-            Rectangle {
-                height: 26
-                implicitWidth: replayText.implicitWidth + 18
-                radius: 6
-                color: replayHover.hovered ? Qt.darker(root.theme.accentPrimary, 1.1) : root.theme.accentPrimary
-                Behavior on color { ColorAnimation { duration: 140 } }
-
-                HoverHandler { id: replayHover }
-
-                Text {
-                    id: replayText
-                    anchors.centerIn: parent
-                    text: "Replay"
-                    font.family: root.font
-                    font.pixelSize: 10
-                    font.bold: true
-                    color: "#ffffff"
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.triggerPreview()
-                }
+            MiniIconButton {
+                iconText: "󰑐"
+                active: true
+                onClicked: root.triggerPreview()
             }
         }
 
