@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../Settings/Components/Common"
 
 ColumnLayout {
     id: root
@@ -229,71 +230,18 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        Rectangle {
-            implicitWidth: cancelLbl.implicitWidth + 28
-            implicitHeight: 36
-            radius: 10
-            color: cancelMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-            border.width: 1
-            border.color: cancelMouse.containsMouse
-                ? Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.55)
-                : root.theme.bgBorder
-            scale: cancelMouse.pressed ? 0.96 : (cancelMouse.containsMouse ? 1.03 : 1.0)
-            Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-            Behavior on border.color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-            Text {
-                id: cancelLbl
-                anchors.centerIn: parent
-                text: "Cancel"
-                font.family: root.font
-                font.pixelSize: 12
-                color: cancelMouse.containsMouse ? root.theme.textPrimary : root.theme.textSecondary
-                Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-            }
-
-            MouseArea {
-                id: cancelMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.cancelled()
-            }
+        ActionButton {
+            label: "Cancel"
+            btnHeight: 32
+            onClicked: root.cancelled()
         }
 
-        Rectangle {
-            readonly property bool canSubmit: !root.submitting && (!root.responseRequired || passInput.text.length > 0)
-            implicitWidth: authLbl.implicitWidth + 28
-            implicitHeight: 36
-            radius: 10
-            opacity: canSubmit ? 1.0 : 0.5
-            color: authMouse.containsMouse && canSubmit
-                ? Qt.lighter(root.theme.accentPrimary, 1.1)
-                : root.theme.accentPrimary
-            scale: (authMouse.pressed && canSubmit) ? 0.96 : ((authMouse.containsMouse && canSubmit) ? 1.03 : 1.0)
-            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
-            Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
-            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-
-            Text {
-                id: authLbl
-                anchors.centerIn: parent
-                text: root.submitting ? "Verifying..." : "Authenticate"
-                font.family: root.font
-                font.pixelSize: 12
-                font.bold: true
-                color: root.theme.bgBase
-            }
-
-            MouseArea {
-                id: authMouse
-                anchors.fill: parent
-                enabled: parent.canSubmit
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.submitted(passInput.text)
-            }
+        ActionButton {
+            label: root.submitting ? "Verifying..." : "Authenticate"
+            primary: true
+            btnHeight: 32
+            btnEnabled: !root.submitting && (!root.responseRequired || passInput.text.length > 0)
+            onClicked: root.submitted(passInput.text)
         }
     }
 }

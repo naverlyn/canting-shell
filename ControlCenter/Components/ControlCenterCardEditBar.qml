@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import ".."
+import "../../Settings/Components/Common"
 
 Rectangle {
     id: cardEditBar
@@ -10,17 +11,15 @@ Rectangle {
 
     visible: ControlCenterConfig.isLiveEdit && hostWrapper.isCardEnabled
     width: parent.width
-    height: 30
-    radius: 7
+    height: 32
+    radius: 8
     color: hostWrapper.isDropTarget
-        ? Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.22)
-        : (cardDragMouseArea.containsMouse
-            ? Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.11)
-            : Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.06))
+        ? Style.withAlpha(hostCenter.theme.accentPrimary, 0.18)
+        : (cardDragMouseArea.containsMouse ? hostCenter.theme.bgHover : hostCenter.theme.bgBase)
     border.color: hostWrapper.isDropTarget
         ? hostCenter.theme.accentPrimary
         : (cardDragMouseArea.containsMouse
-            ? Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.45)
+            ? Style.withAlpha(hostCenter.theme.accentPrimary, 0.45)
             : hostCenter.theme.bgBorder)
     border.width: hostWrapper.isDropTarget ? 1.5 : 1
 
@@ -74,112 +73,29 @@ Rectangle {
             spacing: 5
             z: 10
 
-            // Media Compact/Big/Auto Mode Toggle Button
-            Rectangle {
+            // Media Compact/Big/Auto Mode Toggle Pill
+            ActionButton {
                 visible: hostWrapper.cardId === "media"
-                implicitWidth: mediaStyleTxt.implicitWidth + 12
-                height: 20
-                radius: 5
-                color: mediaStyleMouse.containsMouse
-                    ? Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.24)
-                    : Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.12)
-                border.color: Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, mediaStyleMouse.containsMouse ? 0.9 : 0.5)
-                border.width: 1
-                scale: mediaStyleMouse.pressed ? 0.95 : 1.0
-                Behavior on color { ColorAnimation { duration: 120 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
-
-                Text {
-                    id: mediaStyleTxt
-                    anchors.centerIn: parent
-                    text: ControlCenterConfig.mediaEffectiveBadge
-                    font.family: hostCenter.font
-                    font.pixelSize: 9
-                    font.bold: true
-                    color: hostCenter.theme.accentPrimary
-                }
-
-                MouseArea {
-                    id: mediaStyleMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    preventStealing: true
-                    onClicked: ControlCenterConfig.cycleMediaWidgetStyle()
-                }
+                label: ControlCenterConfig.mediaEffectiveBadge
+                primary: true
+                btnHeight: 24
+                onClicked: ControlCenterConfig.cycleMediaWidgetStyle()
             }
 
             // Connectivity grid size (2x2 .. 6x6)
-            Rectangle {
+            ActionButton {
                 visible: hostWrapper.cardId === "connectivity"
-                implicitWidth: sizeTxt.implicitWidth + 12
-                height: 20
-                radius: 5
-                color: sizeMouse.containsMouse
-                    ? Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.24)
-                    : Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.12)
-                border.color: Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, sizeMouse.containsMouse ? 0.9 : 0.5)
-                border.width: 1
-                scale: sizeMouse.pressed ? 0.95 : 1.0
-                Behavior on color { ColorAnimation { duration: 120 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
-
-                Text {
-                    id: sizeTxt
-                    anchors.centerIn: parent
-                    text: ControlCenterConfig.groupSize + "x" + ControlCenterConfig.groupSize
-                    font.family: hostCenter.font
-                    font.pixelSize: 9
-                    font.bold: true
-                    color: hostCenter.theme.accentPrimary
-                }
-
-                MouseArea {
-                    id: sizeMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    preventStealing: true
-                    onClicked: ControlCenterConfig.cycleGroupSize()
-                }
+                label: ControlCenterConfig.groupSize + "x" + ControlCenterConfig.groupSize
+                primary: true
+                btnHeight: 24
+                onClicked: ControlCenterConfig.cycleGroupSize()
             }
 
             // Remove Card Button
-            Rectangle {
-                implicitWidth: removeText.implicitWidth + 14
-                height: 20
-                radius: 5
-                color: cRemoveMouse.containsMouse
-                    ? (hostCenter.theme.accentRed ?? "#e05252")
-                    : Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.06)
-                border.color: cRemoveMouse.containsMouse
-                    ? (hostCenter.theme.accentRed ?? "#e05252")
-                    : hostCenter.theme.bgBorder
-                border.width: 1
-                scale: cRemoveMouse.pressed ? 0.95 : 1.0
-
-                Behavior on color { ColorAnimation { duration: 120 } }
-                Behavior on border.color { ColorAnimation { duration: 120 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
-
-                Text {
-                    id: removeText
-                    anchors.centerIn: parent
-                    text: "Remove"
-                    font.family: hostCenter.font
-                    font.pixelSize: 10
-                    font.bold: cRemoveMouse.containsMouse
-                    color: cRemoveMouse.containsMouse ? "#ffffff" : hostCenter.theme.textSecondary
-                }
-
-                MouseArea {
-                    id: cRemoveMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    preventStealing: true
-                    onClicked: ControlCenterConfig.setCardVisible(hostWrapper.cardId, false)
-                }
+            MiniIconButton {
+                iconText: "󰅖"
+                dangerHover: true
+                onClicked: ControlCenterConfig.setCardVisible(hostWrapper.cardId, false)
             }
         }
     }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import ".."
+import "../../Settings/Components/Common"
 
 Rectangle {
     id: poolTray
@@ -10,9 +11,12 @@ Rectangle {
     width: parent.width
     implicitHeight: poolCol.implicitHeight + 20
     radius: 10
-    color: Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.04)
+    color: hostCenter.theme.bgBase
     border.color: hostCenter.theme.bgBorder
     border.width: 1
+
+    Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+    Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
     ColumnLayout {
         id: poolCol
@@ -22,20 +26,41 @@ Rectangle {
             top: parent.top
             margins: 10
         }
-        spacing: 10
+        spacing: 12
 
-        // Available Sections (Unassigned Cards)
+        // Available Sections (Unassigned Cards) — matches Bar Settings Available Building Blocks
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
             visible: ControlCenterConfig.unassignedCards.length > 0
 
-            Text {
-                text: "Available Sections"
-                font.family: hostCenter.font
-                font.pixelSize: 11
-                font.bold: true
-                color: hostCenter.theme.textSecondary
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: "Available Sections"
+                    font.family: hostCenter.font
+                    font.pixelSize: Style.px(11)
+                    font.bold: true
+                    color: hostCenter.theme.accentPrimary
+                }
+
+                Text {
+                    text: "(" + ControlCenterConfig.unassignedCards.length + " available)"
+                    font.family: hostCenter.font
+                    font.pixelSize: Style.px(11)
+                    color: hostCenter.theme.textMuted
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Text {
+                    text: "Click to add to panel"
+                    font.family: hostCenter.font
+                    font.pixelSize: Style.px(10)
+                    color: hostCenter.theme.textMuted
+                }
             }
 
             Flow {
@@ -46,38 +71,44 @@ Rectangle {
                     model: ControlCenterConfig.unassignedCards
 
                     delegate: Rectangle {
+                        id: secChip
                         required property var modelData
-                        height: 26
                         implicitWidth: cChipRow.implicitWidth + 16
-                        radius: 13
-                        color: cChipMouse.containsMouse
-                            ? Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.16)
-                            : Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.06)
-                        border.color: cChipMouse.containsMouse
-                            ? hostCenter.theme.accentPrimary
-                            : Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.45)
+                        implicitHeight: 30
+                        width: implicitWidth
+                        height: implicitHeight
+                        radius: 8
+                        scale: cChipMouse.pressed ? 0.96 : (cChipHover.hovered ? 1.02 : 1.0)
+                        color: cChipHover.hovered ? hostCenter.theme.bgHover : hostCenter.theme.bgSurface
+                        border.color: cChipHover.hovered ? hostCenter.theme.accentPrimary : hostCenter.theme.bgBorder
                         border.width: 1
-                        scale: cChipMouse.pressed ? 0.96 : 1.0
-                        Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                        Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
 
-                        RowLayout {
+                        Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+                        HoverHandler { id: cChipHover }
+
+                        Row {
                             id: cChipRow
                             anchors.centerIn: parent
-                            spacing: 5
+                            spacing: 6
 
                             Text {
-                                text: modelData.icon || ""
+                                width: 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignHCenter
+                                text: secChip.modelData.icon || ""
                                 font.family: hostCenter.font
-                                font.pixelSize: 11
+                                font.pixelSize: Style.px(13)
                                 color: hostCenter.theme.accentPrimary
                             }
 
                             Text {
-                                text: modelData.label || ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: secChip.modelData.label || ""
                                 font.family: hostCenter.font
-                                font.pixelSize: 11
+                                font.pixelSize: Style.px(11)
                                 font.bold: true
                                 color: hostCenter.theme.textPrimary
                             }
@@ -86,10 +117,9 @@ Rectangle {
                         MouseArea {
                             id: cChipMouse
                             anchors.fill: parent
-                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             preventStealing: true
-                            onClicked: ControlCenterConfig.setCardVisible(modelData.id, true)
+                            onClicked: ControlCenterConfig.setCardVisible(secChip.modelData.id, true)
                         }
                     }
                 }
@@ -99,15 +129,36 @@ Rectangle {
         // Available Quick Settings Tiles (Unassigned Tiles)
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
             visible: ControlCenterConfig.unassignedTiles.length > 0
 
-            Text {
-                text: "Available Tiles (click to add to a panel)"
-                font.family: hostCenter.font
-                font.pixelSize: 11
-                font.bold: true
-                color: hostCenter.theme.textSecondary
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: "Available Tiles"
+                    font.family: hostCenter.font
+                    font.pixelSize: Style.px(11)
+                    font.bold: true
+                    color: hostCenter.theme.accentPrimary
+                }
+
+                Text {
+                    text: "(" + ControlCenterConfig.unassignedTiles.length + " available)"
+                    font.family: hostCenter.font
+                    font.pixelSize: Style.px(11)
+                    color: hostCenter.theme.textMuted
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Text {
+                    text: "Click to add to panel"
+                    font.family: hostCenter.font
+                    font.pixelSize: Style.px(10)
+                    color: hostCenter.theme.textMuted
+                }
             }
 
             Flow {
@@ -118,36 +169,45 @@ Rectangle {
                     model: ControlCenterConfig.unassignedTiles
 
                     delegate: Rectangle {
+                        id: tileChip
                         required property var modelData
-                        height: 26
                         implicitWidth: tChipRow.implicitWidth + 16
-                        radius: 13
-                        color: tChipMouse.containsMouse
-                            ? Qt.rgba(hostCenter.theme.accentPrimary.r, hostCenter.theme.accentPrimary.g, hostCenter.theme.accentPrimary.b, 0.16)
-                            : Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.06)
-                        border.color: tChipMouse.containsMouse ? hostCenter.theme.accentPrimary : hostCenter.theme.bgBorder
+                        implicitHeight: 30
+                        width: implicitWidth
+                        height: implicitHeight
+                        radius: 8
+                        scale: tChipMouse.pressed ? 0.96 : (tChipHover.hovered ? 1.02 : 1.0)
+                        color: tChipHover.hovered ? hostCenter.theme.bgHover : hostCenter.theme.bgSurface
+                        border.color: tChipHover.hovered ? hostCenter.theme.accentPrimary : hostCenter.theme.bgBorder
                         border.width: 1
-                        scale: tChipMouse.pressed ? 0.96 : 1.0
-                        Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                        Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
 
-                        RowLayout {
+                        Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+                        HoverHandler { id: tChipHover }
+
+                        Row {
                             id: tChipRow
                             anchors.centerIn: parent
-                            spacing: 5
+                            spacing: 6
 
                             Text {
-                                text: (modelData.icon || "󰒓")
+                                width: 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignHCenter
+                                text: tileChip.modelData.icon || "󰒓"
                                 font.family: hostCenter.font
-                                font.pixelSize: 11
+                                font.pixelSize: Style.px(13)
                                 color: hostCenter.theme.accentPrimary
                             }
 
                             Text {
-                                text: modelData.label || ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: tileChip.modelData.label || ""
                                 font.family: hostCenter.font
-                                font.pixelSize: 11
+                                font.pixelSize: Style.px(11)
+                                font.bold: true
                                 color: hostCenter.theme.textPrimary
                             }
                         }
@@ -155,11 +215,9 @@ Rectangle {
                         MouseArea {
                             id: tChipMouse
                             anchors.fill: parent
-                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             preventStealing: true
-                            // Place the tile as its own module in the emptiest panel; drag it to rearrange
-                            onClicked: ControlCenterConfig.setCardVisible("tile:" + modelData.id, true)
+                            onClicked: ControlCenterConfig.setCardVisible("tile:" + tileChip.modelData.id, true)
                         }
                     }
                 }

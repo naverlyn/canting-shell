@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import ".."
+import "../../Settings/Components/Common"
 
 Rectangle {
     id: editBanner
@@ -42,95 +43,20 @@ Rectangle {
                 }
 
             Item { Layout.fillWidth: true }
-                // Reset to default button
-                Rectangle {
-                    implicitWidth: resetRow.implicitWidth + 14
-                    height: 26
-                    radius: 6
-                    color: resetMouse.containsMouse
-                        ? Qt.rgba(hostCenter.theme.accentRed.r, hostCenter.theme.accentRed.g, hostCenter.theme.accentRed.b, 0.16)
-                        : Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.06)
-                    border.color: resetMouse.containsMouse ? hostCenter.theme.accentRed : hostCenter.theme.bgBorder
-                    border.width: 1
-                    scale: resetMouse.pressed ? 0.96 : 1.0
-                    Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                    Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-
-                    Row {
-                        id: resetRow
-                        anchors.centerIn: parent
-                        spacing: 4
-
-                        Text {
-                            text: "󰑐"
-                            font.family: hostCenter.font
-                            font.pixelSize: 11
-                            color: resetMouse.containsMouse ? hostCenter.theme.accentRed : hostCenter.theme.textSecondary
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                        Text {
-                            text: "Reset"
-                            font.family: hostCenter.font
-                            font.pixelSize: 11
-                            color: resetMouse.containsMouse ? hostCenter.theme.accentRed : hostCenter.theme.textSecondary
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-
-                    MouseArea {
-                        id: resetMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        preventStealing: true
-                        onClicked: ControlCenterConfig.resetDefaults()
-                    }
+                ActionButton {
+                    iconText: "󰜉"
+                    label: "Reset"
+                    danger: true
+                    btnHeight: 28
+                    onClicked: ControlCenterConfig.resetDefaults()
                 }
 
-                // Done button
-                Rectangle {
-                    implicitWidth: doneRow.implicitWidth + 16
-                    height: 26
-                    radius: 6
-                    color: doneMouse.containsMouse ? Qt.lighter(hostCenter.theme.accentPrimary, 1.12) : hostCenter.theme.accentPrimary
-                    scale: doneMouse.pressed ? 0.96 : 1.0
-                    Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-
-                    Row {
-                        id: doneRow
-                        anchors.centerIn: parent
-                        spacing: 4
-
-                        Text {
-                            text: "󰄬"
-                            font.family: hostCenter.font
-                            font.pixelSize: 11
-                            font.bold: true
-                            color: hostCenter.theme.bgBase
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                        Text {
-                            text: "Done"
-                            font.family: hostCenter.font
-                            font.pixelSize: 11
-                            font.bold: true
-                            color: hostCenter.theme.bgBase
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-
-                    MouseArea {
-                        id: doneMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        preventStealing: true
-                        onClicked: ControlCenterConfig.isLiveEdit = false
-                    }
+                ActionButton {
+                    iconText: "󰄬"
+                    label: "Done"
+                    primary: true
+                    btnHeight: 28
+                    onClicked: ControlCenterConfig.isLiveEdit = false
                 }
         }
 
@@ -144,53 +70,64 @@ Rectangle {
                 font.bold: true
                 color: hostCenter.theme.textSecondary
             }
-                // 1P / 2P / 3P Segmented Panel Count Selector
+                // 1P / 2P / 3P Sliding Segmented Panel Count Selector
                 Rectangle {
-                    // Always visible in edit mode so a single-panel layout can be expanded back to 2/3 panels
-                    visible: true
-                    implicitWidth: pCountRow.implicitWidth + 4
-                    height: 26
-                    radius: 6
-                    color: Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.05)
+                    id: pCountTrack
+                    readonly property int activeIdx: Math.max(0, Math.min(2, (ControlCenterConfig.panelLayout === "horizontal" ? ControlCenterConfig.panelCount : 1) - 1))
+                    implicitWidth: 96
+                    height: 28
+                    radius: 8
+                    color: hostCenter.theme.bgBase
                     border.color: hostCenter.theme.bgBorder
                     border.width: 1
 
-                    Row {
-                        id: pCountRow
-                        anchors.centerIn: parent
+                    Rectangle {
+                        y: 3
+                        height: parent.height - 6
+                        width: (parent.width - 6 - 4) / 3
+                        x: 3 + pCountTrack.activeIdx * (width + 2)
+                        radius: 6
+                        color: hostCenter.theme.bgSelected
+                        border.color: hostCenter.theme.accentPrimary
+                        border.width: 1
+                        Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 3
                         spacing: 2
 
                         Repeater {
                             model: [1, 2, 3]
                             delegate: Rectangle {
+                                id: pCountBtn
                                 required property int modelData
-                                readonly property bool isActiveCount: (ControlCenterConfig.panelLayout === "horizontal" ? ControlCenterConfig.panelCount : 1) === modelData
-                                width: 26
-                                height: 20
-                                radius: 4
-                                color: isActiveCount
-                                    ? hostCenter.theme.accentPrimary
-                                    : (pCountMouse.containsMouse
-                                        ? Qt.rgba(hostCenter.theme.textPrimary.r, hostCenter.theme.textPrimary.g, hostCenter.theme.textPrimary.b, 0.12)
-                                        : "transparent")
-                                Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutQuad } }
+                                required property int index
+                                readonly property bool isActiveCount: pCountTrack.activeIdx === index
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 6
+                                color: !isActiveCount && pCountHover.hovered ? hostCenter.theme.bgHover : "transparent"
+                                Behavior on color { ColorAnimation { duration: 120 } }
+
+                                HoverHandler { id: pCountHover }
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: modelData + "P"
+                                    text: pCountBtn.modelData + "P"
                                     font.family: hostCenter.font
                                     font.pixelSize: 10
-                                    font.bold: true
-                                    color: isActiveCount ? hostCenter.theme.bgBase : hostCenter.theme.textSecondary
+                                    font.bold: pCountBtn.isActiveCount
+                                    color: pCountBtn.isActiveCount ? hostCenter.theme.accentPrimary : hostCenter.theme.textSecondary
+                                    Behavior on color { ColorAnimation { duration: 120 } }
                                 }
 
                                 MouseArea {
-                                    id: pCountMouse
                                     anchors.fill: parent
-                                    hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     preventStealing: true
-                                    onClicked: ControlCenterConfig.setPanelCount(modelData)
+                                    onClicked: ControlCenterConfig.setPanelCount(pCountBtn.modelData)
                                 }
                             }
                         }

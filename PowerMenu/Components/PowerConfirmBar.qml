@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../Settings/Components/Common"
 
 Item {
     id: root
@@ -73,55 +74,17 @@ Item {
                 elide: Text.ElideRight
             }
 
-            Rectangle {
-                implicitWidth: cancelLbl.implicitWidth + 20
-                implicitHeight: 32
-                radius: 8
-                color: cancelMouse.containsMouse ? root.theme.bgHover : root.theme.bgSurface
-                border.width: 1
-                border.color: root.theme.bgBorder
-
-                Text {
-                    id: cancelLbl
-                    anchors.centerIn: parent
-                    text: "Cancel (Esc)"
-                    font.family: root.font
-                    font.pixelSize: 12
-                    color: root.theme.textSecondary
-                }
-
-                MouseArea {
-                    id: cancelMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.cancelRequested()
-                }
+            ActionButton {
+                label: "Cancel (Esc)"
+                btnHeight: 32
+                onClicked: root.cancelRequested()
             }
 
-            Rectangle {
-                implicitWidth: confirmLbl.implicitWidth + 20
-                implicitHeight: 32
-                radius: 8
-                color: confirmMouse.containsMouse ? Qt.lighter(root.pendingAccent, 1.1) : root.pendingAccent
-
-                Text {
-                    id: confirmLbl
-                    anchors.centerIn: parent
-                    text: "Confirm (Enter)"
-                    font.family: root.font
-                    font.pixelSize: 12
-                    font.bold: true
-                    color: root.theme.bgBase
-                }
-
-                MouseArea {
-                    id: confirmMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.confirmRequested()
-                }
+            ActionButton {
+                label: "Confirm (Enter)"
+                danger: true
+                btnHeight: 32
+                onClicked: root.confirmRequested()
             }
         }
     }
