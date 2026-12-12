@@ -9,12 +9,13 @@ import ".."
 import "../../notifications"
 import "../../notifications/SocialApps.js" as SocialApps
 import "../../ThemeSwitcher"
+import "../../Settings/Components/Common"
 
 Column {
     id: root
 
     property var theme: Theme
-    property string font: "Lato Nerd Font"
+    property string font: (theme && theme.fontFamily) ? theme.fontFamily : "Lato Nerd Font"
 
     // 1. Live History Array backed by NotificationService (single source of truth)
     readonly property var historyModel: (NotificationService.history || []).map(h => {
@@ -92,25 +93,12 @@ Column {
         }
 
         Item { Layout.fillWidth: true }
-        Rectangle {
-            width: 70; height: 26; radius: 6
-            color: root.theme.accentPrimary
-            opacity: root.historyModel.length > 0 ? 1.0 : 0.45
-            Behavior on opacity { NumberAnimation { duration: 150 } }
-            Text {
-                anchors.centerIn: parent
-                text: "Clear all"
-                color: root.theme.bgBase
-                font.family: root.font
-                font.pixelSize: 11
-                font.bold: true
-            }
-            MouseArea {
-                anchors.fill: parent
-                enabled: root.historyModel.length > 0
-                cursorShape: root.historyModel.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: root.clearAll()
-            }
+        ActionButton {
+            label: "Clear all"
+            danger: true
+            btnHeight: 28
+            btnEnabled: root.historyModel.length > 0
+            onClicked: root.clearAll()
         }
     }
 

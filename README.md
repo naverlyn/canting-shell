@@ -172,3 +172,7 @@ Also thanks to the projects and theme creators behind it:
 - [Catppuccin](https://github.com/catppuccin/catppuccin) by the Catppuccin team
 - [Bearded Theme](https://marketplace.visualstudio.com/items?itemName=BeardedBear.beardedtheme) by BeardedBear
 - [MonkeyType](https://monkeytype.com/) community themes. Colors were derived from MonkeyType's theme palette.
+
+## license
+
+Licensed under the [MIT License](LICENSE). Portions of this project are derived from [doannc2212/quickshell-config](https://github.com/doannc2212/quickshell-config) (MIT).

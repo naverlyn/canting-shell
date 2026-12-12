@@ -11,7 +11,7 @@ Item {
     id: authRoot
 
     property var theme: Theme
-    property string font: "JetBrainsMono Nerd Font"
+    property string font: (theme && theme.lockscreenFont) ? theme.lockscreenFont : ((theme && theme.fontFamily) ? theme.fontFamily : "Lato Nerd Font")
     property string username: Quickshell.env("USER") || "User"
     property bool isAuthenticating: false
     property bool isSuccess: false

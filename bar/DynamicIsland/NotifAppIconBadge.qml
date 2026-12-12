@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Widgets
+import "../../ThemeSwitcher"
 
 // Shared 3-tier notification app icon / file icon / fallback theme icon / Nerd Font glyph badge.
 Item {
@@ -10,7 +11,7 @@ Item {
   property string fallbackThemeSrc: ""
   property string glyph: ""
   property color glyphColor: "#7aa2f7"
-  property string font: "Lato Nerd Font"
+  property string font: Theme.fontFamily
 
   property int iconSize: 28
   property int glyphSize: 15

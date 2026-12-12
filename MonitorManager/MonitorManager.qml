@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import "./Components"
 import "../ThemeSwitcher"
+import "../Settings/Components/Common"
 
 Scope {
   id: root
@@ -532,38 +533,13 @@ Scope {
             font { pixelSize: 11; family: root.font }
           }
 
-          Rectangle {
+          ActionButton {
             id: applyBtn
-            width: applyText.width + 24; height: 32; radius: 8
-            color: (root.isApplying || MonitorService.loading || root.hasOverlap)
-                   ? root.theme.bgSurface
-                   : (applyMouse.containsMouse ? (root.theme.bgHover ?? Qt.rgba(1,1,1,0.15)) : root.theme.accentPrimary)
-            border.color: root.theme.bgBorder
-            border.width: 1
-            opacity: (root.isApplying || MonitorService.loading || root.hasOverlap) ? 0.5 : 1.0
-            scale: applyMouse.pressed ? 0.96 : 1.0
-
-            Behavior on color { ColorAnimation { duration: 140 } }
-            Behavior on opacity { NumberAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 100 } }
-
-            Text {
-              id: applyText
-              anchors.centerIn: parent
-              text: root.isApplying ? "Applying…" : "Apply"
-              color: (root.isApplying || MonitorService.loading || root.hasOverlap)
-                     ? root.theme.textMuted : root.theme.bgBase
-              font { pixelSize: 12; bold: true; family: root.font }
-            }
-            MouseArea {
-              id: applyMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: (root.isApplying || MonitorService.loading || root.hasOverlap)
-                           ? Qt.ArrowCursor : Qt.PointingHandCursor
-              enabled: !root.isApplying && !MonitorService.loading && !root.hasOverlap
-              onClicked: root.applyChanges()
-            }
+            label: root.isApplying ? "Applying…" : "Apply"
+            primary: true
+            btnHeight: 32
+            btnEnabled: !root.isApplying && !MonitorService.loading && !root.hasOverlap
+            onClicked: root.applyChanges()
           }
         }
       }

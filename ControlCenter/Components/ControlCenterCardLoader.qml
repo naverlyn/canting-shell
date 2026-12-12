@@ -14,6 +14,7 @@ Loader {
 
     signal closeParentRequested()
     signal openWifiRequested()
+    signal openBluetoothRequested()
     signal quickSettingsReady(var ref)
     signal brightnessSliderReady(var ref)
 
@@ -59,6 +60,7 @@ Loader {
             font: loader.font
             onCloseParentRequested: loader.closeParentRequested()
             onOpenWifiRequested: loader.openWifiRequested()
+            onOpenBluetoothRequested: loader.openBluetoothRequested()
             Component.onCompleted: loader.quickSettingsReady(qsGrid)
         }
     }
@@ -76,6 +78,7 @@ Loader {
             font: loader.font
             onCloseParentRequested: loader.closeParentRequested()
             onOpenWifiRequested: loader.openWifiRequested()
+            onOpenBluetoothRequested: loader.openBluetoothRequested()
             Component.onCompleted: loader.quickSettingsReady(tilesGrid)
         }
     }

@@ -110,12 +110,15 @@ import ".."
                         }
                         return isHovered ? Qt.rgba(hostGrid.theme.textPrimary.r, hostGrid.theme.textPrimary.g, hostGrid.theme.textPrimary.b, 0.12) : Qt.rgba(hostGrid.theme.textPrimary.r, hostGrid.theme.textPrimary.g, hostGrid.theme.textPrimary.b, 0.06);
                     }
-                    border.color: isActive
-                        ? Qt.rgba(hostGrid.theme.accentPrimary.r, hostGrid.theme.accentPrimary.g, hostGrid.theme.accentPrimary.b, 0.85)
-                        : (hostGrid.theme.bgBorder ?? Qt.rgba(1, 1, 1, 0.08))
-                    border.width: 1
+                    border.color: (ControlCenterConfig.isLiveEdit && isHovered)
+                        ? hostGrid.theme.accentPrimary
+                        : (isActive
+                            ? Qt.rgba(hostGrid.theme.accentPrimary.r, hostGrid.theme.accentPrimary.g, hostGrid.theme.accentPrimary.b, 0.85)
+                            : (hostGrid.theme.bgBorder ?? Qt.rgba(1, 1, 1, 0.08)))
+                    border.width: (ControlCenterConfig.isLiveEdit && isHovered) ? 1.5 : 1
 
                     Behavior on color { ColorAnimation { duration: 130 } }
+                    Behavior on border.color { ColorAnimation { duration: 130 } }
 
                     HoverHandler { id: groupTileHover }
 
@@ -128,6 +131,8 @@ import ".."
                         Item { visible: groupTileBtn.iconOnly; Layout.fillWidth: true }
 
                         Rectangle {
+                            Layout.preferredWidth: 32
+                            Layout.preferredHeight: 32
                             width: 32
                             height: 32
                             radius: 16
@@ -137,7 +142,9 @@ import ".."
                             Layout.alignment: Qt.AlignVCenter
 
                             Text {
-                                anchors.centerIn: parent
+                                anchors.fill: parent
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                                 font.family: hostGrid.font
                                 font.pixelSize: 14
                                 color: hostGrid.theme.textPrimary
@@ -190,29 +197,34 @@ import ".."
                     // Remove from group (live edit): the tile returns to the Available Tiles pool
                     Rectangle {
                         visible: ControlCenterConfig.isLiveEdit
-                        width: 16
-                        height: 16
-                        radius: 8
+                        width: 18
+                        height: 18
+                        radius: 5
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.topMargin: 4
                         anchors.rightMargin: 4
                         z: 15
+                        opacity: 1.0
                         scale: groupRemoveArea.pressed ? 0.9 : 1.0
                         color: groupRemoveArea.containsMouse
-                            ? hostGrid.theme.accentRed
-                            : Qt.rgba(hostGrid.theme.accentRed.r, hostGrid.theme.accentRed.g, hostGrid.theme.accentRed.b, 0.22)
-                        border.color: groupRemoveArea.containsMouse
-                            ? hostGrid.theme.accentRed
-                            : Qt.rgba(hostGrid.theme.accentRed.r, hostGrid.theme.accentRed.g, hostGrid.theme.accentRed.b, 0.45)
-                        border.width: 1
+                            ? Qt.rgba(hostGrid.theme.accentRed.r, hostGrid.theme.accentRed.g, hostGrid.theme.accentRed.b, 0.18)
+                            : "transparent"
+                        border.width: 0
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on scale { NumberAnimation { duration: 100 } }
 
                         Text {
-                            anchors.centerIn: parent
-                            text: "✕"
-                            font.pixelSize: 8
-                            font.bold: true
-                            color: groupRemoveArea.containsMouse ? "#ffffff" : hostGrid.theme.accentRed
+                            anchors.fill: parent
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: "󰅖"
+                            font.family: hostGrid.font
+                            font.pixelSize: 11
+                            color: (groupTileBtn.isHovered || groupRemoveArea.containsMouse)
+                                ? hostGrid.theme.accentRed
+                                : Qt.rgba(hostGrid.theme.accentRed.r, hostGrid.theme.accentRed.g, hostGrid.theme.accentRed.b, 0.80)
+                            Behavior on color { ColorAnimation { duration: 120 } }
                         }
 
                         MouseArea {

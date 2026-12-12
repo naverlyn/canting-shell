@@ -71,8 +71,7 @@ Singleton {
     const res  = parsed ? `${parsed.w}x${parsed.h}` : `${m.width}x${m.height}`;
     const rate = parsed ? parsed.rate : (m.refreshRate !== undefined ? m.refreshRate.toFixed(2) : "60.00");
     const scaleVal = (m.scale !== undefined && m.scale !== null && !isNaN(Number(m.scale))) ? Number(m.scale) : 1;
-    let fields = `output = "${m.name}", mode = "${res}@${rate}", position = "${m.x}x${m.y}", scale = ${scaleVal}`;
-    if (m.transform !== 0) fields += `, transform = ${m.transform}`;
+    let fields = `output = "${m.name}", disabled = false, mode = "${res}@${rate}", position = "${m.x}x${m.y}", scale = ${scaleVal}, transform = ${m.transform || 0}`;
     if (m.mirrorOf  !== "") fields += `, mirror = "${m.mirrorOf}"`;
     return `hl.monitor({ ${fields} })`;
   }
@@ -159,7 +158,7 @@ Singleton {
   // Verification delay timer - allows compositor to commit modeset/scale before querying live state
   Timer {
     id: verifyDelayTimer
-    interval: 200
+    interval: 350
     repeat: false
     onTriggered: {
       if (!queryProc.running) queryProc.running = true;

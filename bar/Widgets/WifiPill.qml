@@ -24,13 +24,13 @@ Rectangle {
   readonly property var savedConnections: WifiService.savedConnections
 
   readonly property string wifiIcon: {
-    if (!wifiEnabled) return "󰖪";
+    if (!wifiEnabled) return "󰤮";
     if (SystemInfo.networkType === "ethernet" && !currentSsid) return "󰈀";
     if (!currentSsid && SystemInfo.networkType === "disconnected") return "󰤯";
     if (currentSignal >= 75) return "󰤨";
     if (currentSignal >= 50) return "󰤥";
     if (currentSignal >= 25) return "󰤢";
-    return "󰖩";
+    return "󰤟";
   }
 
   implicitHeight: hostContainer.isVert ? (wifiVertCol.implicitHeight + 12) : (hostContainer.hidePill ? hostContainer.height : hostContainer.horizPillHeight)
