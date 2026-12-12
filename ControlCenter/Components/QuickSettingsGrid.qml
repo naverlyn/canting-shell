@@ -12,7 +12,7 @@ ColumnLayout {
     id: root
 
     property var theme: Theme
-    property string font: "Lato Nerd Font"
+    property string font: (theme && theme.fontFamily) ? theme.fontFamily : "Lato Nerd Font"
     property string mode: "tiles" // "connectivity", "tiles", "tiles2", "both" or "panelTiles"
 
     // "panelTiles" mode: individual tiles placed directly in a panel
@@ -52,6 +52,7 @@ ColumnLayout {
     readonly property string emojiScript: Qt.resolvedUrl("../scripts/emoji.sh").toString().replace(/^file:\/\//, "")
 
     signal openWifiRequested()
+    signal openBluetoothRequested()
     signal closeParentRequested()
 
     // Drag & Drop State for Live Edit Mode
@@ -384,9 +385,17 @@ ColumnLayout {
 
     function getTileIcon(tid) {
         switch (tid) {
-        case "wifi": return root.wifiEnabled ? "󰖩" : "󰖪";
+        case "wifi": {
+            if (!root.wifiEnabled) return "󰤮";
+            if (!WifiService.currentSsid) return "󰤯";
+            const sig = WifiService.currentSignal || 0;
+            if (sig >= 75) return "󰤨";
+            if (sig >= 50) return "󰤥";
+            if (sig >= 25) return "󰤢";
+            return "󰤟";
+        }
         case "nightlight": return root.nightLightEnabled ? "󰛨" : "󰛩";
-        case "caffeine": return SystemInfo.idleInhibited ? "" : "";
+        case "caffeine": return SystemInfo.idleInhibited ? "󰅶" : "󰖔";
         case "dnd": return root.dndEnabled ? "󰂛" : "󰂚";
         case "mic": return root.micMuted ? "󰍭" : "󰍬";
         case "mute": return root.sinkMuted ? "󰝟" : "󰕾";
@@ -419,7 +428,10 @@ ColumnLayout {
         case "emoji": root.openEmoji(); break;
         case "screenshot": root.takeScreenshot(); break;
         case "lock": root.lockSession(); break;
-        case "bluetooth": root.toggleBt(); break;
+        case "bluetooth":
+            if (isRightClick) root.toggleBt();
+            else root.openBluetoothRequested();
+            break;
         case "airplane": root.toggleAirplane(); break;
         }
     }

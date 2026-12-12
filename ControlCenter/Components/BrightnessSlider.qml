@@ -10,7 +10,7 @@ Rectangle {
     id: root
 
     property var theme: Theme
-    property string font: "Lato Nerd Font"
+    property string font: (theme && theme.fontFamily) ? theme.fontFamily : "Lato Nerd Font"
     readonly property int currentBrightness: BrightnessService.percent
     readonly property bool hasBacklightDevice: BrightnessService.hasBacklight
 

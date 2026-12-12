@@ -10,7 +10,7 @@ Rectangle {
     id: root
 
     property var theme: Theme
-    property string font: "JetBrainsMono Nerd Font"
+    property string font: (theme && theme.lockscreenFont) ? theme.lockscreenFont : ((theme && theme.fontFamily) ? theme.fontFamily : "Lato Nerd Font")
     property var moduleData: ({})
     property bool previewMode: false
     property real scaleFactor: 1.0

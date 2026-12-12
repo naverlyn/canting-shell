@@ -193,7 +193,8 @@ PanelWindow {
     property var quickSettingsRef: null
     property var brightnessSliderRef: null
     property alias mainRect: ccMainRect
-    readonly property bool hasOpenModal: wifiModalLoader.item ? wifiModalLoader.item.visible : false
+    readonly property bool hasOpenModal: (wifiModalLoader.item ? wifiModalLoader.item.visible : false)
+        || (btModalLoader.item ? btModalLoader.item.visible : false)
 
     // Card Drag & Drop State for Live Edit Mode (supports cross-panel drag & drop)
     property bool isDraggingCard: false
@@ -643,6 +644,14 @@ PanelWindow {
                                                     wifiModalLoader.item.visible = true;
                                                 }
                                             }
+                                            onOpenBluetoothRequested: {
+                                                controlCenter.visible = false;
+                                                if (!btModalLoader.active) {
+                                                    btModalLoader.active = true;
+                                                } else if (btModalLoader.item) {
+                                                    btModalLoader.item.visible = true;
+                                                }
+                                            }
                                             onQuickSettingsReady: ref => {
                                                 if (cardWrapper.cardId === "connectivity" || !controlCenter.quickSettingsRef) {
                                                     controlCenter.quickSettingsRef = ref;
@@ -851,6 +860,36 @@ PanelWindow {
                 onVisibleChanged: {
                     if (!visible) wifiModalUnloadTimer.restart();
                     else wifiModalUnloadTimer.stop();
+                }
+                Component.onCompleted: {
+                    visible = true;
+                }
+            }
+        }
+    }
+
+    Timer {
+        id: btModalUnloadTimer
+        interval: 220
+        repeat: false
+        onTriggered: {
+            if (btModalLoader.item && !btModalLoader.item.visible) {
+                btModalLoader.active = false;
+            }
+        }
+    }
+
+    // Modal Bluetooth Selector Dialog (lazy loaded & unloaded when closed)
+    Loader {
+        id: btModalLoader
+        active: false
+        sourceComponent: Component {
+            BluetoothSelectorModal {
+                theme: controlCenter.theme
+                font: controlCenter.font
+                onVisibleChanged: {
+                    if (!visible) btModalUnloadTimer.restart();
+                    else btModalUnloadTimer.stop();
                 }
                 Component.onCompleted: {
                     visible = true;

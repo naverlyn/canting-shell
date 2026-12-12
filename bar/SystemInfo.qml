@@ -15,6 +15,7 @@ Singleton {
   property string networkUpSpeed: "0 B/s"
   property string networkDownCompact: "0B"
   property string networkUpCompact: "0B"
+  property bool hasBattery: false
   property int batteryLevelRaw: 0
   property string batteryLevel: "0%"
   property string batteryIcon: "󰂎"
@@ -90,7 +91,8 @@ Singleton {
       "if [ \"$net_t\" = \"wifi\" ] && [ \"$net_i\" = \"$n\" ] && command -v nmcli >/dev/null 2>&1; then " +
       "s=$(nmcli -t -f active,ssid dev wifi 2>/dev/null | awk -F: '$1==\"yes\"{print $2; exit}'); [ -n \"$s\" ] && net_i=\"$s\"; fi; " +
       "echo \"NET:$net_t:$net_i\"; " +
-      "printf 'BAT:%s:%s\\n' \"$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1 || echo '99')\" \"$(cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -n1 || echo 'Discharging')\"; " +
+      "bat_c=\"\"; bat_s=\"\"; for b in /sys/class/power_supply/BAT*; do if [ -f \"$b/capacity\" ]; then bat_c=$(cat \"$b/capacity\" 2>/dev/null); bat_s=$(cat \"$b/status\" 2>/dev/null); break; fi; done; " +
+      "if [ -n \"$bat_c\" ]; then printf 'BAT:%s:%s\\n' \"$bat_c\" \"${bat_s:-Discharging}\"; else echo 'BAT:NONE'; fi; " +
       "t=\"\"; for f in /sys/class/hwmon/hwmon*/temp1_input /sys/class/thermal/thermal_zone*/temp; do " +
       "if [ -f \"$f\" ]; then v=$(cat \"$f\" 2>/dev/null || true); if [ -n \"$v\" ] && [ \"$v\" -gt 0 ] 2>/dev/null; then t=\"$((v / 1000))°C\"; break; fi; fi; done; " +
       "if [ -z \"$t\" ]; then t=$(sensors 2>/dev/null | grep -E 'Package id 0|Tctl|Composite' | head -1 | awk '{print $2}' | sed 's/+//' || true); fi; " +
@@ -147,12 +149,22 @@ Singleton {
             const info = rest.substring(colonIdx + 1)
             root.networkType = type
             root.networkInfo = info || "Disconnected"
+          } else if (line === "BAT:NONE") {
+            root.hasBattery = false
+            root.batteryLevelRaw = 0
+            root.batteryLevel = ""
+            root.batteryCharging = false
           } else if (line.startsWith("BAT:")) {
             const rest = line.substring(4)
             const colonIdx = rest.indexOf(":")
-            const level = parseInt(rest.substring(0, colonIdx)) || 0
+            const level = parseInt(rest.substring(0, colonIdx))
+            if (isNaN(level)) {
+              root.hasBattery = false
+              continue
+            }
             const status = (rest.substring(colonIdx + 1) || "Discharging").trim()
 
+            root.hasBattery = true
             root.batteryLevelRaw = level
             root.batteryLevel = level + "%"
             root.batteryCharging = status === "Charging"
