@@ -411,6 +411,12 @@ Item {
         Style.notify(msg, isWarn);
     }
 
+    function reloadHyprConfig() {
+        if (!loadStateProc.running) {
+            loadStateProc.running = true;
+        }
+    }
+
     /* Helper: Set variable via manage_hyprland.py */
     function setHyprVar(section, key, val) {
         if (root.isLoading) return;
