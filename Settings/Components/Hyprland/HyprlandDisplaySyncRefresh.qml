@@ -382,9 +382,10 @@ ColumnLayout {
 
                         Rectangle {
                             id: vrrDropdownBtn
-                            implicitWidth: 148
-                            height: 30
-                            radius: 8
+                            Layout.preferredWidth: 380
+                            implicitWidth: 380
+                            height: 32
+                            radius: 7
                             color: vrrPopup.opened
                                 ? root.theme.bgSelected
                                 : (vrrBtnHov.hovered ? root.theme.bgHover : root.theme.bgBase)
@@ -431,9 +432,9 @@ ColumnLayout {
                             Popup {
                                 id: vrrPopup
                                 parent: vrrDropdownBtn
-                                x: vrrDropdownBtn.width - width
+                                x: 0
                                 y: vrrDropdownBtn.height + 6
-                                width: 164
+                                width: vrrDropdownBtn.width
                                 padding: 4
                                 closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 

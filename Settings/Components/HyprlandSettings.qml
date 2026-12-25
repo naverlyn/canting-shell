@@ -382,10 +382,17 @@ Item {
     property bool decorDimInactive: true
     property real decorDimStrength: 0.1
     property bool decorBlurEnabled: true
+    property string decorBlurVariant: "kawase"
     property int decorBlurSize: 6
     property int decorBlurPasses: 3
+    property real decorBlurVibrancy: 0.17
+    property real decorBlurBrightness: 0.82
+    property real decorBlurContrast: 0.89
+    property real decorBlurNoise: 0.01
     property bool decorBlurPopups: true
     property bool decorBlurXray: true
+    property bool decorBlurSpecial: false
+    property bool decorBlurIgnoreOpacity: true
     property bool decorShadowEnabled: false
     property int decorShadowRange: 3
     property int decorShadowRenderPower: 1
@@ -457,10 +464,17 @@ Item {
                             if (data.decoration.dim_inactive !== undefined) root.decorDimInactive = data.decoration.dim_inactive;
                             if (data.decoration.dim_strength !== undefined) root.decorDimStrength = data.decoration.dim_strength;
                             if (data.decoration.blur_enabled !== undefined) root.decorBlurEnabled = data.decoration.blur_enabled;
+                            if (data.decoration.blur_variant !== undefined) root.decorBlurVariant = String(data.decoration.blur_variant);
                             if (data.decoration.blur_size !== undefined) root.decorBlurSize = data.decoration.blur_size;
                             if (data.decoration.blur_passes !== undefined) root.decorBlurPasses = data.decoration.blur_passes;
+                            if (data.decoration.blur_vibrancy !== undefined) root.decorBlurVibrancy = data.decoration.blur_vibrancy;
+                            if (data.decoration.blur_brightness !== undefined) root.decorBlurBrightness = data.decoration.blur_brightness;
+                            if (data.decoration.blur_contrast !== undefined) root.decorBlurContrast = data.decoration.blur_contrast;
+                            if (data.decoration.blur_noise !== undefined) root.decorBlurNoise = data.decoration.blur_noise;
                             if (data.decoration.blur_popups !== undefined) root.decorBlurPopups = data.decoration.blur_popups;
                             if (data.decoration.blur_xray !== undefined) root.decorBlurXray = data.decoration.blur_xray;
+                            if (data.decoration.blur_special !== undefined) root.decorBlurSpecial = data.decoration.blur_special;
+                            if (data.decoration.blur_ignore_opacity !== undefined) root.decorBlurIgnoreOpacity = data.decoration.blur_ignore_opacity;
                             if (data.decoration.shadow_enabled !== undefined) root.decorShadowEnabled = data.decoration.shadow_enabled;
                             if (data.decoration.shadow_range !== undefined) root.decorShadowRange = data.decoration.shadow_range;
                             if (data.decoration.shadow_render_power !== undefined) root.decorShadowRenderPower = data.decoration.shadow_render_power;
