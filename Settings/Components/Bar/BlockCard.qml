@@ -82,7 +82,9 @@ Rectangle {
             text: blockCard.meta.icon
             font.family: root.font
             font.pixelSize: Style.px(13)
-            color: blockCard.isVisible ? blockCard.activeColor : root.theme.textMuted
+            color: blockCard.isVisible
+                ? (BarConfig.isSeparatorWidget(blockCard.widgetId) ? root.theme.textSecondary : blockCard.activeColor)
+                : root.theme.textMuted
             horizontalAlignment: Text.AlignHCenter
             Layout.preferredWidth: 18
             Layout.alignment: Qt.AlignVCenter
@@ -138,7 +140,7 @@ Rectangle {
             }
 
             MiniIconButton {
-                visible: cardHover.hovered
+                visible: cardHover.hovered && !BarConfig.isSeparatorWidget(blockCard.widgetId)
                 iconText: "󰏘"
                 onClicked: {
                     root.selectedColorTargetType = "block";

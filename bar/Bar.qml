@@ -584,60 +584,106 @@ Scope {
 
           Repeater {
             model: panelsOuterRepeater.count
-            delegate: Rectangle {
+            delegate: Item {
+              id: panelIslandGroup
               required property int index
+              anchors.fill: parent
               // itemAt() is not reactive: re-resolve whenever the panel Grids are rebuilt,
               // otherwise the island keeps a stale (destroyed) reference and disappears.
               readonly property var secGrid: { void barWindow.panelItemsRev; return panelsOuterRepeater.itemAt(index); }
               readonly property bool isDynamicIslandSlot: barWindow.windowIsDynamicIsland && index === barWindow.islandPanelIndex
-              readonly property bool hasContent: secGrid && secGrid.width > 0 && secGrid.height > 0
-              readonly property real targetX: barWindow.windowIsDashed
-                ? (secGrid ? (barContentContainer.isVert ? barBackground.x : (barContentContainer.x + secGrid.x - 10)) : barBackground.x)
-                : barBackground.x
-              readonly property real targetY: barWindow.windowIsDashed
-                ? (secGrid ? (barContentContainer.isVert ? (barContentContainer.y + secGrid.y - 8) : barBackground.y) : barBackground.y)
-                : barBackground.y
-              readonly property real targetW: barWindow.windowIsDashed
-                ? (secGrid ? (barContentContainer.isVert ? barBackground.width : (secGrid.width + 20)) : 0)
-                : barBackground.width
-              readonly property real targetH: barWindow.windowIsDashed
-                ? (secGrid ? (barContentContainer.isVert ? (secGrid.height + 16) : barBackground.height) : 0)
-                : barBackground.height
+              readonly property var segments: secGrid ? secGrid.pillSegments : []
 
-              visible: !isDynamicIslandSlot && hasContent && !barWindow.isBlankBar && barInstanceScope.barThickness >= 18 && (barWindow.windowIsDashed || barWindow.dashMorphActive || opacity > 0.01)
-              x: targetX
-              y: targetY
-              width: targetW
-              height: targetH
-              radius: barWindow.windowIsDashed
-                ? Math.min(Math.max(0, barInstanceScope.barRadius), Math.floor(Math.min(width, height) / 2))
-                : barBackground.radius
-              color: barWindow.effectiveBarColor
-              border.color: root.theme.bgBorder
-              border.width: 1
-              opacity: ((barWindow.windowIsDashed || barWindow.dashMorphActive) ? barBackground.opacity : 0.0) * (secGrid ? secGrid.enter : 1.0)
-              transform: Translate {
-                x: barSlideTransform.x + (secGrid && !barContentContainer.isVert ? secGrid.slideOff : 0)
-                y: barSlideTransform.y + (secGrid && barContentContainer.isVert ? secGrid.slideOff : 0)
-              }
+              Repeater {
+                // Integer model keeps pill Rectangles alive when widgets are added/removed
+                // inside a panel so their x/y/width/height Behaviors animate smoothly.
+                model: panelIslandGroup.segments.length
+                delegate: Rectangle {
+                  id: pillIslandRect
+                  required property int index
+                  readonly property var secGrid: panelIslandGroup.secGrid
+                  readonly property var segIndices: (panelIslandGroup.segments && index < panelIslandGroup.segments.length)
+                    ? panelIslandGroup.segments[index]
+                    : []
+                  readonly property var bounds: {
+                    void barWindow.panelItemsRev;
+                    if (!secGrid) return null;
+                    void secGrid.widgetItemsRev;
+                    const rep = secGrid.widgetRepeater;
+                    if (!rep) return null;
+                    const idxs = pillIslandRect.segIndices || [];
+                    let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+                    let found = false;
+                    for (let k = 0; k < idxs.length; k++) {
+                      const it = rep.itemAt(idxs[k]);
+                      if (!it || !it.visible) continue;
+                      const w = it.width;
+                      const h = it.height;
+                      if (w <= 0 || h <= 0) continue;
+                      if (it.x < minX) minX = it.x;
+                      if (it.y < minY) minY = it.y;
+                      if (it.x + w > maxX) maxX = it.x + w;
+                      if (it.y + h > maxY) maxY = it.y + h;
+                      found = true;
+                    }
+                    if (!found) return null;
+                    return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+                  }
+                  property var lastValidBounds: null
+                  onBoundsChanged: {
+                    if (bounds) lastValidBounds = bounds;
+                  }
+                  readonly property var effBounds: bounds ? bounds : lastValidBounds
+                  readonly property bool hasContent: bounds !== null && bounds.w > 0 && bounds.h > 0
+                  readonly property real targetX: barWindow.windowIsDashed
+                    ? (secGrid && effBounds ? (barContentContainer.isVert ? barBackground.x : (barContentContainer.x + secGrid.targetX + effBounds.x - 10)) : barBackground.x)
+                    : barBackground.x
+                  readonly property real targetY: barWindow.windowIsDashed
+                    ? (secGrid && effBounds ? (barContentContainer.isVert ? (barContentContainer.y + secGrid.targetY + effBounds.y - 8) : barBackground.y) : barBackground.y)
+                    : barBackground.y
+                  readonly property real targetW: barWindow.windowIsDashed
+                    ? (secGrid && effBounds ? (barContentContainer.isVert ? barBackground.width : (effBounds.w + 20)) : 0)
+                    : barBackground.width
+                  readonly property real targetH: barWindow.windowIsDashed
+                    ? (secGrid && effBounds ? (barContentContainer.isVert ? (effBounds.h + 16) : barBackground.height) : 0)
+                    : barBackground.height
 
-              Behavior on x { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-              Behavior on y { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-              Behavior on width { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-              Behavior on height { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-              Behavior on radius { enabled: barWindow.dashMorphActive; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-              // No opacity fade: islands start fully overlaying the docked bar and morph apart
-              // (or together) while the bar background cross-fades, so there is no see-through dip.
-              Behavior on color { ColorAnimation { duration: 180 } }
+                  visible: !panelIslandGroup.isDynamicIslandSlot && hasContent && !barWindow.isBlankBar && barInstanceScope.barThickness >= 18 && (barWindow.windowIsDashed || barWindow.dashMorphActive || opacity > 0.01)
+                  x: targetX
+                  y: targetY
+                  width: targetW
+                  height: targetH
+                  radius: barWindow.windowIsDashed
+                    ? Math.min(Math.max(0, barInstanceScope.barRadius), Math.floor(Math.min(width, height) / 2))
+                    : barBackground.radius
+                  color: barWindow.effectiveBarColor
+                  border.color: root.theme.bgBorder
+                  border.width: 1
+                  opacity: ((barWindow.windowIsDashed || barWindow.dashMorphActive) ? barBackground.opacity : 0.0) * (secGrid ? secGrid.enter : 1.0)
+                  transform: Translate {
+                    x: barSlideTransform.x + (secGrid && !barContentContainer.isVert ? secGrid.slideOff : 0)
+                    y: barSlideTransform.y + (secGrid && barContentContainer.isVert ? secGrid.slideOff : 0)
+                  }
 
-              layer.enabled: barWindow.sideBarShadowActive && barWindow.windowIsDashed
-              layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowBlur: Math.max(0.08, Math.min(1.0, barWindow.barDropShadowBlur / 32.0))
-                shadowColor: barWindow.resolvedBarShadowColor
-                shadowVerticalOffset: barWindow.barDropShadowOffsetY
-                shadowHorizontalOffset: 0
-                autoPaddingEnabled: true
+                  Behavior on x { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                  Behavior on y { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                  Behavior on width { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                  Behavior on height { enabled: barWindow.dashMorphActive || barWindow.windowIsDashed; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                  Behavior on radius { enabled: barWindow.dashMorphActive; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                  // No opacity fade: islands start fully overlaying the docked bar and morph apart
+                  // (or together) while the bar background cross-fades, so there is no see-through dip.
+                  Behavior on color { ColorAnimation { duration: 180 } }
+
+                  layer.enabled: barWindow.sideBarShadowActive && barWindow.windowIsDashed
+                  layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowBlur: Math.max(0.08, Math.min(1.0, barWindow.barDropShadowBlur / 32.0))
+                    shadowColor: barWindow.resolvedBarShadowColor
+                    shadowVerticalOffset: barWindow.barDropShadowOffsetY
+                    shadowHorizontalOffset: 0
+                    autoPaddingEnabled: true
+                  }
+                }
               }
             }
           }
@@ -822,6 +868,63 @@ Scope {
                 required property var modelData
                 required property int index
                 readonly property var panelItems: barWindow.effectivePanels[index] || []
+                property alias widgetRepeater: sectionWidgetRepeater
+                property int widgetItemsRev: 0
+
+                readonly property var pillSegments: {
+                  void BarConfig.panelsRevision;
+                  void BarConfig.widgetVisibilityChangeCounter;
+                  const items = panelSectionGrid.panelItems || [];
+                  const bId = (barInstanceScope.barCfg && barInstanceScope.barCfg.id) ? String(barInstanceScope.barCfg.id) : "bar_1";
+                  const segs = [];
+                  let cur = [];
+                  for (let i = 0; i < items.length; i++) {
+                    const wid = String(items[i] || "");
+                    if (BarConfig.isSeparatorWidget(wid)) {
+                      if (BarConfig.isWidgetVisible(wid, bId)) {
+                        if (cur.length > 0) {
+                          segs.push(cur);
+                          cur = [];
+                        }
+                      }
+                    } else {
+                      cur.push(i);
+                    }
+                  }
+                  if (cur.length > 0) segs.push(cur);
+                  return segs;
+                }
+
+                function isSeparatorActiveAt(sepIdx) {
+                  void panelSectionGrid.widgetItemsRev;
+                  void BarConfig.panelsRevision;
+                  void BarConfig.widgetVisibilityChangeCounter;
+                  const items = panelSectionGrid.panelItems || [];
+                  const bId = (barInstanceScope.barCfg && barInstanceScope.barCfg.id) ? String(barInstanceScope.barCfg.id) : "bar_1";
+                  let hasBefore = false;
+                  for (let i = sepIdx - 1; i >= 0; i--) {
+                    const wid = String(items[i] || "");
+                    if (BarConfig.isSeparatorWidget(wid)) {
+                      if (BarConfig.isWidgetVisible(wid, bId)) break;
+                      continue;
+                    }
+                    const it = sectionWidgetRepeater.itemAt(i);
+                    if (it && it.visible && (barContentContainer.isVert ? it.height > 0 : it.width > 0)) {
+                      hasBefore = true;
+                      break;
+                    }
+                  }
+                  if (!hasBefore) return false;
+                  for (let j = sepIdx + 1; j < items.length; j++) {
+                    const wid = String(items[j] || "");
+                    if (BarConfig.isSeparatorWidget(wid)) continue;
+                    const it = sectionWidgetRepeater.itemAt(j);
+                    if (it && it.visible && (barContentContainer.isVert ? it.height > 0 : it.width > 0)) {
+                      return true;
+                    }
+                  }
+                  return false;
+                }
 
                 // Slide-out entrance for newly added panels (existing ones stay still)
                 property real enter: 1.0
@@ -851,11 +954,14 @@ Scope {
                 // Slide to new position only on big jumps (module moved / panel added);
                 // tiny changes (text width jitter) snap so nothing lags or spams.
                 property bool posReady: false
-                NumberAnimation { id: xSlide; target: panelSectionGrid; property: "x"; duration: 300; easing.type: Easing.OutCubic }
-                NumberAnimation { id: ySlide; target: panelSectionGrid; property: "y"; duration: 300; easing.type: Easing.OutCubic }
+                NumberAnimation { id: xSlide; target: panelSectionGrid; property: "x"; duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { id: ySlide; target: panelSectionGrid; property: "y"; duration: 220; easing.type: Easing.OutCubic }
                 function moveTo(anim, prop, target) {
                   const cur = panelSectionGrid[prop];
-                  if (!posReady || (!anim.running && Math.abs(target - cur) < 14)) {
+                  // Keep edge-anchored panels (first and last) pinned to their bar edge
+                  // without sliding widgets off-screen; their pill Backgrounds animate smoothly.
+                  const isEdgePanel = (index === 0) || (index === totalPanels - 1);
+                  if (!posReady || isEdgePanel || (!anim.running && Math.abs(target - cur) < 14)) {
                     anim.stop();
                     panelSectionGrid[prop] = target;
                     return;
@@ -916,11 +1022,16 @@ Scope {
                 Repeater {
                   id: sectionWidgetRepeater
                   model: panelSectionGrid.panelItems
+                  onItemAdded: panelSectionGrid.widgetItemsRev++
+                  onItemRemoved: panelSectionGrid.widgetItemsRev++
                   delegate: Loader {
                     id: panelWidgetLoader
                     required property string modelData
+                    required property int index
                     readonly property string barId: (barInstanceScope.barCfg && barInstanceScope.barCfg.id) ? String(barInstanceScope.barCfg.id) : "bar_1"
-                    active: !barWindow.isBlankBar && !panelSectionGrid.isDynamicIslandSlot && BarConfig.isWidgetVisible(modelData, barId)
+                    readonly property bool isSep: BarConfig.isSeparatorWidget(modelData)
+                    readonly property bool sepActive: !isSep || panelSectionGrid.isSeparatorActiveAt(index)
+                    active: !barWindow.isBlankBar && !panelSectionGrid.isDynamicIslandSlot && BarConfig.isWidgetVisible(modelData, barId) && sepActive
                     sourceComponent: widgetRegistry.getWidgetComponent(modelData)
                     visible: active && sourceComponent !== null
                     width: visible ? (barContentContainer.isVert ? barContentContainer.width : (item ? (item.implicitWidth > 0 ? item.implicitWidth : item.width) : 0)) : 0

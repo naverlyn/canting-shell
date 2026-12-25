@@ -250,8 +250,22 @@ Item {
     }
   }
 
+  // 23. Panel Pill Separator
+  Component {
+    id: separatorComp
+    BarSeparator {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+      isDashed: Boolean(registry.hostWindow && registry.hostWindow.windowIsDashed)
+    }
+  }
+
   // Widget component resolver
   function getWidgetComponent(widgetId) {
+    const wid = String(widgetId || "");
+    if (wid === "separator" || wid.indexOf("separator_") === 0) {
+      return separatorComp;
+    }
     switch (widgetId) {
       case "appGrid": return appGridComp;
       case "cpu": return cpuComp;

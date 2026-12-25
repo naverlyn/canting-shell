@@ -230,7 +230,7 @@ ColumnLayout {
                                 assigned[arr[j]] = true;
                             }
                         }
-                        return (BarConfig.widgetDefinitions || []).filter(w => Boolean(assigned[w.id]));
+                        return (BarConfig.widgetDefinitions || []).filter(w => !BarConfig.isSeparatorWidget(w.id) && Boolean(assigned[w.id]));
                     }
                     delegate: Rectangle {
                         id: colorBlockCard

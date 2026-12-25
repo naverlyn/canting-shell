@@ -355,8 +355,14 @@ Singleton {
     { id: "idleInhibitor", name: "Idle Inhibitor",      icon: "", desc: "Caffeine toggle to prevent screen idle and sleep" },
     { id: "tray",          name: "System Tray",         icon: "󰖩", desc: "Status indicators and tray context menus" },
     { id: "notifications", name: "Notifications",       icon: "󰂚", desc: "Notification center popup & Do Not Disturb indicator" },
-    { id: "controlCenter", name: "Control Center",      icon: "", desc: "Quick settings toggle for audio, network, and buttons" }
+    { id: "controlCenter", name: "Control Center",      icon: "", desc: "Quick settings toggle for audio, network, and buttons" },
+    { id: "separator",     name: "Separator",           icon: "󰇙", desc: "Splits a panel into separate pills (can be added multiple times)" }
   ]
+
+  function isSeparatorWidget(widgetId) {
+    const s = String(widgetId || "");
+    return s === "separator" || s.indexOf("separator_") === 0;
+  }
 
   // Helper to update a property on the currently selected bar (or specific barIndex)
   function updateBarProp(propName, val, barIdx) {
@@ -525,7 +531,7 @@ Singleton {
     let out = [];
     for (let i = 0; i < widgetDefinitions.length; i++) {
       let w = widgetDefinitions[i];
-      if (!assigned[w.id]) {
+      if (w.id === "separator" || !assigned[w.id]) {
         out.push(w);
       }
     }
@@ -533,8 +539,19 @@ Singleton {
   }
 
   function getWidgetMeta(widgetId) {
+    const lookupId = root.isSeparatorWidget(widgetId) ? "separator" : widgetId;
     for (let i = 0; i < widgetDefinitions.length; i++) {
-      if (widgetDefinitions[i].id === widgetId) return widgetDefinitions[i];
+      if (widgetDefinitions[i].id === lookupId) {
+        if (lookupId !== widgetId) {
+          return {
+            id: widgetId,
+            name: widgetDefinitions[i].name,
+            icon: widgetDefinitions[i].icon,
+            desc: widgetDefinitions[i].desc
+          };
+        }
+        return widgetDefinitions[i];
+      }
     }
     return { id: widgetId, name: widgetId, icon: "󰄲", desc: "" };
   }
