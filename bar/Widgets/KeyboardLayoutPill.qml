@@ -284,22 +284,16 @@ Rectangle {
     id: kbRow
     visible: !hostContainer.isVert
     anchors.centerIn: parent
-    spacing: 5
-
-    Text {
-      anchors.verticalCenter: parent.verticalCenter
-      text: "󰌌"
-      color: kbPill.capsLockOn
-        ? hostRoot.theme.accentOrange
-        : hostContainer.wAccent("keyboardLayout", hostRoot.theme.accentPrimary)
-      font.pixelSize: hostContainer.scaled(13)
-      font.family: hostRoot.font
-    }
+    spacing: 0
 
     Text {
       anchors.verticalCenter: parent.verticalCenter
       text: kbPill.shortCode
-      color: hostRoot.theme.textPrimary
+      color: kbPill.capsLockOn
+        ? hostRoot.theme.accentOrange
+        : (hostContainer.hasCustomColor("keyboardLayout")
+          ? hostContainer.wAccent("keyboardLayout", hostRoot.theme.textPrimary)
+          : hostRoot.theme.textPrimary)
       font.pixelSize: hostContainer.scaled(11)
       font.bold: true
       font.family: hostRoot.font
@@ -310,23 +304,17 @@ Rectangle {
     id: kbVertCol
     visible: hostContainer.isVert
     anchors.centerIn: parent
-    spacing: 2
-
-    Text {
-      anchors.horizontalCenter: parent.horizontalCenter
-      text: "󰌌"
-      color: kbPill.capsLockOn
-        ? hostRoot.theme.accentOrange
-        : hostContainer.wAccent("keyboardLayout", hostRoot.theme.accentPrimary)
-      font.pixelSize: hostContainer.scaled(13)
-      font.family: hostRoot.font
-    }
+    spacing: 0
 
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
       text: kbPill.shortCode
-      color: hostRoot.theme.textPrimary
-      font.pixelSize: hostContainer.scaled(9)
+      color: kbPill.capsLockOn
+        ? hostRoot.theme.accentOrange
+        : (hostContainer.hasCustomColor("keyboardLayout")
+          ? hostContainer.wAccent("keyboardLayout", hostRoot.theme.textPrimary)
+          : hostRoot.theme.textPrimary)
+      font.pixelSize: hostContainer.scaled(10)
       font.bold: true
       font.family: hostRoot.font
     }
