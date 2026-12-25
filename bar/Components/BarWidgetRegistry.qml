@@ -294,7 +294,7 @@ Item {
       hostRoot: registry.hostRoot
       hostContainer: registry.hostContainer
       widgetId: "powerMenu"
-      iconText: "󰐥"
+      iconText: ""
       labelName: "Power Menu"
       ipcTarget: "powermenu"
       fallbackAccent: registry.hostRoot.theme.accentRed
@@ -334,7 +334,7 @@ Item {
       hostRoot: registry.hostRoot
       hostContainer: registry.hostContainer
       widgetId: "keybinds"
-      iconText: "󰌌"
+      iconText: "󰘳"
       labelName: "Keybinds"
       ipcTarget: "keybinds"
     }

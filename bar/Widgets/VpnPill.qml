@@ -172,9 +172,11 @@ Rectangle {
         spacing: 8
         readonly property var th: vpnProvider.theme
 
-        // Header
+        // Header: "VPN" + status text + Refresh button (matching WifiPill/VolumePill)
         RowLayout {
           Layout.fillWidth: true
+          Layout.leftMargin: 2
+          Layout.rightMargin: 2
           spacing: 8
 
           Text {
@@ -187,24 +189,34 @@ Rectangle {
 
           Item { Layout.fillWidth: true }
 
+          Text {
+            text: vpnPill.busy ? "Working…" : (vpnPill.isConnected ? "Connected" : "Disconnected")
+            font.family: vpnProvider.font
+            font.pixelSize: 10
+            font.bold: true
+            color: vpnPill.isConnected ? th.accentGreen : th.textMuted
+          }
+
           Rectangle {
-            implicitWidth: statusPillTxt.implicitWidth + 12
-            implicitHeight: 18
-            radius: 9
-            color: vpnPill.isConnected
-              ? Qt.rgba(th.accentGreen.r, th.accentGreen.g, th.accentGreen.b, 0.18)
-              : Qt.rgba(th.textMuted.r, th.textMuted.g, th.textMuted.b, 0.15)
-            border.color: vpnPill.isConnected ? th.accentGreen : "transparent"
-            border.width: 1
+            width: 24
+            height: 24
+            radius: 6
+            color: vpnRefHov.hovered ? Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.08) : "transparent"
+            Behavior on color { ColorAnimation { duration: 120 } }
+            HoverHandler { id: vpnRefHov }
 
             Text {
-              id: statusPillTxt
               anchors.centerIn: parent
-              text: vpnPill.busy ? "Working…" : (vpnPill.isConnected ? "Connected" : "Disconnected")
+              text: "󰑐"
               font.family: vpnProvider.font
-              font.pixelSize: 9
-              font.bold: true
-              color: vpnPill.isConnected ? th.accentGreen : th.textSecondary
+              font.pixelSize: 12
+              color: vpnRefHov.hovered ? th.textPrimary : th.textSecondary
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              onClicked: vpnPill.refreshStatus()
             }
           }
         }
@@ -216,9 +228,7 @@ Rectangle {
           implicitHeight: tsRow.implicitHeight + 16
           radius: 8
           color: Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.05)
-          border.color: vpnPill.tailscaleConnected
-            ? Qt.rgba(th.accentGreen.r, th.accentGreen.g, th.accentGreen.b, 0.45)
-            : Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.08)
+          border.color: Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.08)
           border.width: 1
 
           RowLayout {
@@ -227,11 +237,20 @@ Rectangle {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             anchors.margins: 8
-            spacing: 8
+            spacing: 10
+
+            Text {
+              text: vpnPill.tailscaleConnected ? "󰦝" : "󰦞"
+              font.family: vpnProvider.font
+              font.pixelSize: 16
+              color: vpnPill.tailscaleConnected ? th.accentGreen : th.textSecondary
+              Layout.leftMargin: 2
+              Behavior on color { ColorAnimation { duration: 150 } }
+            }
 
             ColumnLayout {
               Layout.fillWidth: true
-              spacing: 2
+              spacing: 1
 
               Text {
                 text: "Tailscale"
@@ -247,34 +266,34 @@ Rectangle {
                   : (vpnPill.tailscaleState !== "" ? vpnPill.tailscaleState : "Stopped")
                 font.family: vpnProvider.font
                 font.pixelSize: 10
-                color: vpnPill.tailscaleConnected ? th.accentGreen : th.textSecondary
+                color: vpnPill.tailscaleConnected ? th.textSecondary : th.textMuted
                 elide: Text.ElideRight
                 Layout.fillWidth: true
               }
             }
 
+            // Fluent Pill Toggle Switch (matching WifiPill)
             Rectangle {
-              implicitWidth: tsBtnTxt.implicitWidth + 16
-              implicitHeight: 24
-              radius: 6
-              color: vpnPill.tailscaleConnected
-                ? Qt.rgba(th.accentRed.r, th.accentRed.g, th.accentRed.b, tsBtnHov.hovered ? 0.28 : 0.18)
-                : Qt.rgba(th.accentPrimary.r, th.accentPrimary.g, th.accentPrimary.b, tsBtnHov.hovered ? 0.28 : 0.18)
-              border.color: vpnPill.tailscaleConnected ? th.accentRed : th.accentPrimary
-              border.width: 1
+              width: 38
+              height: 20
+              radius: 10
               opacity: vpnPill.busy ? 0.5 : 1.0
-              Behavior on color { ColorAnimation { duration: 140 } }
+              color: vpnPill.tailscaleConnected
+                ? th.accentPrimary
+                : Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.12)
+              border.color: vpnPill.tailscaleConnected ? "transparent" : Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.22)
+              border.width: 1
+              Behavior on color { ColorAnimation { duration: 160 } }
 
-              HoverHandler { id: tsBtnHov }
-
-              Text {
-                id: tsBtnTxt
-                anchors.centerIn: parent
-                text: vpnPill.tailscaleConnected ? "Disconnect" : "Connect"
-                font.family: vpnProvider.font
-                font.pixelSize: 10
-                font.bold: true
-                color: vpnPill.tailscaleConnected ? th.accentRed : th.accentPrimary
+              Rectangle {
+                width: 14
+                height: 14
+                radius: 7
+                y: 3
+                x: vpnPill.tailscaleConnected ? (parent.width - width - 3) : 3
+                color: vpnPill.tailscaleConnected ? th.bgBase : th.textSecondary
+                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: 160 } }
               }
 
               MouseArea {
@@ -296,9 +315,7 @@ Rectangle {
             implicitHeight: nmRow.implicitHeight + 16
             radius: 8
             color: Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.05)
-            border.color: modelData.active
-              ? Qt.rgba(th.accentGreen.r, th.accentGreen.g, th.accentGreen.b, 0.45)
-              : Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.08)
+            border.color: Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.08)
             border.width: 1
 
             RowLayout {
@@ -307,11 +324,20 @@ Rectangle {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               anchors.margins: 8
-              spacing: 8
+              spacing: 10
+
+              Text {
+                text: modelData.active ? "󰦝" : "󰦞"
+                font.family: vpnProvider.font
+                font.pixelSize: 16
+                color: modelData.active ? th.accentGreen : th.textSecondary
+                Layout.leftMargin: 2
+                Behavior on color { ColorAnimation { duration: 150 } }
+              }
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: 1
 
                 Text {
                   text: modelData.name
@@ -327,32 +353,31 @@ Rectangle {
                   text: modelData.type.toUpperCase() + (modelData.active ? " · Active" : " · Inactive")
                   font.family: vpnProvider.font
                   font.pixelSize: 10
-                  color: modelData.active ? th.accentGreen : th.textSecondary
+                  color: modelData.active ? th.textSecondary : th.textMuted
                 }
               }
 
               Rectangle {
-                implicitWidth: nmBtnTxt.implicitWidth + 16
-                implicitHeight: 24
-                radius: 6
-                color: modelData.active
-                  ? Qt.rgba(th.accentRed.r, th.accentRed.g, th.accentRed.b, nmBtnHov.hovered ? 0.28 : 0.18)
-                  : Qt.rgba(th.accentPrimary.r, th.accentPrimary.g, th.accentPrimary.b, nmBtnHov.hovered ? 0.28 : 0.18)
-                border.color: modelData.active ? th.accentRed : th.accentPrimary
-                border.width: 1
+                width: 38
+                height: 20
+                radius: 10
                 opacity: vpnPill.busy ? 0.5 : 1.0
-                Behavior on color { ColorAnimation { duration: 140 } }
+                color: modelData.active
+                  ? th.accentPrimary
+                  : Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.12)
+                border.color: modelData.active ? "transparent" : Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 0.22)
+                border.width: 1
+                Behavior on color { ColorAnimation { duration: 160 } }
 
-                HoverHandler { id: nmBtnHov }
-
-                Text {
-                  id: nmBtnTxt
-                  anchors.centerIn: parent
-                  text: modelData.active ? "Disconnect" : "Connect"
-                  font.family: vpnProvider.font
-                  font.pixelSize: 10
-                  font.bold: true
-                  color: modelData.active ? th.accentRed : th.accentPrimary
+                Rectangle {
+                  width: 14
+                  height: 14
+                  radius: 7
+                  y: 3
+                  x: modelData.active ? (parent.width - width - 3) : 3
+                  color: modelData.active ? th.bgBase : th.textSecondary
+                  Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                  Behavior on color { ColorAnimation { duration: 160 } }
                 }
 
                 MouseArea {
@@ -382,7 +407,7 @@ Rectangle {
   PillIndicator {
     hostRoot: vpnPill.hostRoot
     hostContainer: vpnPill.hostContainer
-    active: vpnMouse.pressed || vpnPill.isPinned || vpnPill.isConnected
+    active: vpnMouse.pressed || vpnPill.isPinned
     hovered: vpnHover.hovered || vpnMouse.containsMouse
     accentColor: vpnPill.stateAccent
   }

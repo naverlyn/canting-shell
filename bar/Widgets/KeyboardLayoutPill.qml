@@ -152,24 +152,13 @@ Rectangle {
 
           Item { Layout.fillWidth: true }
 
-          Rectangle {
+          Text {
             visible: kbPill.capsLockOn
-            implicitWidth: capsTxt.implicitWidth + 10
-            implicitHeight: 18
-            radius: 9
-            color: Qt.rgba(th.accentOrange.r, th.accentOrange.g, th.accentOrange.b, 0.2)
-            border.color: th.accentOrange
-            border.width: 1
-
-            Text {
-              id: capsTxt
-              anchors.centerIn: parent
-              text: "CAPS"
-              font.family: kbProvider.font
-              font.pixelSize: 9
-              font.bold: true
-              color: th.accentOrange
-            }
+            text: "CAPS ON"
+            font.family: kbProvider.font
+            font.pixelSize: 10
+            font.bold: true
+            color: th.accentOrange
           }
         }
 
@@ -249,9 +238,10 @@ Rectangle {
                   implicitWidth: lTxt.implicitWidth + 16
                   implicitHeight: 26
                   radius: 6
-                  color: isSel ? th.bgSelected : (lChipHov.hovered ? th.bgHover : th.bgBase)
-                  border.color: isSel ? kbProvider.accent : th.bgBorder
-                  border.width: 1
+                  color: isSel
+                    ? Qt.rgba(kbProvider.accent.r, kbProvider.accent.g, kbProvider.accent.b, 0.18)
+                    : Qt.rgba(th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, lChipHov.hovered ? 0.12 : 0.06)
+                  border.width: 0
                   Behavior on color { ColorAnimation { duration: 140 } }
 
                   HoverHandler { id: lChipHov }
@@ -283,7 +273,7 @@ Rectangle {
   PillIndicator {
     hostRoot: kbPill.hostRoot
     hostContainer: kbPill.hostContainer
-    active: kbMouse.pressed || kbPill.isPinned || kbPill.capsLockOn
+    active: kbMouse.pressed || kbPill.isPinned
     hovered: kbHover.hovered || kbMouse.containsMouse
     accentColor: kbPill.capsLockOn
       ? hostRoot.theme.accentOrange
