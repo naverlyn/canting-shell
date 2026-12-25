@@ -201,12 +201,16 @@ ColumnLayout {
                             delegate: Rectangle {
                                 id: themePaletteCard
                                 required property var modelData
+                                readonly property bool hasActiveSwatch: root.getActiveTargetSpec().startsWith("theme:" + modelData.name + ":")
                                 Layout.fillWidth: true
                                 height: 40
                                 radius: 8
-                                color: themeCardHover.hovered ? root.theme.bgHover : root.theme.bgBase
-                                border.color: root.theme.bgBorder
-                                border.width: 1
+                                color: hasActiveSwatch
+                                    ? Style.withAlpha(Style.theme.accentPrimary, themeCardHover.hovered ? 0.20 : 0.14)
+                                    : Style.withAlpha(Style.theme.textPrimary, themeCardHover.hovered ? 0.14 : 0.08)
+                                border.width: 0
+
+                                Behavior on color { ColorAnimation { duration: 140 } }
 
                                 HoverHandler { id: themeCardHover }
 
@@ -223,18 +227,27 @@ ColumnLayout {
 
                                         Text {
                                             text: themePaletteCard.modelData.name
-                                            font.family: root.font
+                                            font.family: Style.font
                                             font.pixelSize: Style.px(11)
-                                            font.bold: true
-                                            color: root.theme.textPrimary
+                                            font.bold: Style.boldHeadings
+                                            font.letterSpacing: Style.letterSpacing
+                                            font.hintingPreference: Style.fontHintingEnum
+                                            antialiasing: Style.fontAntialiasing
+                                            renderType: Style.fontRenderTypeEnum
+                                            color: themePaletteCard.hasActiveSwatch ? root.theme.accentPrimary : root.theme.textPrimary
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
+                                            Behavior on color { ColorAnimation { duration: 140 } }
                                         }
 
                                         Text {
                                             text: themePaletteCard.modelData.family || "Theme"
-                                            font.family: root.font
+                                            font.family: Style.font
                                             font.pixelSize: Style.px(9)
+                                            font.letterSpacing: Style.letterSpacing
+                                            font.hintingPreference: Style.fontHintingEnum
+                                            antialiasing: Style.fontAntialiasing
+                                            renderType: Style.fontRenderTypeEnum
                                             color: root.theme.textMuted
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true

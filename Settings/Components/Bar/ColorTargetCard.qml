@@ -84,21 +84,19 @@ ColumnLayout {
                             : (BarConfig.barColor || "")
                         readonly property color barCol: root.resolveThemeSpec(barSpec, root.theme.bgBase)
 
-                        implicitWidth: barTargetRow.implicitWidth + 18
+                        implicitWidth: barTargetRow.implicitWidth + 20
                         implicitHeight: 28
                         width: implicitWidth
                         height: implicitHeight
-                        radius: 6
-                        scale: barTargetMouse.pressed ? 0.95 : 1.0
+                        radius: 8
+                        scale: barTargetMouse.pressed ? 0.95 : (barTargetHover.hovered ? 1.02 : 1.0)
                         color: isTarget
-                            ? root.theme.bgSelected
-                            : (barTargetHover.hovered ? root.theme.bgHover : "transparent")
-                        border.color: isTarget ? root.theme.accentPrimary : "transparent"
-                        border.width: isTarget ? 1 : 0
+                            ? Style.withAlpha(root.theme.accentPrimary, barTargetMouse.pressed ? 0.30 : (barTargetHover.hovered ? 0.24 : 0.16))
+                            : Style.withAlpha(Style.theme.textPrimary, barTargetMouse.pressed ? 0.20 : (barTargetHover.hovered ? 0.14 : 0.08))
+                        border.width: 0
 
-                        Behavior on scale { NumberAnimation { duration: 100 } }
-                        Behavior on color { ColorAnimation { duration: 130 } }
-                        Behavior on border.color { ColorAnimation { duration: 130 } }
+                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: 140 } }
 
                         HoverHandler { id: barTargetHover }
 
@@ -118,10 +116,15 @@ ColumnLayout {
 
                             Text {
                                 text: "Bar Background"
-                                font.family: root.font
+                                font.family: Style.font
                                 font.pixelSize: Style.px(11)
-                                font.bold: barTargetBtn.isTarget
-                                color: barTargetBtn.isTarget ? root.theme.accentPrimary : root.theme.textPrimary
+                                font.bold: Style.boldHeadings
+                                font.letterSpacing: Style.letterSpacing
+                                font.hintingPreference: Style.fontHintingEnum
+                                antialiasing: Style.fontAntialiasing
+                                renderType: Style.fontRenderTypeEnum
+                                color: barTargetBtn.isTarget || barTargetHover.hovered ? root.theme.accentPrimary : root.theme.textPrimary
+                                Behavior on color { ColorAnimation { duration: 140 } }
                             }
                         }
 
@@ -160,21 +163,19 @@ ColumnLayout {
                             readonly property string pSpec: root.getPanelColorSpec(index)
                             readonly property color pCol: root.resolveThemeSpec(pSpec, root.theme.accentPrimary)
 
-                            implicitWidth: panelTargetTxt.implicitWidth + 16
+                            implicitWidth: panelTargetTxt.implicitWidth + 20
                             implicitHeight: 28
                             width: implicitWidth
                             height: implicitHeight
-                            radius: 6
-                            scale: panelTargetMouse.pressed ? 0.95 : 1.0
+                            radius: 8
+                            scale: panelTargetMouse.pressed ? 0.95 : (pTargetHover.hovered ? 1.02 : 1.0)
                             color: isTarget
-                                ? root.theme.bgSelected
-                                : (pTargetHover.hovered ? root.theme.bgHover : "transparent")
-                            border.color: isTarget ? pCol : "transparent"
-                            border.width: isTarget ? 1 : 0
+                                ? Style.withAlpha(pCol, panelTargetMouse.pressed ? 0.30 : (pTargetHover.hovered ? 0.24 : 0.16))
+                                : Style.withAlpha(Style.theme.textPrimary, panelTargetMouse.pressed ? 0.20 : (pTargetHover.hovered ? 0.14 : 0.08))
+                            border.width: 0
 
-                            Behavior on scale { NumberAnimation { duration: 100 } }
-                            Behavior on color { ColorAnimation { duration: 130 } }
-                            Behavior on border.color { ColorAnimation { duration: 130 } }
+                            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                            Behavior on color { ColorAnimation { duration: 140 } }
 
                             HoverHandler { id: pTargetHover }
 
@@ -182,10 +183,15 @@ ColumnLayout {
                                 id: panelTargetTxt
                                 anchors.centerIn: parent
                                 text: BarConfig.getPanelTitle(panelTargetBtn.index)
-                                font.family: root.font
+                                font.family: Style.font
                                 font.pixelSize: Style.px(11)
-                                font.bold: panelTargetBtn.isTarget
-                                color: panelTargetBtn.isTarget ? panelTargetBtn.pCol : root.theme.textPrimary
+                                font.bold: Style.boldHeadings
+                                font.letterSpacing: Style.letterSpacing
+                                font.hintingPreference: Style.fontHintingEnum
+                                antialiasing: Style.fontAntialiasing
+                                renderType: Style.fontRenderTypeEnum
+                                color: panelTargetBtn.isTarget || pTargetHover.hovered ? panelTargetBtn.pCol : root.theme.textPrimary
+                                Behavior on color { ColorAnimation { duration: 140 } }
                             }
 
                             MouseArea {
@@ -245,16 +251,14 @@ ColumnLayout {
                         implicitHeight: 44
                         height: 44
                         radius: 8
+                        scale: cbMouse.pressed ? 0.97 : (cbHover.hovered ? 1.015 : 1.0)
                         color: isSelectedTarget
-                            ? root.theme.bgSelected
-                            : (cbHover.hovered ? root.theme.bgHover : root.theme.bgBase)
-                        border.color: isSelectedTarget
-                            ? resolvedCol
-                            : (hasCustom ? root.withAlpha(resolvedCol, 0.5) : root.theme.bgBorder)
-                        border.width: isSelectedTarget ? 1.5 : 1
+                            ? Style.withAlpha(resolvedCol, cbMouse.pressed ? 0.30 : (cbHover.hovered ? 0.24 : 0.16))
+                            : Style.withAlpha(Style.theme.textPrimary, cbMouse.pressed ? 0.20 : (cbHover.hovered ? 0.14 : 0.08))
+                        border.width: 0
 
-                        Behavior on color { ColorAnimation { duration: 130 } }
-                        Behavior on border.color { ColorAnimation { duration: 130 } }
+                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: 140 } }
 
                         HoverHandler { id: cbHover }
 
@@ -266,7 +270,7 @@ ColumnLayout {
 
                             Text {
                                 text: colorBlockCard.modelData.icon
-                                font.family: root.font
+                                font.family: Style.font
                                 font.pixelSize: Style.px(14)
                                 color: colorBlockCard.resolvedCol
                                 horizontalAlignment: Text.AlignHCenter
@@ -281,21 +285,31 @@ ColumnLayout {
 
                                 Text {
                                     text: colorBlockCard.modelData.name
-                                    font.family: root.font
+                                    font.family: Style.font
                                     font.pixelSize: Style.px(11)
-                                    font.bold: true
-                                    color: root.theme.textPrimary
+                                    font.bold: Style.boldHeadings
+                                    font.letterSpacing: Style.letterSpacing
+                                    font.hintingPreference: Style.fontHintingEnum
+                                    antialiasing: Style.fontAntialiasing
+                                    renderType: Style.fontRenderTypeEnum
+                                    color: colorBlockCard.isSelectedTarget ? colorBlockCard.resolvedCol : root.theme.textPrimary
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Behavior on color { ColorAnimation { duration: 140 } }
                                 }
 
                                 Text {
                                     text: colorBlockCard.panelBadge + " · " + root.getSpecLabel(colorBlockCard.spec)
-                                    font.family: root.font
+                                    font.family: Style.font
                                     font.pixelSize: Style.px(9)
-                                    color: colorBlockCard.hasCustom ? colorBlockCard.resolvedCol : root.theme.textMuted
+                                    font.letterSpacing: Style.letterSpacing
+                                    font.hintingPreference: Style.fontHintingEnum
+                                    antialiasing: Style.fontAntialiasing
+                                    renderType: Style.fontRenderTypeEnum
+                                    color: colorBlockCard.hasCustom || colorBlockCard.isSelectedTarget ? colorBlockCard.resolvedCol : root.theme.textMuted
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
+                                    Behavior on color { ColorAnimation { duration: 140 } }
                                 }
                             }
                         }
