@@ -354,14 +354,30 @@ Singleton {
     { id: "customScript",  name: "Custom Script",       icon: "󰆍", desc: "User-defined shell script output pill with custom icon, interval, and click actions" },
     { id: "idleInhibitor", name: "Idle Inhibitor",      icon: "", desc: "Caffeine toggle to prevent screen idle and sleep" },
     { id: "tray",          name: "System Tray",         icon: "󰖩", desc: "Status indicators and tray context menus" },
-    { id: "notifications", name: "Notifications",       icon: "󰂚", desc: "Notification center popup & Do Not Disturb indicator" },
-    { id: "controlCenter", name: "Control Center",      icon: "", desc: "Quick settings toggle for audio, network, and buttons" },
-    { id: "separator",     name: "Separator",           icon: "󰇙", desc: "Splits a panel into separate pills (can be added multiple times)" }
+    { id: "notifications",  name: "Notifications",       icon: "󰂚", desc: "Notification center popup & Do Not Disturb indicator" },
+    { id: "controlCenter",  name: "Control Center",      icon: "", desc: "Quick settings toggle for audio, network, and buttons" },
+    { id: "vpn",            name: "VPN",                 icon: "󰦝", desc: "Tailscale & NetworkManager VPN status and quick toggle pill" },
+    { id: "keyboardLayout", name: "Keyboard Layout",     icon: "󰌌", desc: "Active Hyprland keyboard layout indicator and switcher" },
+    { id: "powerMenu",      name: "Power Menu",          icon: "󰐥", desc: "Quick button to open the power, lock, and session menu" },
+    { id: "clipboard",      name: "Clipboard",           icon: "󰅌", desc: "Quick button to open the clipboard history manager" },
+    { id: "overview",       name: "Overview",            icon: "󰕮", desc: "Quick button to toggle the workspace & window overview" },
+    { id: "keybinds",       name: "Keybinds",            icon: "󰌌", desc: "Quick button to open the Hyprland keybinds cheatsheet" },
+    { id: "separator",      name: "Separator",           icon: "󰇙", desc: "Splits a panel into separate pills (can be added multiple times)" },
+    { id: "spacer",         name: "Spacer",              icon: "󰡎", desc: "Adds blank space inside a pill without splitting it (can be added multiple times)" }
   ]
 
   function isSeparatorWidget(widgetId) {
     const s = String(widgetId || "");
     return s === "separator" || s.indexOf("separator_") === 0;
+  }
+
+  function isSpacerWidget(widgetId) {
+    const s = String(widgetId || "");
+    return s === "spacer" || s.indexOf("spacer_") === 0;
+  }
+
+  function isMultiInstanceWidget(widgetId) {
+    return isSeparatorWidget(widgetId) || isSpacerWidget(widgetId);
   }
 
   // Helper to update a property on the currently selected bar (or specific barIndex)
@@ -531,7 +547,7 @@ Singleton {
     let out = [];
     for (let i = 0; i < widgetDefinitions.length; i++) {
       let w = widgetDefinitions[i];
-      if (w.id === "separator" || !assigned[w.id]) {
+      if (w.id === "separator" || w.id === "spacer" || !assigned[w.id]) {
         out.push(w);
       }
     }
@@ -539,7 +555,9 @@ Singleton {
   }
 
   function getWidgetMeta(widgetId) {
-    const lookupId = root.isSeparatorWidget(widgetId) ? "separator" : widgetId;
+    const lookupId = root.isSeparatorWidget(widgetId)
+      ? "separator"
+      : (root.isSpacerWidget(widgetId) ? "spacer" : widgetId);
     for (let i = 0; i < widgetDefinitions.length; i++) {
       if (widgetDefinitions[i].id === lookupId) {
         if (lookupId !== widgetId) {

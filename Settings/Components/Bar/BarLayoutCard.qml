@@ -631,7 +631,7 @@ ColumnLayout {
                                         const wid = poolCard.modelData.id;
                                         const wname = poolCard.modelData.name || wid;
                                         if (BarConfig.addWidgetToPanel(wid, 0)) {
-                                            const targetPanel = BarConfig.isSeparatorWidget(wid) ? 0 : BarConfig.getWidgetPanelIndex(wid);
+                                            const targetPanel = BarConfig.isMultiInstanceWidget(wid) ? 0 : BarConfig.getWidgetPanelIndex(wid);
                                             const targetTitle = targetPanel >= 0 ? BarConfig.getPanelTitle(targetPanel) : "Panel";
                                             poolDragArea.root.showToast("Added " + wname + " to " + targetTitle);
                                         } else {

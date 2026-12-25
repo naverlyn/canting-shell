@@ -8,7 +8,17 @@ function isSeparatorId(widgetId) {
   return s === "separator" || s.indexOf("separator_") === 0;
 }
 
-function nextSeparatorId(root) {
+function isSpacerId(widgetId) {
+  const s = String(widgetId || "");
+  return s === "spacer" || s.indexOf("spacer_") === 0;
+}
+
+function isMultiInstanceId(widgetId) {
+  return isSeparatorId(widgetId) || isSpacerId(widgetId);
+}
+
+function nextInstanceId(root, baseName) {
+  const prefix = baseName + "_";
   const used = {};
   const collect = (panels) => {
     if (!Array.isArray(panels)) return;
@@ -16,7 +26,7 @@ function nextSeparatorId(root) {
       const arr = panels[p] || [];
       for (let j = 0; j < arr.length; j++) {
         const id = String(arr[j] || "");
-        if (isSeparatorId(id)) used[id] = true;
+        if (id === baseName || id.indexOf(prefix) === 0) used[id] = true;
       }
     }
   };
@@ -29,12 +39,12 @@ function nextSeparatorId(root) {
     }
   }
   let n = 1;
-  while (used["separator_" + n]) n++;
-  return "separator_" + n;
+  while (used[prefix + n]) n++;
+  return prefix + n;
 }
 
-function _pruneSeparatorTokens(rem, widgetId) {
-  if (!isSeparatorId(widgetId)) return rem;
+function _pruneMultiInstanceTokens(rem, widgetId) {
+  if (!isMultiInstanceId(widgetId)) return rem;
   const suffix = ":" + widgetId;
   return rem.filter(item => {
     const s = String(item);
@@ -150,8 +160,8 @@ function removePanelAt(root, panelIndex) {
   pList.splice(panelIndex, 1);
   let rem = (root.removedWidgets || []).slice();
   for (let i = 0; i < removedItems.length; i++) {
-    if (isSeparatorId(removedItems[i])) {
-      rem = _pruneSeparatorTokens(rem, removedItems[i]);
+    if (isMultiInstanceId(removedItems[i])) {
+      rem = _pruneMultiInstanceTokens(rem, removedItems[i]);
     } else if (rem.indexOf(removedItems[i]) === -1) {
       rem.push(removedItems[i]);
     }
@@ -172,8 +182,8 @@ function setPanelCount(root, targetCount) {
   while (pList.length > targetCount) {
     let popped = pList.pop() || [];
     for (let i = 0; i < popped.length; i++) {
-      if (isSeparatorId(popped[i])) {
-        rem = _pruneSeparatorTokens(rem, popped[i]);
+      if (isMultiInstanceId(popped[i])) {
+        rem = _pruneMultiInstanceTokens(rem, popped[i]);
       } else if (rem.indexOf(popped[i]) === -1) {
         rem.push(popped[i]);
       }
@@ -197,8 +207,8 @@ function setWidgetPanel(root, widgetId, targetPanelIndex) {
       root.configWarning("Already maxed out, please move somewhere else");
       return false;
     }
-    if (widgetId === "separator") {
-      widgetId = nextSeparatorId(root);
+    if (widgetId === "separator" || widgetId === "spacer") {
+      widgetId = nextInstanceId(root, widgetId);
     }
   }
 
@@ -207,8 +217,8 @@ function setWidgetPanel(root, widgetId, targetPanelIndex) {
 
   if (targetPanelIndex >= 0 && targetPanelIndex < pList.length) {
     pList[targetPanelIndex].push(widgetId);
-  } else if (isSeparatorId(widgetId)) {
-    rem = _pruneSeparatorTokens(rem, widgetId);
+  } else if (isMultiInstanceId(widgetId)) {
+    rem = _pruneMultiInstanceTokens(rem, widgetId);
   } else {
     rem.push(widgetId);
   }
@@ -251,8 +261,8 @@ function addWidgetToPanel(root, widgetId, panelIndex) {
       return false;
     }
   }
-  if (widgetId === "separator") {
-    widgetId = nextSeparatorId(root);
+  if (widgetId === "separator" || widgetId === "spacer") {
+    widgetId = nextInstanceId(root, widgetId);
   }
   root.setWidgetVisible(widgetId, true, undefined, true);
   return root.setWidgetPanel(widgetId, idx);
@@ -332,8 +342,8 @@ function moveWidgetToPanelAt(root, widgetId, targetPanelIndex, targetItemIndex) 
   // Target < 0 means drop into the unassigned pool
   if (targetPanelIndex < 0 || targetPanelIndex >= pList.length) {
     pList = pList.map(arr => arr.filter(w => w !== widgetId));
-    if (isSeparatorId(widgetId)) {
-      rem = _pruneSeparatorTokens(rem, widgetId);
+    if (isMultiInstanceId(widgetId)) {
+      rem = _pruneMultiInstanceTokens(rem, widgetId);
     } else if (rem.indexOf(widgetId) === -1) {
       rem.push(widgetId);
     }
@@ -342,8 +352,8 @@ function moveWidgetToPanelAt(root, widgetId, targetPanelIndex, targetItemIndex) 
     return true;
   }
 
-  if (widgetId === "separator") {
-    widgetId = nextSeparatorId(root);
+  if (widgetId === "separator" || widgetId === "spacer") {
+    widgetId = nextInstanceId(root, widgetId);
   }
 
   let srcPanelIndex = -1;
