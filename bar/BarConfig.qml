@@ -285,6 +285,15 @@ Singleton {
   property bool brightnessShowPercentage: true
   property int brightnessStep: 5
 
+  // Pinned Apps Bar Module Options
+  property var pinnedApps: []
+
+  function setPinnedApps(list) {
+    root.pinnedApps = Array.isArray(list) ? list.slice() : [];
+    root.panelsRevision++;
+    saveConfig();
+  }
+
   // Hyprland Switcher Options
   property bool hyprLayoutShowLabel: true
 
@@ -362,6 +371,7 @@ Singleton {
     { id: "clipboard",      name: "Clipboard",           icon: "󰅌", category: "actions",  desc: "Quick button to open the clipboard history manager" },
     { id: "overview",       name: "Overview",            icon: "󰕮", category: "actions",  desc: "Quick button to toggle the workspace & window overview" },
     { id: "keybinds",       name: "Keybinds",            icon: "󰘳", category: "actions",  desc: "Quick button to open the Hyprland keybinds cheatsheet" },
+    { id: "pinnedApps",     name: "Pinned Apps",         icon: "󰐃", category: "actions",  desc: "Pin favorite apps on the bar for one-click launch or window focus" },
     { id: "separator",      name: "Separator",           icon: "󰇙", category: "layout",   desc: "Splits a panel into separate pills (can be added multiple times)" },
     { id: "spacer",         name: "Spacer",              icon: "󰡎", category: "layout",   desc: "Adds blank space inside a pill without splitting it (can be added multiple times)" }
   ]

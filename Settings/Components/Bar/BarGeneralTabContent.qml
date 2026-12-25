@@ -49,6 +49,7 @@ ColumnLayout {
     Component { id: wifiBtComp;         WifiBluetoothOptionsCard { root: generalTabContent.root } }
     Component { id: brightnessComp;     BrightnessOptionsCard { root: generalTabContent.root } }
     Component { id: customScriptComp;   CustomScriptOptionsCard { root: generalTabContent.root } }
+    Component { id: pinnedAppsComp;     PinnedAppsOptionsCard { root: generalTabContent.root } }
 
     readonly property var widgetEntries: [
         { ids: ["appGrid"],                              filter: "app grid launcher icon",                         comp: appGridComp },
@@ -64,7 +65,8 @@ ColumnLayout {
         { ids: ["cpu", "gpu", "temp", "memory", "disk"], filter: "hardware cpu gpu memory disk temp alert",        comp: hardwareMonComp },
         { ids: ["wifi", "bluetooth"],                    filter: "wifi bluetooth connectivity labels",             comp: wifiBtComp },
         { ids: ["brightness"],                           filter: "brightness night light step",                    comp: brightnessComp },
-        { ids: ["customScript"],                         filter: "custom script command interval png image",       comp: customScriptComp }
+        { ids: ["customScript"],                         filter: "custom script command interval png image",       comp: customScriptComp },
+        { ids: ["pinnedApps"],                           filter: "pinned apps dock shortcuts launch favorites",    comp: pinnedAppsComp }
     ]
 
     readonly property int activeWidgetCardCount: {

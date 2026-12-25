@@ -340,6 +340,15 @@ Item {
     }
   }
 
+  // 31. Pinned Apps Dock
+  Component {
+    id: pinnedAppsComp
+    PinnedAppsWidget {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+    }
+  }
+
   // Widget component resolver
   function getWidgetComponent(widgetId) {
     const wid = String(widgetId || "");
@@ -356,6 +365,7 @@ Item {
       case "clipboard": return clipboardComp;
       case "overview": return overviewComp;
       case "keybinds": return keybindsComp;
+      case "pinnedApps": return pinnedAppsComp;
       case "appGrid": return appGridComp;
       case "cpu": return cpuComp;
       case "gpu": return gpuComp;

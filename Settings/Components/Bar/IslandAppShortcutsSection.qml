@@ -11,6 +11,15 @@ ColumnLayout {
 
     required property var rootRef
     required property var curAppShortcuts
+    property var onSaveShortcuts: null
+
+    function _commitShortcuts(list) {
+        if (typeof shortcutsSec.onSaveShortcuts === "function") {
+            shortcutsSec.onSaveShortcuts(list);
+        } else {
+            BarConfig.updateBarProp("islandAppShortcuts", list);
+        }
+    }
 
     Layout.fillWidth: true
     spacing: 10
@@ -95,7 +104,7 @@ ColumnLayout {
         let list = (shortcutsSec.curAppShortcuts || []).slice();
         if (list.indexOf(appId) !== -1) return;
         list.push(appId);
-        BarConfig.updateBarProp("islandAppShortcuts", list);
+        shortcutsSec._commitShortcuts(list);
     }
 
     function removeAppShortcut(appId) {
@@ -104,7 +113,7 @@ ColumnLayout {
         const idx = list.findIndex(x => String(x || "").toLowerCase() === lower);
         if (idx === -1) return;
         list.splice(idx, 1);
-        BarConfig.updateBarProp("islandAppShortcuts", list);
+        shortcutsSec._commitShortcuts(list);
     }
 
     function reorderAppShortcut(appId, targetIdx) {
@@ -116,7 +125,7 @@ ColumnLayout {
         if (clamped === fromIdx) return;
         const item = list.splice(fromIdx, 1)[0];
         list.splice(clamped, 0, item);
-        BarConfig.updateBarProp("islandAppShortcuts", list);
+        shortcutsSec._commitShortcuts(list);
     }
 
     // 1. Pinned Apps Strip
