@@ -3,6 +3,55 @@
 // Panel / widget layout operations for BarConfig.
 // Each function receives the BarConfig singleton as `root`.
 
+function isSeparatorId(widgetId) {
+  const s = String(widgetId || "");
+  return s === "separator" || s.indexOf("separator_") === 0;
+}
+
+function isSpacerId(widgetId) {
+  const s = String(widgetId || "");
+  return s === "spacer" || s.indexOf("spacer_") === 0;
+}
+
+function isMultiInstanceId(widgetId) {
+  return isSeparatorId(widgetId) || isSpacerId(widgetId);
+}
+
+function nextInstanceId(root, baseName) {
+  const prefix = baseName + "_";
+  const used = {};
+  const collect = (panels) => {
+    if (!Array.isArray(panels)) return;
+    for (let p = 0; p < panels.length; p++) {
+      const arr = panels[p] || [];
+      for (let j = 0; j < arr.length; j++) {
+        const id = String(arr[j] || "");
+        if (id === baseName || id.indexOf(prefix) === 0) used[id] = true;
+      }
+    }
+  };
+  collect(root.panels);
+  const bList = root.bars || [];
+  for (let i = 0; i < bList.length; i++) {
+    if (bList[i]) {
+      collect(bList[i].panels);
+      collect(bList[i].secondaryPanels);
+    }
+  }
+  let n = 1;
+  while (used[prefix + n]) n++;
+  return prefix + n;
+}
+
+function _pruneMultiInstanceTokens(rem, widgetId) {
+  if (!isMultiInstanceId(widgetId)) return rem;
+  const suffix = ":" + widgetId;
+  return rem.filter(item => {
+    const s = String(item);
+    return s !== widgetId && !s.endsWith(suffix);
+  });
+}
+
 function getWidgetPanelIndex(root, widgetId) {
   let pList = root.panels || [];
   for (let i = 0; i < pList.length; i++) {
@@ -111,7 +160,11 @@ function removePanelAt(root, panelIndex) {
   pList.splice(panelIndex, 1);
   let rem = (root.removedWidgets || []).slice();
   for (let i = 0; i < removedItems.length; i++) {
-    if (rem.indexOf(removedItems[i]) === -1) rem.push(removedItems[i]);
+    if (isMultiInstanceId(removedItems[i])) {
+      rem = _pruneMultiInstanceTokens(rem, removedItems[i]);
+    } else if (rem.indexOf(removedItems[i]) === -1) {
+      rem.push(removedItems[i]);
+    }
   }
   root.removedWidgets = rem;
   root._setCurrentBarPanels(pList);
@@ -129,7 +182,11 @@ function setPanelCount(root, targetCount) {
   while (pList.length > targetCount) {
     let popped = pList.pop() || [];
     for (let i = 0; i < popped.length; i++) {
-      if (rem.indexOf(popped[i]) === -1) rem.push(popped[i]);
+      if (isMultiInstanceId(popped[i])) {
+        rem = _pruneMultiInstanceTokens(rem, popped[i]);
+      } else if (rem.indexOf(popped[i]) === -1) {
+        rem.push(popped[i]);
+      }
     }
   }
   root.removedWidgets = rem;
@@ -150,6 +207,9 @@ function setWidgetPanel(root, widgetId, targetPanelIndex) {
       root.configWarning("Already maxed out, please move somewhere else");
       return false;
     }
+    if (widgetId === "separator" || widgetId === "spacer") {
+      widgetId = nextInstanceId(root, widgetId);
+    }
   }
 
   let pList = (root.panels || []).map(arr => (arr || []).filter(w => w !== widgetId));
@@ -157,6 +217,8 @@ function setWidgetPanel(root, widgetId, targetPanelIndex) {
 
   if (targetPanelIndex >= 0 && targetPanelIndex < pList.length) {
     pList[targetPanelIndex].push(widgetId);
+  } else if (isMultiInstanceId(widgetId)) {
+    rem = _pruneMultiInstanceTokens(rem, widgetId);
   } else {
     rem.push(widgetId);
   }
@@ -198,6 +260,9 @@ function addWidgetToPanel(root, widgetId, panelIndex) {
       root.configWarning("Already maxed out, please move somewhere else");
       return false;
     }
+  }
+  if (widgetId === "separator" || widgetId === "spacer") {
+    widgetId = nextInstanceId(root, widgetId);
   }
   root.setWidgetVisible(widgetId, true, undefined, true);
   return root.setWidgetPanel(widgetId, idx);
@@ -277,10 +342,18 @@ function moveWidgetToPanelAt(root, widgetId, targetPanelIndex, targetItemIndex) 
   // Target < 0 means drop into the unassigned pool
   if (targetPanelIndex < 0 || targetPanelIndex >= pList.length) {
     pList = pList.map(arr => arr.filter(w => w !== widgetId));
-    if (rem.indexOf(widgetId) === -1) rem.push(widgetId);
+    if (isMultiInstanceId(widgetId)) {
+      rem = _pruneMultiInstanceTokens(rem, widgetId);
+    } else if (rem.indexOf(widgetId) === -1) {
+      rem.push(widgetId);
+    }
     root.removedWidgets = rem;
     root._setCurrentBarPanels(pList);
     return true;
+  }
+
+  if (widgetId === "separator" || widgetId === "spacer") {
+    widgetId = nextInstanceId(root, widgetId);
   }
 
   let srcPanelIndex = -1;

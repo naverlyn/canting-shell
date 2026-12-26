@@ -124,6 +124,7 @@ function buildSaveData(root) {
     brightnessShowPercentage: root.brightnessShowPercentage,
     brightnessStep: root.brightnessStep,
     hyprLayoutShowLabel: root.hyprLayoutShowLabel,
+    pinnedApps: Array.isArray(root.pinnedApps) ? root.pinnedApps : [],
     customScriptCommand: root.customScriptCommand,
     customScriptIcon: root.customScriptIcon,
     customScriptInterval: root.customScriptInterval,
@@ -447,6 +448,7 @@ function applyConfig(root, cfg) {
   if (cfg.brightnessShowPercentage !== undefined) root.brightnessShowPercentage = Boolean(cfg.brightnessShowPercentage);
   if (cfg.brightnessStep !== undefined) root.brightnessStep = Math.max(1, Math.min(25, Number(cfg.brightnessStep) || 5));
   if (cfg.hyprLayoutShowLabel !== undefined) root.hyprLayoutShowLabel = Boolean(cfg.hyprLayoutShowLabel);
+  if (Array.isArray(cfg.pinnedApps)) root.pinnedApps = cfg.pinnedApps.slice();
   if (cfg.customScriptCommand !== undefined) root.customScriptCommand = String(cfg.customScriptCommand);
   if (cfg.customScriptIcon !== undefined) root.customScriptIcon = String(cfg.customScriptIcon);
   if (cfg.customScriptInterval !== undefined) root.customScriptInterval = Math.max(1, Number(cfg.customScriptInterval) || 10);
@@ -523,6 +525,7 @@ function resetDefaults(root) {
   root.brightnessShowPercentage = true;
   root.brightnessStep = 5;
   root.hyprLayoutShowLabel = true;
+  root.pinnedApps = [];
   root.customScriptCommand = "echo '{\"text\": \"Ready\", \"tooltip\": \"Custom Script Module\"}'";
   root.customScriptIcon = "󰆍";
   root.customScriptInterval = 10;

@@ -42,4 +42,25 @@ QtObject {
     function withAlpha(col, alpha) {
         return ColorUtils.withAlpha(col, alpha);
     }
+
+    function findSettingsBounds(item) {
+        let p = item ? item.parent : null;
+        while (p) {
+            if (p.isSettingsWinCard === true) return p;
+            p = p.parent;
+        }
+        return null;
+    }
+
+    function shouldFlipPopupUp(anchor, popupH, gap) {
+        if (!anchor) return false;
+        const bounds = findSettingsBounds(anchor);
+        if (!bounds) return false;
+        const g = (gap !== undefined) ? gap : 4;
+        const pt = anchor.mapToItem(bounds, 0, 0);
+        const h = Math.max(40, Number(popupH) || 200);
+        const spaceBelow = Math.max(0, bounds.height - (pt.y + anchor.height + g) - 10);
+        const spaceAbove = Math.max(0, pt.y - g - 10);
+        return (spaceBelow < h) && (spaceAbove > spaceBelow);
+    }
 }

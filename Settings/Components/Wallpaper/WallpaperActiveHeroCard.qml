@@ -506,15 +506,24 @@ Rectangle {
                     Popup {
                         id: filterPopup
                         parent: filterDropdownBtn
+                        property bool openUpward: false
+                        readonly property real targetY: openUpward ? -(height + 6) : (filterDropdownBtn.height + 6)
+                        onAboutToShow: openUpward = Style.shouldFlipPopupUp(filterDropdownBtn, implicitHeight > 0 ? implicitHeight : 240, 6)
                         x: filterDropdownBtn.width - width
-                        y: filterDropdownBtn.height + 6
+                        y: targetY
                         width: 195
                         padding: 6
                         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
                         enter: Transition {
                             NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 140; easing.type: Easing.OutCubic }
-                            NumberAnimation { property: "y"; from: filterDropdownBtn.height; to: filterDropdownBtn.height + 6; duration: 140; easing.type: Easing.OutCubic }
+                            NumberAnimation {
+                                property: "y"
+                                from: filterPopup.openUpward ? -filterPopup.height : filterDropdownBtn.height
+                                to: filterPopup.targetY
+                                duration: 140
+                                easing.type: Easing.OutCubic
+                            }
                         }
                         exit: Transition {
                             NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 100 }
@@ -679,15 +688,24 @@ Rectangle {
                     Popup {
                         id: effectPopup
                         parent: effectDropdownBtn
+                        property bool openUpward: false
+                        readonly property real targetY: openUpward ? -(height + 6) : (effectDropdownBtn.height + 6)
+                        onAboutToShow: openUpward = Style.shouldFlipPopupUp(effectDropdownBtn, implicitHeight > 0 ? implicitHeight : 240, 6)
                         x: effectDropdownBtn.width - width
-                        y: effectDropdownBtn.height + 6
+                        y: targetY
                         width: 220
                         padding: 6
                         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
                         enter: Transition {
                             NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 140; easing.type: Easing.OutCubic }
-                            NumberAnimation { property: "y"; from: effectDropdownBtn.height; to: effectDropdownBtn.height + 6; duration: 140; easing.type: Easing.OutCubic }
+                            NumberAnimation {
+                                property: "y"
+                                from: effectPopup.openUpward ? -effectPopup.height : effectDropdownBtn.height
+                                to: effectPopup.targetY
+                                duration: 140
+                                easing.type: Easing.OutCubic
+                            }
                         }
                         exit: Transition {
                             NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 100 }

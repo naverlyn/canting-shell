@@ -506,8 +506,33 @@ ColumnLayout {
                 id: availPoolCard
                 visible: BarConfig.activeEditingDisplay !== "secondary" || (BarConfig.currentBar ? (BarConfig.currentBar.secondaryMode || "custom") : BarConfig.secondaryMode) === "custom"
                 readonly property bool isPoolDropTarget: root.isDraggingBlock && root.dragHoverPanelIndex === -2 && root.dragSourcePanelIndex >= 0
+                property string selectedCategory: "all"
+                onSelectedCategoryChanged: poolSwitchAnim.restart()
+                readonly property var poolCategories: [
+                    { id: "all",      label: "All" },
+                    { id: "layout",   label: "Layout" },
+                    { id: "hardware", label: "Hardware" },
+                    { id: "controls", label: "Controls" },
+                    { id: "media",    label: "Info & Media" },
+                    { id: "actions",  label: "Actions" }
+                ]
+                readonly property var filteredUnassignedWidgets: {
+                    const list = BarConfig.unassignedWidgets || [];
+                    if (selectedCategory === "all") return list;
+                    return list.filter(w => w && w.category === selectedCategory);
+                }
+                function categoryCount(catId) {
+                    const list = BarConfig.unassignedWidgets || [];
+                    if (catId === "all") return list.length;
+                    let c = 0;
+                    for (let i = 0; i < list.length; i++) {
+                        if (list[i] && list[i].category === catId) c++;
+                    }
+                    return c;
+                }
                 Layout.fillWidth: true
                 implicitHeight: availPoolCol.implicitHeight + 20
+                Behavior on implicitHeight { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 radius: 10
                 color: isPoolDropTarget
                     ? root.withAlpha(root.theme.accentRed, 0.12)
@@ -543,7 +568,7 @@ ColumnLayout {
                         }
 
                         Text {
-                            text: "(" + BarConfig.unassignedWidgets.length + " available)"
+                            text: "(" + availPoolCard.filteredUnassignedWidgets.length + " available)"
                             font.family: root.font
                             font.pixelSize: Style.px(11)
                             color: root.theme.textMuted
@@ -564,13 +589,98 @@ ColumnLayout {
                         }
                     }
 
-                    Flow {
-                        visible: BarConfig.unassignedWidgets.length > 0
+                    RowLayout {
                         Layout.fillWidth: true
                         spacing: 6
 
                         Repeater {
-                            model: BarConfig.unassignedWidgets
+                            model: availPoolCard.poolCategories
+                            delegate: Rectangle {
+                                id: catTab
+                                required property var modelData
+                                readonly property bool isSel: availPoolCard.selectedCategory === modelData.id
+                                readonly property int cnt: availPoolCard.categoryCount(modelData.id)
+
+                                implicitWidth: catTabRow.implicitWidth + 14
+                                implicitHeight: 24
+                                radius: 6
+                                color: isSel
+                                    ? root.withAlpha(root.theme.accentPrimary, 0.16)
+                                    : (catTabHov.hovered ? root.theme.bgHover : "transparent")
+                                border.color: isSel ? root.withAlpha(root.theme.accentPrimary, 0.45) : "transparent"
+                                border.width: 1
+                                Behavior on color { ColorAnimation { duration: 130 } }
+                                Behavior on border.color { ColorAnimation { duration: 130 } }
+
+                                HoverHandler { id: catTabHov }
+
+                                Row {
+                                    id: catTabRow
+                                    anchors.centerIn: parent
+                                    spacing: 4
+
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: catTab.modelData.label
+                                        font.family: root.font
+                                        font.pixelSize: Style.px(10)
+                                        font.bold: catTab.isSel
+                                        color: catTab.isSel
+                                            ? root.theme.accentPrimary
+                                            : (catTabHov.hovered ? root.theme.textPrimary : root.theme.textSecondary)
+                                        Behavior on color { ColorAnimation { duration: 130 } }
+                                    }
+
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: String(catTab.cnt)
+                                        font.family: root.font
+                                        font.pixelSize: Style.px(9)
+                                        color: catTab.isSel ? root.theme.accentPrimary : root.theme.textMuted
+                                        opacity: 0.85
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: availPoolCard.selectedCategory = catTab.modelData.id
+                                }
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+                    }
+
+                    ParallelAnimation {
+                        id: poolSwitchAnim
+                        NumberAnimation { target: poolBlocksContainer; property: "opacity"; from: 0.0; to: 1.0; duration: 180; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: poolBlocksSlide; property: "y"; from: 6; to: 0; duration: 200; easing.type: Easing.OutCubic }
+                    }
+
+                    ColumnLayout {
+                        id: poolBlocksContainer
+                        Layout.fillWidth: true
+                        spacing: 0
+                        transform: Translate { id: poolBlocksSlide; y: 0 }
+
+                        Text {
+                            visible: availPoolCard.filteredUnassignedWidgets.length === 0 && availPoolCard.selectedCategory !== "all"
+                            text: "All blocks in this category are already placed on panels."
+                            font.family: root.font
+                            font.pixelSize: Style.px(10)
+                            color: root.theme.textMuted
+                            Layout.topMargin: 2
+                            Layout.bottomMargin: 2
+                        }
+
+                        Flow {
+                            visible: availPoolCard.filteredUnassignedWidgets.length > 0
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            Repeater {
+                                model: availPoolCard.filteredUnassignedWidgets
                             delegate: Rectangle {
                                 id: poolCard
                                 required property var modelData
@@ -631,11 +741,12 @@ ColumnLayout {
                                         const wid = poolCard.modelData.id;
                                         const wname = poolCard.modelData.name || wid;
                                         if (BarConfig.addWidgetToPanel(wid, 0)) {
-                                            const targetPanel = BarConfig.getWidgetPanelIndex(wid);
+                                            const targetPanel = BarConfig.isMultiInstanceWidget(wid) ? 0 : BarConfig.getWidgetPanelIndex(wid);
                                             const targetTitle = targetPanel >= 0 ? BarConfig.getPanelTitle(targetPanel) : "Panel";
                                             poolDragArea.root.showToast("Added " + wname + " to " + targetTitle);
                                         } else {
                                             poolDragArea.root.showToast("Already maxed out, please move somewhere else", true);
+                                        }
                                         }
                                     }
                                 }

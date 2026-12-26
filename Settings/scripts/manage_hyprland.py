@@ -116,10 +116,17 @@ def get_status():
             "dim_inactive": True,
             "dim_strength": 0.1,
             "blur_enabled": True,
+            "blur_variant": "kawase",
             "blur_size": 6,
             "blur_passes": 3,
+            "blur_vibrancy": 0.17,
+            "blur_brightness": 0.82,
+            "blur_contrast": 0.89,
+            "blur_noise": 0.01,
             "blur_popups": True,
             "blur_xray": True,
+            "blur_special": False,
+            "blur_ignore_opacity": True,
             "shadow_enabled": False,
             "shadow_range": 3,
             "shadow_render_power": 1,
@@ -178,10 +185,14 @@ def get_status():
             elif k == "dim_inactive":
                 data["decoration"]["dim_inactive"] = bool(val)
         elif block_scope == "decoration.blur":
-            if k in ("enabled", "popups", "xray"):
+            if k in ("enabled", "popups", "xray", "special", "ignore_opacity"):
                 data["decoration"][f"blur_{k}"] = bool(val)
             elif k in ("size", "passes"):
                 data["decoration"][f"blur_{k}"] = int(val)
+            elif k in ("vibrancy", "brightness", "contrast", "noise"):
+                data["decoration"][f"blur_{k}"] = float(val)
+            elif k == "variant":
+                data["decoration"]["blur_variant"] = str(val).strip('"').strip("'")
         elif block_scope == "decoration.shadow":
             if k == "enabled":
                 data["decoration"]["shadow_enabled"] = bool(val)
@@ -288,11 +299,28 @@ def get_status():
     for rel in ("hyprland.conf", "custom_hypr.conf"):
         parse_conf(os.path.join(HYPR_DIR, rel))
 
-    def query_hyprctl(opt):
+    BLUR_VARIANT_ENUM = [
+        "kawase", "frost", "ripple", "drops", "water",
+        "fluid_jar", "prism", "heat_shimmer", "acrylic", "aurora", "haze"
+    ]
+
+    def query_hyprctl(opt, type_fn=None):
         res = run_hyprctl(["getoption", opt, "-j"], timeout=0.3)
         if res and res.returncode == 0 and res.stdout:
             try:
                 obj = json.loads(res.stdout)
+                if type_fn is str:
+                    if obj.get("str"):
+                        return str(obj["str"]).strip()
+                    if opt == "decoration:blur:variant" and "int" in obj:
+                        idx = int(obj["int"])
+                        if 0 <= idx < len(BLUR_VARIANT_ENUM):
+                            return BLUR_VARIANT_ENUM[idx]
+                    return None
+                if type_fn is float:
+                    for key in ("float", "int"):
+                        if key in obj:
+                            return obj[key]
                 for key in ("int", "float", "str"):
                     if key in obj:
                         return obj[key]
@@ -315,10 +343,17 @@ def get_status():
         ("decoration", "dim_inactive", "decoration:dim_inactive", bool),
         ("decoration", "dim_strength", "decoration:dim_strength", float),
         ("decoration", "blur_enabled", "decoration:blur:enabled", bool),
+        ("decoration", "blur_variant", "decoration:blur:variant", str),
         ("decoration", "blur_size", "decoration:blur:size", int),
         ("decoration", "blur_passes", "decoration:blur:passes", int),
+        ("decoration", "blur_vibrancy", "decoration:blur:vibrancy", float),
+        ("decoration", "blur_brightness", "decoration:blur:brightness", float),
+        ("decoration", "blur_contrast", "decoration:blur:contrast", float),
+        ("decoration", "blur_noise", "decoration:blur:noise", float),
         ("decoration", "blur_popups", "decoration:blur:popups", bool),
         ("decoration", "blur_xray", "decoration:blur:xray", bool),
+        ("decoration", "blur_special", "decoration:blur:special", bool),
+        ("decoration", "blur_ignore_opacity", "decoration:blur:ignore_opacity", bool),
         ("decoration", "shadow_enabled", "decoration:shadow:enabled", bool),
         ("decoration", "shadow_range", "decoration:shadow:range", int),
         ("decoration", "shadow_render_power", "decoration:shadow:render_power", int),
@@ -336,7 +371,7 @@ def get_status():
         ("misc", "no_hardware_cursors", "cursor:no_hardware_cursors", int),
     ]
     for sec, k, opt_name, type_fn in opts_to_query:
-        val = query_hyprctl(opt_name)
+        val = query_hyprctl(opt_name, type_fn)
         if val is not None:
             try:
                 data[sec][k] = type_fn(val)

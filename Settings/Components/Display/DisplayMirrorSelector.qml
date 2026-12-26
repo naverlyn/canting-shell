@@ -106,13 +106,15 @@ ColumnLayout {
 
                 Popup {
                     id: mirPopup
-                    y: mirDropdownBtn.height + 4
+                    property bool openUpward: false
+                    onAboutToShow: openUpward = Style.shouldFlipPopupUp(mirDropdownBtn, implicitHeight > 0 ? implicitHeight : 180, 4)
+                    y: openUpward ? -(height + 4) : (mirDropdownBtn.height + 4)
                     width: mirDropdownBtn.width
                     padding: 4
                     modal: false
                     focus: true
                     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-                    transformOrigin: Item.Top
+                    transformOrigin: openUpward ? Item.Bottom : Item.Top
                     onVisibleChanged: root.mirrorDropdownOpen = visible
 
                     Connections {

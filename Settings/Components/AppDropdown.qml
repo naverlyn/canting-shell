@@ -32,11 +32,46 @@ Item {
     implicitWidth: 220
     implicitHeight: 32
 
+    property bool openUpward: false
+    property real maxAvailableHeight: 240
+
+    function _getBoundsItem() {
+        return Style.findSettingsBounds(triggerBtn) || Overlay.overlay;
+    }
+
+    function _updateFlipDirection() {
+        const boundsItem = root._getBoundsItem();
+        if (!boundsItem) {
+            root.openUpward = false;
+            root.maxAvailableHeight = 240;
+            return;
+        }
+        const pt = triggerBtn.mapToItem(boundsItem, 0, 0);
+        let estListH = optionsList.contentHeight;
+        if (estListH <= 0) {
+            const opts = root.options || [];
+            let sum = 0;
+            for (let i = 0; i < opts.length; i++) {
+                const desc = opts[i] && opts[i].desc !== undefined ? opts[i].desc : (opts[i] && opts[i].desktop ? opts[i].desktop : "");
+                sum += (desc !== "" ? 40 : 30) + (i > 0 ? 2 : 0);
+            }
+            estListH = sum;
+        }
+        const desiredListH = Math.min(estListH, 240);
+        const popupH = desiredListH + 10;
+        const spaceBelow = Math.max(0, boundsItem.height - (pt.y + triggerBtn.height + 4) - 10);
+        const spaceAbove = Math.max(0, pt.y - 4 - 10);
+        root.openUpward = (spaceBelow < popupH) && (spaceAbove > spaceBelow);
+        const usable = root.openUpward ? spaceAbove : spaceBelow;
+        root.maxAvailableHeight = Math.max(60, Math.min(240, usable - 10));
+    }
+
     function closeMenu() {
         dropdownPopup.close();
     }
 
     function openMenu() {
+        root._updateFlipDirection();
         dropdownPopup.open();
     }
 
@@ -115,7 +150,7 @@ Item {
                 if (dropdownPopup.opened) {
                     dropdownPopup.close();
                 } else {
-                    dropdownPopup.open();
+                    root.openMenu();
                 }
             }
         }
@@ -125,8 +160,9 @@ Item {
     Popup {
         id: dropdownPopup
         parent: triggerBtn
+        readonly property real targetY: root.openUpward ? -(height + 4) : (triggerBtn.height + 4)
         x: triggerBtn.width - width
-        y: triggerBtn.height + 4
+        y: targetY
         width: root.menuWidth
         padding: 4
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
@@ -136,7 +172,13 @@ Item {
 
         enter: Transition {
             NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 150; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "y"; from: triggerBtn.height; to: triggerBtn.height + 4; duration: 150; easing.type: Easing.OutCubic }
+            NumberAnimation {
+                property: "y"
+                from: root.openUpward ? -dropdownPopup.height : triggerBtn.height
+                to: dropdownPopup.targetY
+                duration: 150
+                easing.type: Easing.OutCubic
+            }
         }
 
         exit: Transition {
@@ -152,7 +194,7 @@ Item {
 
         contentItem: ListView {
             id: optionsList
-            implicitHeight: Math.min(contentHeight, 240)
+            implicitHeight: Math.min(contentHeight, root.maxAvailableHeight)
             model: root.options
             boundsBehavior: Flickable.StopAtBounds
             clip: true

@@ -253,6 +253,63 @@ ColumnLayout {
 
                 RowDivider { sideMargin: 0; alpha: 1.0; visible: root.decorBlurEnabled }
 
+                Item {
+                    id: blurVariantRow
+                    visible: root.decorBlurEnabled
+                    Layout.fillWidth: true
+                    height: 44
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        spacing: 12
+
+                        Text {
+                            text: "Blur Variant"
+                            font.family: Style.font
+                            font.pixelSize: Style.px(13)
+                            font.bold: Style.boldHeadings
+                            font.letterSpacing: Style.letterSpacing
+                            font.hintingPreference: Style.fontHintingEnum
+                            antialiasing: Style.fontAntialiasing
+                            renderType: Style.fontRenderTypeEnum
+                            color: Style.theme.textPrimary
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+
+                        AppDropdown {
+                            theme: root.theme
+                            font: root.font
+                            Layout.preferredWidth: 380
+                            implicitWidth: 380
+                            menuWidth: 380
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            options: [
+                                { desktop: "kawase",       name: "Dual Kawase",  desc: "" },
+                                { desktop: "frost",        name: "Frost",        desc: "" },
+                                { desktop: "acrylic",      name: "Acrylic",      desc: "" },
+                                { desktop: "haze",         name: "Haze",         desc: "" },
+                                { desktop: "aurora",       name: "Aurora",       desc: "" },
+                                { desktop: "prism",        name: "Prism",        desc: "" },
+                                { desktop: "water",        name: "Water",        desc: "" },
+                                { desktop: "ripple",       name: "Ripple",       desc: "" },
+                                { desktop: "drops",        name: "Drops",        desc: "" },
+                                { desktop: "fluid_jar",    name: "Fluid Jar",    desc: "" },
+                                { desktop: "heat_shimmer", name: "Heat Shimmer", desc: "" }
+                            ]
+                            currentValue: String(root.decorBlurVariant || "kawase").toLowerCase()
+                            onSelected: (val) => {
+                                root.decorBlurVariant = val;
+                                root.setHyprVar("decoration.blur", "variant", val);
+                            }
+                        }
+                    }
+                }
+
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.decorBlurEnabled }
+
                 SettingSliderRow {
                     announce: true
                     visible: root.decorBlurEnabled
@@ -295,6 +352,90 @@ ColumnLayout {
 
                 RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
 
+                SettingSliderRow {
+                    announce: true
+                    visible: root.advancedMode && root.decorBlurEnabled
+                    title: "Vibrancy"
+                    value: root.decorBlurVibrancy
+                    minVal: 0.00
+                    maxVal: 1.00
+                    isFloat: true
+                    presets: [
+                        { label: "0%", val: 0.00 },
+                        { label: "17%", val: 0.17 },
+                        { label: "40%", val: 0.40 }
+                    ]
+                    onValueModified: (v) => {
+                        root.decorBlurVibrancy = v;
+                        root.setHyprVar("decoration.blur", "vibrancy", v);
+                    }
+                }
+
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
+
+                SettingSliderRow {
+                    announce: true
+                    visible: root.advancedMode && root.decorBlurEnabled
+                    title: "Brightness"
+                    value: root.decorBlurBrightness
+                    minVal: 0.20
+                    maxVal: 1.50
+                    isFloat: true
+                    presets: [
+                        { label: "60%", val: 0.60 },
+                        { label: "82%", val: 0.82 },
+                        { label: "100%", val: 1.00 }
+                    ]
+                    onValueModified: (v) => {
+                        root.decorBlurBrightness = v;
+                        root.setHyprVar("decoration.blur", "brightness", v);
+                    }
+                }
+
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
+
+                SettingSliderRow {
+                    announce: true
+                    visible: root.advancedMode && root.decorBlurEnabled
+                    title: "Contrast"
+                    value: root.decorBlurContrast
+                    minVal: 0.40
+                    maxVal: 1.60
+                    isFloat: true
+                    presets: [
+                        { label: "80%", val: 0.80 },
+                        { label: "89%", val: 0.89 },
+                        { label: "110%", val: 1.10 }
+                    ]
+                    onValueModified: (v) => {
+                        root.decorBlurContrast = v;
+                        root.setHyprVar("decoration.blur", "contrast", v);
+                    }
+                }
+
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
+
+                SettingSliderRow {
+                    announce: true
+                    visible: root.advancedMode && root.decorBlurEnabled
+                    title: "Noise (Grain)"
+                    value: root.decorBlurNoise
+                    minVal: 0.00
+                    maxVal: 0.20
+                    isFloat: true
+                    presets: [
+                        { label: "0%", val: 0.00 },
+                        { label: "1%", val: 0.01 },
+                        { label: "5%", val: 0.05 }
+                    ]
+                    onValueModified: (v) => {
+                        root.decorBlurNoise = v;
+                        root.setHyprVar("decoration.blur", "noise", v);
+                    }
+                }
+
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
+
                 SettingToggleRow {
                     announce: true
                     visible: root.advancedMode && root.decorBlurEnabled
@@ -316,6 +457,32 @@ ColumnLayout {
                     onToggled: (val) => {
                         root.decorBlurXray = val;
                         root.setHyprVar("decoration.blur", "xray", val);
+                    }
+                }
+
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
+
+                SettingToggleRow {
+                    announce: true
+                    visible: root.advancedMode && root.decorBlurEnabled
+                    title: "Blur Special Workspace"
+                    checked: root.decorBlurSpecial
+                    onToggled: (val) => {
+                        root.decorBlurSpecial = val;
+                        root.setHyprVar("decoration.blur", "special", val);
+                    }
+                }
+
+                RowDivider { sideMargin: 0; alpha: 1.0; visible: root.advancedMode && root.decorBlurEnabled }
+
+                SettingToggleRow {
+                    announce: true
+                    visible: root.advancedMode && root.decorBlurEnabled
+                    title: "Ignore Window Opacity"
+                    checked: root.decorBlurIgnoreOpacity
+                    onToggled: (val) => {
+                        root.decorBlurIgnoreOpacity = val;
+                        root.setHyprVar("decoration.blur", "ignore_opacity", val);
                     }
                 }
             }

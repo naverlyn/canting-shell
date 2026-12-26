@@ -250,9 +250,122 @@ Item {
     }
   }
 
+  // 23. Panel Pill Separator
+  Component {
+    id: separatorComp
+    BarSeparator {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+      isDashed: Boolean(registry.hostWindow && registry.hostWindow.windowIsDashed)
+    }
+  }
+
+  // 24. In-Pill Spacer
+  Component {
+    id: spacerComp
+    BarSpacer {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+    }
+  }
+
+  // 25. VPN Status & Toggle Pill
+  Component {
+    id: vpnComp
+    VpnPill {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+    }
+  }
+
+  // 26. Keyboard Layout Pill
+  Component {
+    id: keyboardLayoutComp
+    KeyboardLayoutPill {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+    }
+  }
+
+  // 27. Power Menu Button
+  Component {
+    id: powerMenuComp
+    BarOverlayButton {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+      widgetId: "powerMenu"
+      iconText: ""
+      labelName: "Power Menu"
+      ipcTarget: "powermenu"
+      fallbackAccent: registry.hostRoot.theme.accentRed
+    }
+  }
+
+  // 28. Clipboard Manager Button
+  Component {
+    id: clipboardComp
+    BarOverlayButton {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+      widgetId: "clipboard"
+      iconText: "󰅌"
+      labelName: "Clipboard"
+      ipcTarget: "clipboard"
+    }
+  }
+
+  // 29. Workspace Overview Button
+  Component {
+    id: overviewComp
+    BarOverlayButton {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+      widgetId: "overview"
+      iconText: "󰕮"
+      labelName: "Overview"
+      ipcTarget: "overview"
+    }
+  }
+
+  // 30. Keybinds Cheatsheet Button
+  Component {
+    id: keybindsComp
+    BarOverlayButton {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+      widgetId: "keybinds"
+      iconText: "󰘳"
+      labelName: "Keybinds"
+      ipcTarget: "keybinds"
+    }
+  }
+
+  // 31. Pinned Apps Dock
+  Component {
+    id: pinnedAppsComp
+    PinnedAppsWidget {
+      hostRoot: registry.hostRoot
+      hostContainer: registry.hostContainer
+    }
+  }
+
   // Widget component resolver
   function getWidgetComponent(widgetId) {
+    const wid = String(widgetId || "");
+    if (wid === "separator" || wid.indexOf("separator_") === 0) {
+      return separatorComp;
+    }
+    if (wid === "spacer" || wid.indexOf("spacer_") === 0) {
+      return spacerComp;
+    }
     switch (widgetId) {
+      case "vpn": return vpnComp;
+      case "keyboardLayout": return keyboardLayoutComp;
+      case "powerMenu": return powerMenuComp;
+      case "clipboard": return clipboardComp;
+      case "overview": return overviewComp;
+      case "keybinds": return keybindsComp;
+      case "pinnedApps": return pinnedAppsComp;
       case "appGrid": return appGridComp;
       case "cpu": return cpuComp;
       case "gpu": return gpuComp;

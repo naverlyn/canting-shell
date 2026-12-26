@@ -112,13 +112,15 @@ ColumnLayout {
 
                 Popup {
                     id: resPopup
-                    y: resDropdownBtn.height + 4
+                    property bool openUpward: false
+                    onAboutToShow: openUpward = Style.shouldFlipPopupUp(resDropdownBtn, Math.min(240, resListCol.implicitHeight) + 10, 4)
+                    y: openUpward ? -(height + 4) : (resDropdownBtn.height + 4)
                     width: resDropdownBtn.width
                     padding: 4
                     modal: false
                     focus: true
                     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-                    transformOrigin: Item.Top
+                    transformOrigin: openUpward ? Item.Bottom : Item.Top
                     onVisibleChanged: root.resolutionDropdownOpen = visible
 
                     Connections {

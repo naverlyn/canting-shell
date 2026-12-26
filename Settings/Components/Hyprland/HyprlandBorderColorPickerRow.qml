@@ -176,8 +176,11 @@ Item {
     Popup {
         id: colorPopup
         parent: triggerBtn
+        property bool openUpward: false
+        readonly property real targetY: openUpward ? -(height + 4) : (triggerBtn.height + 4)
+        onAboutToShow: openUpward = Style.shouldFlipPopupUp(triggerBtn, implicitHeight > 0 ? implicitHeight : 220, 4)
         x: triggerBtn.width - width
-        y: triggerBtn.height + 4
+        y: targetY
         width: triggerBtn.width
         padding: 6
         margins: 8
@@ -185,7 +188,13 @@ Item {
 
         enter: Transition {
             NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 150; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "y"; from: triggerBtn.height; to: triggerBtn.height + 4; duration: 150; easing.type: Easing.OutCubic }
+            NumberAnimation {
+                property: "y"
+                from: colorPopup.openUpward ? -colorPopup.height : triggerBtn.height
+                to: colorPopup.targetY
+                duration: 150
+                easing.type: Easing.OutCubic
+            }
         }
 
         exit: Transition {

@@ -258,13 +258,15 @@ ColumnLayout {
 
                     Popup {
                         id: presetPopup
-                        y: presetDropdownBtn.height + 4
+                        property bool openUpward: false
+                        onAboutToShow: openUpward = Style.shouldFlipPopupUp(presetDropdownBtn, implicitHeight > 0 ? implicitHeight : 220, 4)
+                        y: openUpward ? -(height + 4) : (presetDropdownBtn.height + 4)
                         width: presetDropdownBtn.width
                         padding: 4
                         modal: false
                         focus: true
                         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-                        transformOrigin: Item.Top
+                        transformOrigin: openUpward ? Item.Bottom : Item.Top
 
                         enter: Transition {
                             ParallelAnimation {
