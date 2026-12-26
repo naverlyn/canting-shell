@@ -259,27 +259,6 @@ ColumnLayout {
                     Layout.fillWidth: true
                     height: 44
 
-                    readonly property var variantOptions: [
-                        { val: "kawase",       label: "Dual Kawase" },
-                        { val: "frost",        label: "Frost" },
-                        { val: "acrylic",      label: "Acrylic" },
-                        { val: "haze",         label: "Haze" },
-                        { val: "aurora",       label: "Aurora" },
-                        { val: "prism",        label: "Prism" },
-                        { val: "water",        label: "Water" },
-                        { val: "ripple",       label: "Ripple" },
-                        { val: "drops",        label: "Drops" },
-                        { val: "fluid_jar",    label: "Fluid Jar" },
-                        { val: "heat_shimmer", label: "Heat Shimmer" }
-                    ]
-                    readonly property string currentVariantLabel: {
-                        const cur = String(root.decorBlurVariant || "kawase").toLowerCase();
-                        for (let i = 0; i < variantOptions.length; i++) {
-                            if (variantOptions[i].val === cur) return variantOptions[i].label;
-                        }
-                        return cur;
-                    }
-
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 12
@@ -300,145 +279,30 @@ ColumnLayout {
                             Layout.fillWidth: true
                         }
 
-                        Rectangle {
-                            id: blurVarDropdownBtn
+                        AppDropdown {
+                            theme: root.theme
+                            font: root.font
                             Layout.preferredWidth: 380
                             implicitWidth: 380
-                            height: 32
-                            radius: 7
-                            color: blurVarPopup.opened
-                                ? root.theme.bgSelected
-                                : (blurVarHov.hovered ? root.theme.bgHover : root.theme.bgBase)
-                            border.color: blurVarPopup.opened ? root.theme.accentPrimary : root.theme.bgBorder
-                            border.width: 1
-                            Behavior on color { ColorAnimation { duration: 120 } }
-                            Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                            HoverHandler { id: blurVarHov }
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 8
-                                spacing: 6
-
-                                Text {
-                                    text: blurVariantRow.currentVariantLabel
-                                    font.family: Style.font
-                                    font.pixelSize: Style.px(11)
-                                    font.bold: blurVarPopup.opened
-                                    color: blurVarPopup.opened ? root.theme.accentPrimary : root.theme.textPrimary
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-
-                                Text {
-                                    text: blurVarPopup.opened ? "󰅃" : "󰅀"
-                                    font.family: Style.font
-                                    font.pixelSize: Style.px(13)
-                                    color: blurVarPopup.opened ? root.theme.accentPrimary : root.theme.textSecondary
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (blurVarPopup.opened) blurVarPopup.close();
-                                    else blurVarPopup.open();
-                                }
-                            }
-
-                            Popup {
-                                id: blurVarPopup
-                                parent: blurVarDropdownBtn
-                                x: 0
-                                y: blurVarDropdownBtn.height + 6
-                                width: blurVarDropdownBtn.width
-                                height: Math.min(280, blurVarCol.implicitHeight + 10)
-                                padding: 4
-                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-
-                                enter: Transition {
-                                    ParallelAnimation {
-                                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140; easing.type: Easing.OutCubic }
-                                        NumberAnimation { property: "y"; from: blurVarDropdownBtn.height; to: blurVarDropdownBtn.height + 6; duration: 140; easing.type: Easing.OutCubic }
-                                    }
-                                }
-                                exit: Transition {
-                                    NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 100 }
-                                }
-
-                                background: Rectangle {
-                                    radius: 10
-                                    color: root.theme.bgSurface
-                                    border.color: root.theme.bgBorder
-                                    border.width: 1
-                                }
-
-                                contentItem: Flickable {
-                                    clip: true
-                                    contentWidth: width
-                                    contentHeight: blurVarCol.implicitHeight
-                                    boundsBehavior: Flickable.StopAtBounds
-
-                                    ColumnLayout {
-                                        id: blurVarCol
-                                        width: parent.width
-                                        spacing: 2
-
-                                        Repeater {
-                                            model: blurVariantRow.variantOptions
-                                            delegate: Rectangle {
-                                                required property var modelData
-                                                readonly property bool isSel: String(root.decorBlurVariant || "kawase").toLowerCase() === modelData.val
-                                                Layout.fillWidth: true
-                                                implicitHeight: 30
-                                                radius: 6
-                                                color: isSel
-                                                    ? Style.withAlpha(root.theme.accentPrimary, 0.16)
-                                                    : (bvOptHov.hovered ? root.theme.bgHover : "transparent")
-                                                Behavior on color { ColorAnimation { duration: 110 } }
-
-                                                HoverHandler { id: bvOptHov }
-
-                                                RowLayout {
-                                                    anchors.fill: parent
-                                                    anchors.leftMargin: 10
-                                                    anchors.rightMargin: 10
-                                                    spacing: 6
-
-                                                    Text {
-                                                        text: modelData.label
-                                                        font.family: Style.font
-                                                        font.pixelSize: Style.px(11)
-                                                        font.bold: isSel
-                                                        color: isSel ? root.theme.accentPrimary : root.theme.textPrimary
-                                                        Layout.fillWidth: true
-                                                    }
-
-                                                    Text {
-                                                        visible: isSel
-                                                        text: "󰄬"
-                                                        font.family: Style.font
-                                                        font.pixelSize: Style.px(12)
-                                                        color: root.theme.accentPrimary
-                                                    }
-                                                }
-
-                                                MouseArea {
-                                                    anchors.fill: parent
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: {
-                                                        root.decorBlurVariant = modelData.val;
-                                                        root.setHyprVar("decoration.blur", "variant", modelData.val);
-                                                        blurVarPopup.close();
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            menuWidth: 380
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            options: [
+                                { desktop: "kawase",       name: "Dual Kawase",  desc: "" },
+                                { desktop: "frost",        name: "Frost",        desc: "" },
+                                { desktop: "acrylic",      name: "Acrylic",      desc: "" },
+                                { desktop: "haze",         name: "Haze",         desc: "" },
+                                { desktop: "aurora",       name: "Aurora",       desc: "" },
+                                { desktop: "prism",        name: "Prism",        desc: "" },
+                                { desktop: "water",        name: "Water",        desc: "" },
+                                { desktop: "ripple",       name: "Ripple",       desc: "" },
+                                { desktop: "drops",        name: "Drops",        desc: "" },
+                                { desktop: "fluid_jar",    name: "Fluid Jar",    desc: "" },
+                                { desktop: "heat_shimmer", name: "Heat Shimmer", desc: "" }
+                            ]
+                            currentValue: String(root.decorBlurVariant || "kawase").toLowerCase()
+                            onSelected: (val) => {
+                                root.decorBlurVariant = val;
+                                root.setHyprVar("decoration.blur", "variant", val);
                             }
                         }
                     }

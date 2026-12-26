@@ -208,6 +208,7 @@ Scope {
         // Floating Draggable & Resizable Window Card
         Rectangle {
             id: winCard
+            readonly property bool isSettingsWinCard: true
             width: 1180
             height: 760
             x: Math.max(10, (settingsWindow.width - width) / 2)

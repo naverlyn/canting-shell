@@ -103,13 +103,15 @@ ColumnLayout {
 
                 Popup {
                     id: appPopup
-                    y: appDropdownBtn.height + 4
+                    property bool openUpward: false
+                    onAboutToShow: openUpward = Style.shouldFlipPopupUp(appDropdownBtn, implicitHeight > 0 ? implicitHeight : 220, 4)
+                    y: openUpward ? -(height + 4) : (appDropdownBtn.height + 4)
                     width: appDropdownBtn.width
                     padding: 4
                     modal: false
                     focus: true
                     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-                    transformOrigin: Item.Top
+                    transformOrigin: openUpward ? Item.Bottom : Item.Top
 
                     Connections {
                         target: expanderRow

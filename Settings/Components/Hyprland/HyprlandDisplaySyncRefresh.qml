@@ -347,19 +347,6 @@ ColumnLayout {
                     Layout.fillWidth: true
                     height: 44
 
-                    readonly property var vrrOptions: [
-                        { val: 0, label: "Off" },
-                        { val: 1, label: "Always On" },
-                        { val: 2, label: "Fullscreen Only" }
-                    ]
-                    readonly property string currentVrrLabel: {
-                        const v = Number(root.miscVrr) || 0;
-                        for (let i = 0; i < vrrOptions.length; i++) {
-                            if (vrrOptions[i].val === v) return vrrOptions[i].label;
-                        }
-                        return "Off";
-                    }
-
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 12
@@ -380,135 +367,23 @@ ColumnLayout {
                             Layout.fillWidth: true
                         }
 
-                        Rectangle {
-                            id: vrrDropdownBtn
+                        AppDropdown {
+                            theme: root.theme
+                            font: root.font
                             Layout.preferredWidth: 380
                             implicitWidth: 380
-                            height: 32
-                            radius: 7
-                            color: vrrPopup.opened
-                                ? root.theme.bgSelected
-                                : (vrrBtnHov.hovered ? root.theme.bgHover : root.theme.bgBase)
-                            border.color: vrrPopup.opened ? root.theme.accentPrimary : root.theme.bgBorder
-                            border.width: 1
-                            Behavior on color { ColorAnimation { duration: 120 } }
-                            Behavior on border.color { ColorAnimation { duration: 120 } }
-
-                            HoverHandler { id: vrrBtnHov }
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 8
-                                spacing: 6
-
-                                Text {
-                                    text: vrrRow.currentVrrLabel
-                                    font.family: Style.font
-                                    font.pixelSize: Style.px(11)
-                                    font.bold: vrrPopup.opened
-                                    color: vrrPopup.opened ? root.theme.accentPrimary : root.theme.textPrimary
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-
-                                Text {
-                                    text: vrrPopup.opened ? "󰅃" : "󰅀"
-                                    font.family: Style.font
-                                    font.pixelSize: Style.px(13)
-                                    color: vrrPopup.opened ? root.theme.accentPrimary : root.theme.textSecondary
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (vrrPopup.opened) vrrPopup.close();
-                                    else vrrPopup.open();
-                                }
-                            }
-
-                            Popup {
-                                id: vrrPopup
-                                parent: vrrDropdownBtn
-                                x: 0
-                                y: vrrDropdownBtn.height + 6
-                                width: vrrDropdownBtn.width
-                                padding: 4
-                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-
-                                enter: Transition {
-                                    ParallelAnimation {
-                                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140; easing.type: Easing.OutCubic }
-                                        NumberAnimation { property: "y"; from: vrrDropdownBtn.height; to: vrrDropdownBtn.height + 6; duration: 140; easing.type: Easing.OutCubic }
-                                    }
-                                }
-                                exit: Transition {
-                                    NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 100 }
-                                }
-
-                                background: Rectangle {
-                                    radius: 10
-                                    color: root.theme.bgSurface
-                                    border.color: root.theme.bgBorder
-                                    border.width: 1
-                                }
-
-                                contentItem: ColumnLayout {
-                                    spacing: 2
-
-                                    Repeater {
-                                        model: vrrRow.vrrOptions
-                                        delegate: Rectangle {
-                                            required property var modelData
-                                            readonly property bool isSel: (Number(root.miscVrr) || 0) === modelData.val
-                                            Layout.fillWidth: true
-                                            implicitHeight: 30
-                                            radius: 6
-                                            color: isSel
-                                                ? Style.withAlpha(root.theme.accentPrimary, 0.16)
-                                                : (optHov.hovered ? root.theme.bgHover : "transparent")
-                                            Behavior on color { ColorAnimation { duration: 110 } }
-
-                                            HoverHandler { id: optHov }
-
-                                            RowLayout {
-                                                anchors.fill: parent
-                                                anchors.leftMargin: 10
-                                                anchors.rightMargin: 10
-                                                spacing: 6
-
-                                                Text {
-                                                    text: modelData.label
-                                                    font.family: Style.font
-                                                    font.pixelSize: Style.px(11)
-                                                    font.bold: isSel
-                                                    color: isSel ? root.theme.accentPrimary : root.theme.textPrimary
-                                                    Layout.fillWidth: true
-                                                }
-
-                                                Text {
-                                                    visible: isSel
-                                                    text: "󰄬"
-                                                    font.family: Style.font
-                                                    font.pixelSize: Style.px(12)
-                                                    color: root.theme.accentPrimary
-                                                }
-                                            }
-
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
-                                                    root.miscVrr = modelData.val;
-                                                    root.setHyprVar("misc", "vrr", modelData.val);
-                                                    vrrPopup.close();
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            menuWidth: 380
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            options: [
+                                { desktop: "0", name: "Off",        desc: "" },
+                                { desktop: "1", name: "Always On",  desc: "" },
+                                { desktop: "2", name: "Fullscreen", desc: "" }
+                            ]
+                            currentValue: String(Number(root.miscVrr) || 0)
+                            onSelected: (val) => {
+                                const n = Number(val) || 0;
+                                root.miscVrr = n;
+                                root.setHyprVar("misc", "vrr", n);
                             }
                         }
                     }
